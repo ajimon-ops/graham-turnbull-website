@@ -23,15 +23,13 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
     <div class="hero-stage" data-hero-stage>
       <div class="hero-house" data-hero-house>
-        <div class="hero-scene">
-          <img class="hero-bg" data-hero-bg src="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400" srcset="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=960 960w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1440 1440w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1920 1920w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400 2400w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=3200 3200w" sizes="100vw" alt="" aria-hidden="true" fetchpriority="high" decoding="async" width="2400" height="1867" />
-          <div class="hero-dim" data-hero-dim aria-hidden="true"></div>
-          <div class="hero-cut-wrap" data-hero-cut>
-            <div class="hero-cut">
-              <img src="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400" srcset="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=960 960w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1440 1440w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1920 1920w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400 2400w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=3200 3200w" sizes="100vw" alt="A two-storey modern white house with floor-to-ceiling glass, lit warmly at dusk" decoding="async" width="2400" height="1867" />
-            </div>
-          </div>
-        </div>
+        <img
+          src="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400"
+          srcset="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=960 960w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1440 1440w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1920 1920w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400 2400w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=3200 3200w"
+          sizes="100vw"
+          alt="A two-storey modern white house with floor-to-ceiling glass, lit warmly at dusk"
+          fetchpriority="high" decoding="async" width="2400" height="1867"
+        />
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="container hero-content" data-hero-content>
@@ -214,26 +212,15 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   /* ---------- Hero ---------- */
   .hero { position: relative; height: 250vh; height: 250svh; background: var(--navy); }
   .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; perspective: 1400px; display: grid; place-items: center; }
-  .hero-house { position: absolute; inset: 0; z-index: -2; overflow: hidden; will-change: transform, opacity; }
-  /* Scene box keeps the photo's aspect ratio while covering the screen, so the house outline (in %) lines up */
-  .hero-scene { position: absolute; left: 50%; top: 50%; width: max(100vw, 128.57vh); height: max(100vh, 77.78vw); transform: translate(-50%, -50%); perspective: 1600px; }
-  .hero-scene img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .hero-bg { filter: brightness(1.05) contrast(1.06) saturate(1.08); }
-  .hero-dim { position: absolute; inset: 0; background: var(--navy); opacity: 0; }
-  .hero-cut-wrap { position: absolute; inset: 0; transform-origin: 48% 46%; will-change: transform, opacity; filter: drop-shadow(0 30px 60px rgba(0,0,0,.45)); }
-  .hero-cut { position: absolute; inset: 0;
-    clip-path: polygon(1.8% 57.6%, 7.9% 57.6%, 7.9% 40.3%, 71.4% 10.8%, 92.8% 32.5%, 92.8% 39%, 90% 39%, 90.3% 53.7%, 93.1% 53.7%, 93.1% 58.4%, 86.9% 58.4%, 86.9% 72.1%, 94.5% 72.1%, 94.5% 76.4%, 76.9% 77.9%, 55.1% 80.1%, 5.7% 77.9%, 5.7% 75.3%, 1.8% 75.3%); }
-  .hero-cut img { filter: brightness(1.12) contrast(1.1) saturate(1.15); }
+  .hero-house { position: absolute; inset: 0; z-index: -2; transform-origin: 50% 70%; overflow: hidden; will-change: transform, opacity; }
+  .hero-house img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
   .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(12,22,32,.6) 0%, rgba(12,22,32,.08) 30%, rgba(12,22,32,.12) 65%, rgba(12,22,32,.85) 100%),
-      radial-gradient(55% 40% at 50% 45%, rgba(12,22,32,.28), transparent 70%); }
+      linear-gradient(180deg, rgba(12,22,32,.78) 0%, rgba(12,22,32,.25) 38%, rgba(12,22,32,.35) 62%, rgba(12,22,32,.92) 100%),
+      radial-gradient(70% 55% at 50% 45%, rgba(12,22,32,.35), transparent 70%); }
   .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.1rem, 2vw, 1.6rem); padding-top: 4rem; will-change: transform, opacity; }
-  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; text-shadow: 0 2px 6px rgba(0,0,0,.35), 0 10px 50px rgba(0,0,0,.6); }
-  :global(.hero-title .hw) { display: inline-block; white-space: nowrap; perspective: 500px; }
-  :global(.hero-title .ch) { display: inline-block; will-change: transform, opacity, filter; }
-  :global(.hero-title.is-free .split-line) { overflow: visible; }
-  .hero-content { transform-style: preserve-3d; }
+  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; text-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
   .hero-content .lede { color: rgba(243,238,229,.86); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
   .hero-actions .btn-lg { min-height: 3.1rem; padding: 0 1.5rem; font-size: .94rem; }
   .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .4rem; }
@@ -307,47 +294,17 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       .to('[data-hero-house]', { opacity: 1, scale: 1.06, duration: 2.4, ease: 'power3.out' }, 0)
       .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.6);
 
-    // Split the headline into letters (words stay unbreakable)
-    const h1 = document.querySelector<HTMLElement>('.hero-title');
-    const chars: HTMLElement[] = [];
-    h1?.querySelectorAll<HTMLElement>('.split-line > span').forEach((line) => {
-      const walk = (node: Node) => {
-        Array.from(node.childNodes).forEach((n) => {
-          if (n.nodeType === 3) {
-            const frag = document.createDocumentFragment();
-            (n.textContent || '').split(/(\s+)/).forEach((part) => {
-              if (!part) return;
-              if (/^\s+$/.test(part)) { frag.append(' '); return; }
-              const w = document.createElement('span'); w.className = 'hw';
-              Array.from(part).forEach((c) => { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = c; w.append(ch); chars.push(ch); });
-              frag.append(w);
-            });
-            n.replaceWith(frag);
-          } else walk(n);
-        });
-      };
-      walk(line);
-    });
-    // Once the intro reveal has finished, let letters fly outside their masks
-    setTimeout(() => h1?.classList.add('is-free'), 1800);
-
-    // Scroll: the house does a full 3D spin as it shrinks away;
-    // the headline letters fold back one by one, left to right, like a ripple
+    // Scroll: the house tilts back in 3D, shrinks, blurs and fades away; the headline pushes toward you
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 1 },
+      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 0.8 },
     });
-    tl.to('[data-hero-dim]', { opacity: 1, duration: 0.3 }, 0)
-      .to('[data-hero-bg]', { filter: 'blur(10px) brightness(.7)', duration: 0.3 }, 0)
-      .fromTo('[data-hero-cut]',
-        { scale: 1, rotationY: 0, rotationX: 0, z: 0, opacity: 1 },
-        { scale: 0.55, rotationY: 360, rotationX: 6, z: -120, force3D: true, immediateRender: false, ease: 'power1.inOut', duration: 1 }, 0)
-      .to('[data-hero-cut]', { opacity: 0, duration: 0.22, ease: 'power1.in' }, 0.78)
-      .to(chars, {
-        rotationX: -100, yPercent: -60, opacity: 0, transformOrigin: '50% 0%', force3D: true,
-        stagger: { each: 0.02 }, duration: 0.3, ease: 'power2.in',
-      }, 0.05)
-      .to('.hero-content .eyebrow, .hero-content .lede, .hero-actions', { opacity: 0, y: -40, filter: 'blur(6px)', stagger: 0.05, duration: 0.35 }, 0)
-      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20, duration: 0.3 }, 0);
+    tl.fromTo('[data-hero-house]',
+        { scale: 1.06, rotationX: 0, yPercent: 0, borderRadius: 0, filter: 'blur(0px) brightness(1)', opacity: 1 },
+        { scale: 0.62, rotationX: 22, yPercent: -8, borderRadius: 36, filter: 'blur(10px) brightness(.6)', opacity: 0, force3D: true, immediateRender: false }, 0)
+      .fromTo('[data-hero-content]',
+        { scale: 1, z: 0, opacity: 1 },
+        { scale: 1.18, z: 120, yPercent: -18, opacity: 0, force3D: true, immediateRender: false }, 0.05)
+      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20 }, 0);
   }
 </script>
