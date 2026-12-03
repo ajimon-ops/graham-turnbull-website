@@ -104,7 +104,7 @@ import { site, fullAddress } from '../config/site';
           <!-- STEP 4 -->
           <fieldset class="step" data-step="4" hidden>
             <legend class="step-title">Check and confirm</legend>
-            <dl class="review" data-review></dl>
+            <div class="rv" data-review></div>
             <p class="form-status" data-kind="error" data-submit-error hidden></p>
             <div class="step-actions">
               <button type="button" class="btn btn-ghost" data-prev>← Back</button>
@@ -210,6 +210,19 @@ import { site, fullAddress } from '../config/site';
   .review > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
   .review dt { font-size: .8rem; color: var(--stone); letter-spacing: .04em; }
   .review dd { margin: 0; overflow-wrap: anywhere; }
+  .rv { display: grid; gap: 1rem; }
+  :global(.rv-card) { border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); padding: 1.5rem; }
+  :global(.rv-appt) { background: var(--navy); border-color: var(--navy); color: var(--ivory); }
+  :global(.rv-h) { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--stone); margin: 0 0 .75rem; }
+  :global(.rv-appt .rv-h) { color: var(--gold-soft); }
+  :global(.rv-title) { font-size: var(--step-1); font-weight: 600; line-height: 1.25; margin: 0 0 1rem; }
+  :global(.rv-list) { margin: 0; display: grid; gap: .9rem; }
+  :global(.rv-list > div) { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: baseline; }
+  :global(.rv-list dt) { font-size: .8rem; color: var(--stone); }
+  :global(.rv-appt .rv-list dt) { color: var(--stone-light); }
+  :global(.rv-list dd) { margin: 0; overflow-wrap: anywhere; }
+  :global(.rv-appt .rv-list > div + div) { border-top: 1px solid var(--line-inverse); padding-top: .9rem; }
+  @media (min-width: 700px) { .rv { grid-template-columns: 1fr 1fr; } }
   .summary { padding: 2rem; }
   .sum-list { margin-top: 1.5rem; }
   .sum-list > div { padding: 1rem 0; border-bottom: 1px solid var(--line-inverse); }
@@ -377,7 +390,18 @@ import { site, fullAddress } from '../config/site';
     const m = meetingModes.find((x) => x.id === val('mode'))!;
     return [['Appointment', `${t.label} (${t.minutes} min)`], ['When', `${fmtWhen(selectedStart)} (Sydney time)`], ['Meeting', m.label], ['Name', val('name')], ['Email', val('email')], ['Phone', val('phone')], ...(val('message') ? [['Notes', val('message')] as [string, string]] : [])];
   }
-  function renderReview() { $('[data-review]').innerHTML = rowsHtml(reviewRows()); }
+  function renderReview() {
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const t = appointmentTypes.find((x) => x.id === val('type'))!;
+    const m = meetingModes.find((x) => x.id === val('mode'))!;
+    const item = (k: string, v: string) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
+    $('[data-review]').innerHTML =
+      `<section class="rv-card rv-appt"><p class="rv-h">Appointment</p>` +
+        `<p class="rv-title">${esc(t.label)}</p>` +
+        `<dl class="rv-list">${item('When', `${fmtWhen(selectedStart)} (Sydney time)`)}${item('Length', `${t.minutes} minutes`)}${item('Meeting', m.label)}</dl></section>` +
+      `<section class="rv-card"><p class="rv-h">Your details</p>` +
+        `<dl class="rv-list">${item('Name', val('name'))}${item('Email', val('email'))}${item('Phone', val('phone'))}${val('message') ? item('Notes', val('message')) : ''}</dl></section>`;
+  }
 
   root.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (validate(step)) go(step + 1); }));
   root.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => go(step - 1)));
