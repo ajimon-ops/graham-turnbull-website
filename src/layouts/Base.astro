@@ -55,7 +55,8 @@ void fullAddress;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {/* Until launch (PUBLIC_LAUNCHED=true), every page stays out of search results so a preview link can't be found on Google */}
+    {(noindex || import.meta.env.PUBLIC_LAUNCHED !== 'true') && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#16191c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />

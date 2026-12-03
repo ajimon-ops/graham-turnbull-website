@@ -35,6 +35,7 @@ With no credentials, booking and contact run in **demo mode**. They're clearly l
 2. Add the environment variables from `.env.example` in Vercel → Project → Settings → Environment Variables.
 3. Set `PUBLIC_SITE_URL` to the final domain. It's used for canonical URLs, the sitemap and structured data.
 4. Keep `PUBLIC_SHOW_PLACEHOLDERS=true` until every item in BUSINESS-VERIFICATION.md is resolved.
+5. Set `PUBLIC_LAUNCHED=true` only at launch. Until then every page carries a noindex tag, so preview links stay out of Google.
 
 ## Booking modes
 
