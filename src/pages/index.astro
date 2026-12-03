@@ -12,6 +12,7 @@ import Tbc from '../components/Tbc.astro';
 import { site } from '../config/site';
 import { audiences, homeFaqs } from '../data/content';
 const c = site.compliance;
+const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refinancing', 'Equity release', 'Property portfolios', 'Construction loans', 'SMSF loans', 'Low doc loans', 'Commercial & equipment', 'Car loans', 'In person in Norwest', 'Phone or video'];
 ---
 <Base
   title={site.name}
@@ -21,6 +22,20 @@ const c = site.compliance;
   <!-- ============ HERO ============ -->
   <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
     <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-bubbles" aria-hidden="true">
+      <span class="bubble b1 float-c"></span>
+      <span class="bubble b2 float-b"></span>
+      <span class="bubble b3 float-a"></span>
+      <span class="bubble b4 float-c"></span>
+    </div>
+    <div class="hero-pills" aria-hidden="true">
+      <span class="pill glass hp1 float-a">First home</span>
+      <span class="pill glass hp2 float-b">Refinancing</span>
+      <span class="pill glass on-photo hp3 float-c">Investment</span>
+      <span class="pill glass on-photo hp4 float-b">Construction</span>
+      <span class="pill glass hp5 float-a">SMSF</span>
+      <span class="pill glass hp6 float-c">Self-employed</span>
+    </div>
     <div class="container hero-content">
       <span class="eyebrow light hero-fade">Mortgage broking · Norwest, Sydney</span>
       <RevealHeading
@@ -49,6 +64,13 @@ const c = site.compliance;
       <Photo name="hero" ratio="none" priority sizes="(min-width: 1440px) 1360px, 100vw" class="hero-photo" />
     </div>
   </section>
+
+  <!-- ============ PILL STRIP ============ -->
+  <div class="marquee pill-strip" aria-hidden="true">
+    <div class="marquee-track">
+      {[...stripItems, ...stripItems].map((t) => <span class="pill">{t}</span>)}
+    </div>
+  </div>
 
   <!-- ============ INTRO / MEET GRAHAM ============ -->
   <section class="section intro" id="intro" aria-labelledby="intro-title">
@@ -208,12 +230,25 @@ const c = site.compliance;
   .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
   .hero-points li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
   .hero-frame { margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .hero-frame :global(.hero-photo) { aspect-ratio: 16 / 9; border-radius: 26px; background: transparent; box-shadow: 0 40px 120px -40px rgba(0,0,0,.8); border: 1px solid rgba(255,255,255,.06); }
+  .hero-frame :global(.hero-photo) { aspect-ratio: 16 / 9; border-radius: 26px; background: transparent; box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.06); }
   .hero-frame :global(.hero-photo img) { object-position: 60% 60%; }
   @media (min-width: 900px) {
     .hero-row { grid-template-columns: 1fr auto; justify-items: start; text-align: left; align-items: end; }
     .hero-frame :global(.hero-photo) { aspect-ratio: 21 / 9; }
   }
+  .hero-bubbles, .hero-pills { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+  .hero-pills { z-index: 2; display: none; }
+  .b1 { width: 420px; height: 420px; left: -140px; top: 18%; background: radial-gradient(circle at 35% 35%, rgba(216,193,156,.22), rgba(216,193,156,0) 65%); }
+  .b2 { width: 300px; height: 300px; right: -80px; top: 8%; background: radial-gradient(circle at 40% 40%, rgba(120,170,200,.18), rgba(120,170,200,0) 65%); }
+  .b3 { width: 90px; height: 90px; right: 3%; top: 29%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(255,255,255,.02) 60%, rgba(255,255,255,0) 70%); border: 1px solid rgba(255,255,255,.08); }
+  .b4 { width: 56px; height: 56px; left: 3.5%; top: 31%; background: radial-gradient(circle at 35% 30%, rgba(216,193,156,.3), rgba(216,193,156,.04) 60%, rgba(216,193,156,0) 70%); border: 1px solid rgba(216,193,156,.14); }
+  .hero-pills .pill { position: absolute; font-size: .8rem; }
+  .hp5 { left: 5%; top: 8.5%; } .hp1 { left: 15%; top: 13.5%; }
+  .hp6 { right: 5%; top: 8.5%; } .hp2 { right: 15%; top: 13.5%; }
+  .hp3 { left: 6%; top: 60%; z-index: 2; } .hp4 { right: 6%; top: 84%; z-index: 2; }
+  .hero-pills .pill.on-photo { background: rgba(18,21,24,.72); border-color: rgba(255,255,255,.18); }
+  @media (min-width: 1180px) { .hero-pills { display: block; } }
+  .pill-strip { background: var(--paper); border-bottom: 1px solid var(--line); }
   :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(14px); }
   :global(.js-motion) .hero-fade-img { opacity: 0; transform: translateY(30px); }
 

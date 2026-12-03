@@ -18,7 +18,8 @@ const EASE = 'expo.out';
 /* ------------------------------------------------------------------ */
 let lenis: Lenis | null = null;
 if (motion) {
-  lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.4 });
+  ScrollTrigger.config({ ignoreMobileResize: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -93,7 +94,7 @@ if (motion) {
     const lines = el.querySelectorAll<HTMLElement>('.split-line > span');
     const delay = parseFloat(el.dataset.delay || '0');
     gsap.set(lines, { yPercent: 105 });
-    const play = () => gsap.to(lines, { yPercent: 0, duration: 1.3, ease: EASE, stagger: 0.09, delay });
+    const play = () => gsap.to(lines, { yPercent: 0, duration: 1.2, ease: EASE, stagger: 0.08, delay, force3D: true, clearProps: 'transform' });
     if (el.dataset.split === 'load') play();
     else ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: play });
   });
@@ -102,7 +103,7 @@ if (motion) {
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',
     once: true,
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06 }),
+    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06, force3D: true, clearProps: 'transform' }),
   });
 
   // Scroll-lit statement text: words brighten as they cross the viewport
@@ -110,7 +111,7 @@ if (motion) {
     const text = el.textContent || '';
     el.setAttribute('aria-label', text.trim());
     el.innerHTML = text.trim().split(/\s+/).map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
-    gsap.fromTo(el.querySelectorAll('.w'), { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } });
+    gsap.fromTo(el.querySelectorAll('.w'), { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: true } });
   });
 
   // Hairline rules draw in
