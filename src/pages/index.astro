@@ -22,12 +22,6 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   <!-- ============ HERO ============ -->
   <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
     <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-bubbles" aria-hidden="true">
-      <span class="bubble b1 float-c"></span>
-      <span class="bubble b2 float-b"></span>
-      <span class="bubble b3 float-a"></span>
-      <span class="bubble b4 float-c"></span>
-    </div>
     <div class="hero-pills" aria-hidden="true">
       <span class="pill glass hp1 float-a">First home</span>
       <span class="pill glass hp2 float-b">Refinancing</span>
@@ -242,12 +236,8 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     .hero-row { grid-template-columns: 1fr auto; justify-items: start; text-align: left; align-items: end; }
     .hero-frame :global(.hero-photo) { aspect-ratio: 21 / 9; }
   }
-  .hero-bubbles, .hero-pills { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+  .hero-pills { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
   .hero-pills { z-index: 2; display: none; }
-  .b1 { width: 420px; height: 420px; left: -140px; top: 18%; background: radial-gradient(circle at 35% 35%, rgba(216,193,156,.22), rgba(216,193,156,0) 65%); }
-  .b2 { width: 300px; height: 300px; right: -80px; top: 8%; background: radial-gradient(circle at 40% 40%, rgba(120,170,200,.18), rgba(120,170,200,0) 65%); }
-  .b3 { width: 90px; height: 90px; right: 3%; top: 29%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(255,255,255,.02) 60%, rgba(255,255,255,0) 70%); border: 1px solid rgba(255,255,255,.08); }
-  .b4 { width: 56px; height: 56px; left: 3.5%; top: 31%; background: radial-gradient(circle at 35% 30%, rgba(216,193,156,.3), rgba(216,193,156,.04) 60%, rgba(216,193,156,0) 70%); border: 1px solid rgba(216,193,156,.14); }
   .hero-pills .pill { position: absolute; font-size: .8rem; }
   .hp5 { left: 4%; top: 7.5rem; } .hp1 { left: 13%; top: 11rem; }
   .hp6 { right: 4%; top: 7.5rem; } .hp2 { right: 13%; top: 11rem; }
@@ -311,9 +301,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   import { gsap } from 'gsap';
   if (document.documentElement.classList.contains('js-motion')) {
     gsap.set('.hero-pills .pill, .hero-frame .pill', { scale: 0, opacity: 0 });
-    gsap.set('.hero-bubbles .bubble', { scale: 0.3, opacity: 0 });
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .to('.hero-bubbles .bubble', { scale: 1, opacity: 1, duration: 2.2, stagger: 0.12 }, 0)
       .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.5)
       .to('.hero-fade-img', { opacity: 1, y: 0, scale: 1, duration: 1.6 }, 0.75)
       .to('.hero-pills .pill', { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.2)', stagger: { each: 0.08, from: 'random' } }, 1.0)

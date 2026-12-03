@@ -425,11 +425,10 @@ p { text-wrap: pretty; }
 .filter, .seg span { border-radius: 999px; }
 .calc { overflow: hidden; }
 
-/* ---------- Pills & bubbles ---------- */
+/* ---------- Pills ---------- */
 .pill { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.6rem 1.1rem; border-radius: 999px; font-size: 0.88rem; font-weight: 500; white-space: nowrap; border: 1px solid var(--line); background: #fff; color: var(--ink); }
 .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex: none; }
 .on-dark .pill, .pill.glass { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.12); color: rgba(243, 238, 229, 0.92); }
-.bubble { position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; }
 .float-a, .float-b, .float-c { will-change: transform; }
 .float-a { animation: float-a 7s ease-in-out infinite alternate; }
 .float-b { animation: float-b 9s ease-in-out infinite alternate; }
