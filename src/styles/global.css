@@ -155,6 +155,9 @@ p { text-wrap: pretty; }
   --line: var(--line-inverse); --line-strong: rgba(243, 238, 229, 0.3); --ink-3: rgba(243, 238, 229, 0.78); --stone: var(--stone-light);
   background: linear-gradient(180deg, #13263a 0%, var(--navy) 60%); color: var(--ivory);
 }
+/* Flat sections: one solid colour, no gradient, see-through cards (AJ, Dec 2026) */
+.on-dark.flat { background: var(--navy); }
+
 .on-dark .muted { color: var(--stone-light); }
 .on-dark .lede { color: rgba(243, 238, 229, 0.78); }
 .bg-ivory { background: var(--ivory); }
