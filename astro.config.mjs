@@ -30,4 +30,6 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   image: { responsiveStyles: false },
   devToolbar: { enabled: false },
+  // Listen on the local network too, so the dev site opens on a phone on the same Wi-Fi
+  server: { host: true },
 });

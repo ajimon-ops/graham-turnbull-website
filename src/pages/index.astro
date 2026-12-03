@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import RevealHeading from '../components/RevealHeading.astro';
 import ServiceIndex from '../components/ServiceIndex.astro';
-import ProcessTimeline from '../components/ProcessTimeline.astro';
+import Roadmap from '../components/Roadmap.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Questionnaire from '../components/Questionnaire.astro';
 import Faq from '../components/Faq.astro';
@@ -24,11 +24,11 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     <div class="hero-stage" data-hero-stage>
       <div class="hero-house" data-hero-house>
         <img
-          src="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400"
-          srcset="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=960 960w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1440 1440w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1920 1920w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400 2400w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=3200 3200w,"
+          src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=2400"
+          srcset="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=960 960w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=1440 1440w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=1920 1920w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=2400 2400w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=3200 3200w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=3840 3840w"
           sizes="100vw"
-          alt="A two-storey modern white house with floor-to-ceiling glass, lit warmly at dusk"
-          fetchpriority="high" decoding="async" width="2400" height="1867"
+          alt="A modern white and timber-clad home with large glass windows and a pool"
+          fetchpriority="high" decoding="async" width="2400" height="1800"
         />
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
@@ -139,10 +139,10 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   </section>
 
   <!-- ============ PROCESS ============ -->
-  <ProcessTimeline />
+  <Roadmap />
 
   <!-- ============ TESTIMONIALS ============ -->
-  <Testimonials />
+  <Testimonials fx="still" />
 
   <!-- ============ TRUST ============ -->
   <section class="section-tight trust on-dark flat" aria-labelledby="trust-title">
@@ -212,7 +212,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .hero { position: relative; height: 250vh; height: 250svh; background: var(--navy); }
   .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; perspective: 1400px; display: grid; place-items: center; }
   .hero-house { position: absolute; inset: 0; z-index: -2; transform-origin: 50% 70%; overflow: hidden; will-change: transform, opacity; }
-  .hero-house img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+  .hero-house img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; display: block; }
   .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
       linear-gradient(180deg, rgba(12,22,32,.78) 0%, rgba(12,22,32,.25) 38%, rgba(12,22,32,.35) 62%, rgba(12,22,32,.92) 100%),
