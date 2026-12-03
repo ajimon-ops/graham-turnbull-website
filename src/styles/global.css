@@ -44,9 +44,9 @@
   --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
   --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
   --step-3: clamp(2rem, 1.6rem + 1.8vw, 3.2rem);
-  --step-4: clamp(2.6rem, 1.9rem + 3.2vw, 4.8rem);
-  --step-5: clamp(3.1rem, 2rem + 5.4vw, 7.4rem);
-  --step-6: clamp(3.4rem, 1.8rem + 7.6vw, 10rem);
+  --step-4: clamp(2rem, 1.5rem + 2.2vw, 3.4rem);
+  --step-5: clamp(2.4rem, 1.6rem + 3.4vw, 5rem);
+  --step-6: clamp(2.6rem, 1.6rem + 4.6vw, 6.4rem);
 
   /* Space & layout */
   --gutter: clamp(1rem, 0.5rem + 2.6vw, 3rem);
@@ -66,7 +66,7 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -108,7 +108,7 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
   line-height: 0.98;
   text-wrap: balance;
 }
-.display-xl { font-size: clamp(3rem, 1.2rem + 7.4vw, 9.2rem); line-height: 0.9; letter-spacing: -0.055em; font-weight: 700; text-transform: uppercase; }
+.display-xl { font-size: clamp(2.4rem, 1rem + 4.6vw, 6rem); line-height: 0.9; letter-spacing: -0.055em; font-weight: 700; text-transform: uppercase; }
 .display-l { font-size: var(--step-5); line-height: 0.94; letter-spacing: -0.05em; font-weight: 680; }
 h1, .h1 { font-size: var(--step-5); }
 h2, .h2 { font-size: var(--step-4); }
@@ -445,6 +445,6 @@ p { text-wrap: pretty; }
 
 /* Giant scrolling type band */
 .type-band { overflow: hidden; padding-block: clamp(2rem, 5vw, 4rem); display: grid; gap: 0.4rem; }
-.type-row { display: flex; gap: 2.5rem; width: max-content; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; font-size: clamp(3rem, 1rem + 8vw, 9rem); line-height: 0.95; white-space: nowrap; will-change: transform; }
+.type-row { display: flex; gap: 2.5rem; width: max-content; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: -0.05em; font-size: clamp(2rem, 1rem + 3.6vw, 4.6rem); line-height: 1; white-space: nowrap; backface-visibility: hidden; }
 .type-row span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px currentColor; opacity: 0.55; }
 .type-row .dot { color: var(--gold) !important; -webkit-text-stroke: 0 !important; opacity: 1 !important; }

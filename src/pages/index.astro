@@ -54,7 +54,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   </section>
 
   <!-- ============ PILL STRIP ============ -->
-  <div class="marquee pill-strip" aria-hidden="true" data-cursor-hold data-cursor-label="Hold to stop">
+  <div class="marquee pill-strip" aria-hidden="true">
     <div class="marquee-track">
       {[...stripItems, ...stripItems].map((t) => <span class="pill">{t}</span>)}
     </div>
@@ -214,7 +214,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(8rem, 14vw, 11rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
   .hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(31,51,70,.5) 0%, rgba(12,22,32,0) 55%); }
   .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 2.6vw, 2.2rem); }
-  .hero-title { color: #f7f4ee; max-width: 16ch; font-size: clamp(2.5rem, 1.1rem + 4.4vw, 5.9rem); }
+  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.1rem, 1rem + 2.6vw, 3.8rem); max-width: 22ch; }
   .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
   .hero-row { width: 100%; display: grid; gap: 1.75rem; justify-items: center; margin-top: clamp(.5rem, 2vw, 1.5rem); }
   .hero-row .lede { color: rgba(243,238,229,.78); max-width: 44ch; }

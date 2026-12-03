@@ -115,26 +115,18 @@ if (motion) {
   document.querySelectorAll<HTMLElement>('[data-type-band]').forEach((band) => {
     band.querySelectorAll<HTMLElement>('.type-row').forEach((row, i) => {
       const dir = i % 2 ? 1 : -1;
-      gsap.fromTo(row, { xPercent: dir < 0 ? 0 : -25 }, { xPercent: dir < 0 ? -25 : 0, ease: 'none', force3D: true,
-        scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo(row, { xPercent: dir < 0 ? 0 : -15 }, { xPercent: dir < 0 ? -15 : 0, ease: 'none', force3D: true,
+        scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
     });
   });
 
   // Pill marquees: steady drift that speeds up with scroll velocity
   document.querySelectorAll<HTMLElement>('.marquee-track').forEach((track) => {
     const loop = gsap.to(track, { xPercent: -50, duration: 42, ease: 'none', repeat: -1, force3D: true });
-    // Press and hold stops the strip; let go and it carries on
-    const strip = track.closest<HTMLElement>('.marquee');
-    let holding = false;
-    strip?.addEventListener('pointerdown', () => { holding = true; gsap.to(loop, { timeScale: 0, duration: 0.35, ease: 'power3.out', overwrite: true }); });
-    const resume = () => { if (!holding) return; holding = false; gsap.to(loop, { timeScale: 1, duration: 0.8, ease: 'power2.inOut', overwrite: true }); };
-    window.addEventListener('pointerup', resume);
-    strip?.addEventListener('pointercancel', resume);
     let boost = gsap.to(loop, { timeScale: 1, duration: 0.1 });
     ScrollTrigger.create({
       trigger: track, start: 'top bottom', end: 'bottom top',
       onUpdate: (self) => {
-        if (holding) return;
         const v = Math.min(Math.abs(self.getVelocity()) / 220, 7);
         boost.kill();
         loop.timeScale(1 + v);

@@ -1,187 +1,201 @@
 ---
 /**
- * Review wall: two rows of real Google reviews drifting in opposite directions.
- * Hover slows a row, press and hold stops it, drag to scrub, click a card to read it in full.
- * Ashley Wong's review is excluded here pending the licensee's view on the words "financial advice"
- * (see BUSINESS-VERIFICATION.md §5); it remains on /reviews/.
+ * Review console: one real Google review at a time, streamed in word by word inside a glowing
+ * glass panel, with a short list of reviewers to switch between. Auto-advances; pauses on hover
+ * or focus. Reviews are verbatim (see src/data/testimonials.ts).
  */
-import { testimonials } from '../data/testimonials';
-const pool = testimonials.filter((t) => t.name !== 'Ashley Wong');
-const rows = [pool.filter((_, i) => i % 2 === 0), pool.filter((_, i) => i % 2 === 1)];
-const all = pool;
-const indexOf = (n: string) => all.findIndex((t) => t.name === n);
+import { featuredTestimonials } from '../data/testimonials';
+const items = featuredTestimonials;
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<section class="rv-wall on-dark" aria-labelledby="testi-title" data-rv-wall>
-  <div class="container rv-head">
-    <div>
+<section class="rc on-dark" aria-labelledby="testi-title" data-rc>
+  <div class="container">
+    <div class="rc-head">
       <span class="eyebrow light" data-reveal>In their words</span>
-      <h2 id="testi-title" class="h2" data-reveal>{pool.length} reviews, <em>in clients’ own words</em>.</h2>
+      <h2 id="testi-title" class="h2" data-reveal>What clients <em>say</em>.</h2>
+      <p class="muted small" data-reveal>Reviews published on Google by Graham’s clients, reproduced word for word.</p>
     </div>
-    <div class="rv-head-side" data-reveal>
-      <p class="muted small">Reviews published on Google by Graham’s clients, reproduced word for word. Hold to stop, drag to browse, click any card to read it in full.</p>
-      <a class="btn btn-ghost-light" href="/reviews/">See all reviews <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
-  </div>
 
-  <div class="rv-rows" data-cursor="drag" data-cursor-label="Hold · Drag">
-    {rows.map((row, r) => (
-      <div class="rv-row" data-rv-row data-dir={r === 0 ? -1 : 1}>
-        <div class="rv-track" data-rv-track>
-          {[0, 1].map((copy) => row.map((t) => (
-            <button type="button" class="rv-card" data-rv-open={indexOf(t.name)} tabindex={copy ? -1 : 0} aria-hidden={copy ? 'true' : undefined} data-cursor="open" data-cursor-label="Read">
-              <span class="rv-mark" aria-hidden="true">“</span>
-              <span class="rv-quote">{t.quote}</span>
-              <span class="rv-who"><span class="rv-name">{t.name}</span><span class="rv-src">{t.source}</span></span>
+    <div class="rc-grid" data-reveal>
+      <ol role="tablist" aria-label="Choose a review" class="rc-list">
+        {items.map((t, i) => (
+          <li role="presentation">
+            <button type="button" role="tab" class="rc-tab" id={`rc-tab-${i}`} aria-controls="rc-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-rc-tab={i}>
+              <span class="rc-idx">{pad(i + 1)}</span>
+              <span class="rc-tab-name">{t.name}</span>
+              <span class="rc-tab-topic">{t.topic}</span>
+              <span class="rc-tab-bar" aria-hidden="true"><span data-rc-bar></span></span>
             </button>
-          )))}
-        </div>
-      </div>
-    ))}
-  </div>
+          </li>
+        ))}
+      </ol>
 
-  <dialog class="rv-dialog" data-rv-dialog aria-labelledby="rv-d-name">
-    <div class="rv-d-inner">
-      <button type="button" class="rv-d-close" data-rv-close aria-label="Close review">✕</button>
-      <span class="eyebrow light">Google review</span>
-      <blockquote><p data-rv-d-quote></p></blockquote>
-      <p class="rv-d-name" id="rv-d-name" data-rv-d-name></p>
-      <div class="rv-d-nav">
-        <button type="button" class="btn btn-ghost-light" data-rv-prev>← Previous</button>
-        <span class="rv-d-count" data-rv-d-count></span>
-        <button type="button" class="btn btn-light" data-rv-next>Next →</button>
+      <div class="rc-panel" id="rc-panel" role="tabpanel" aria-labelledby="rc-tab-0" aria-live="polite" data-rc-panel>
+        <div class="rc-panel-top" aria-hidden="true">
+          <span class="rc-live"><i></i> Google review<span class="rc-wide"> · verified source</span></span>
+          <span class="rc-meta" data-rc-meta>{pad(1)} / {pad(items.length)}</span>
+        </div>
+        <blockquote class="rc-quote"><p data-rc-quote>{items[0].quote}</p></blockquote>
+        <div class="rc-foot">
+          <span class="rc-name" data-rc-name>{items[0].name}</span>
+          <span class="rc-chip" data-rc-topic>{items[0].topic}</span>
+        </div>
+        <span class="rc-scan" aria-hidden="true"></span>
       </div>
     </div>
-  </dialog>
-  <script type="application/json" data-rv-data set:html={JSON.stringify(all.map((t) => ({ n: t.name, q: t.quote })))} />
+
+    <p class="rc-more" data-reveal><a class="link" href="/reviews/">Read all client reviews <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+  <script type="application/json" data-rc-data set:html={JSON.stringify(items.map((t) => ({ n: t.name, q: t.quote, t: t.topic })))} />
 </section>
 
 <style>
-  .rv-wall { padding-block: var(--section); overflow: hidden; }
-  .rv-head { display: grid; gap: 1.5rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  .rv-head-side { display: grid; gap: 1.25rem; justify-items: start; max-width: 40ch; }
-  @media (min-width: 900px) { .rv-head { grid-template-columns: 1.4fr 1fr; } }
-  .rv-rows { display: grid; gap: 1.1rem; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
-  .rv-row { overflow: hidden; }
-  .rv-track { display: flex; gap: 1.1rem; width: max-content; padding-inline: .55rem; will-change: transform; }
-  .rv-card {
-    width: clamp(280px, 26vw, 380px); height: 300px; flex: none; text-align: left;
-    display: grid; grid-template-rows: auto 1fr auto; gap: 1rem; padding: 1.6rem 1.6rem 1.4rem;
-    border-radius: var(--radius-card); background: var(--navy-2); border: 1px solid rgba(255,255,255,.08); color: var(--ivory);
-    transition: background-color .35s var(--ease-out), border-color .35s var(--ease-out), transform .45s var(--ease-out);
-  }
-  .rv-card:hover, .rv-card:focus-visible { background: var(--navy-3); border-color: rgba(216,193,156,.35); transform: translateY(-6px); }
-  .rv-mark { font-family: var(--font-display); font-weight: 700; font-size: 3rem; line-height: .6; height: 1.4rem; color: var(--gold); }
-  .rv-quote { font-family: var(--font-display); font-weight: 520; font-size: 1.06rem; line-height: 1.45; letter-spacing: -.012em; color: rgba(243,238,229,.92);
-    display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
-  .rv-who { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,.08); }
-  .rv-name { font-weight: 600; }
-  .rv-src { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-soft); padding: .3rem .65rem; border: 1px solid rgba(216,193,156,.25); border-radius: 999px; }
+  .rc { padding-block: var(--section); }
+  .rc-head { display: grid; gap: .25rem; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); max-width: 48rem; }
+  .rc-head .h2 { margin-bottom: .75rem; }
+  .rc-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 980px) { .rc-grid { grid-template-columns: minmax(260px, 340px) 1fr; gap: 1.5rem; align-items: stretch; } }
 
-  .rv-dialog { border: 0; padding: 0; background: transparent; color: var(--ivory); max-width: min(760px, calc(100vw - 2rem)); width: 100%; }
-  .rv-dialog::backdrop { background: rgba(6, 12, 18, .78); }
-  .rv-d-inner { position: relative; background: var(--navy-2); border: 1px solid rgba(255,255,255,.1); border-radius: 28px; padding: clamp(1.75rem, 4vw, 3rem); display: grid; gap: 1.5rem; max-height: calc(100vh - 3rem); overflow: auto; }
-  .rv-d-inner blockquote p { font-family: var(--font-display); font-weight: 560; font-size: clamp(1.2rem, 1rem + .9vw, 1.65rem); line-height: 1.4; letter-spacing: -.02em; }
-  .rv-d-name { font-weight: 600; color: var(--gold-soft); }
-  .rv-d-close { position: absolute; top: 1rem; right: 1rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); color: var(--ivory); }
-  .rv-d-close:hover { background: var(--ivory); color: var(--ink); }
-  .rv-d-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.1); }
-  .rv-d-count { font-size: .85rem; color: var(--stone-light); font-variant-numeric: tabular-nums; }
-  :global(.js-motion) .rv-dialog[open] .rv-d-inner { animation: rvIn .55s var(--ease-out) both; }
-  @keyframes rvIn { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+  .rc-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+  @media (max-width: 979px) { .rc-list { display: flex; overflow-x: auto; padding-bottom: .25rem; scrollbar-width: none; } .rc-list::-webkit-scrollbar { display: none; } }
+  .rc-tab {
+    position: relative; width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem;
+    padding: .95rem 1.1rem; border-radius: 16px; text-align: left; color: rgba(243,238,229,.7);
+    background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.07); overflow: hidden;
+    transition: background-color .35s var(--ease-out), border-color .35s var(--ease-out), color .35s;
+  }
+  @media (max-width: 979px) { .rc-tab { width: max-content; } }
+  .rc-tab:hover { color: var(--ivory); border-color: rgba(255,255,255,.16); }
+  .rc-tab[aria-selected='true'] { color: var(--ivory); background: rgba(127, 190, 230, .07); border-color: rgba(127, 190, 230, .35); }
+  .rc-idx { font: 500 .72rem/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .08em; color: rgba(127,190,230,.8); }
+  .rc-tab-name { font-weight: 600; white-space: nowrap; }
+  .rc-tab-topic { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--stone-light); white-space: nowrap; }
+  .rc-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; }
+  .rc-tab-bar span { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, #7fbee6, var(--gold-soft)); }
+
+  .rc-panel {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-rows: auto 1fr auto; gap: 1.75rem; min-height: 300px;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: 28px;
+    background: linear-gradient(160deg, rgba(27,45,61,.9), rgba(12,22,32,.95));
+  }
+  /* Glowing animated border */
+  .rc-panel::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px;
+    background: conic-gradient(from var(--rc-a, 0deg), rgba(127,190,230,.0), rgba(127,190,230,.7), rgba(216,193,156,.6), rgba(127,190,230,.0) 40%, rgba(127,190,230,0));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: rc-spin 6s linear infinite;
+  }
+  .rc-panel::after { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 50% at 85% 0%, rgba(127,190,230,.12), transparent 70%); }
+  @property --rc-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes rc-spin { to { --rc-a: 360deg; } }
+  .rc-scan { position: absolute; left: 0; right: 0; top: -30%; height: 30%; z-index: -1; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, transparent, rgba(127,190,230,.08), transparent); }
+  .rc-panel.is-scanning .rc-scan { animation: rc-scan 1.1s var(--ease-in-out) both; }
+  @keyframes rc-scan { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(440%); } }
+
+  .rc-panel-top { display: flex; justify-content: space-between; gap: 1rem; font: 500 .7rem/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; color: rgba(243,238,229,.55); }
+  .rc-live { display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap; }
+  .rc-live .rc-wide { margin-left: -.3rem; }
+  .rc-meta { white-space: nowrap; }
+  @media (max-width: 600px) { .rc-live .rc-wide { display: none; } }
+  .rc-live i { width: 7px; height: 7px; border-radius: 50%; background: #7fbee6; box-shadow: 0 0 0 0 rgba(127,190,230,.6); animation: rc-ping 2s ease-out infinite; }
+  @keyframes rc-ping { 0% { box-shadow: 0 0 0 0 rgba(127,190,230,.55); } 100% { box-shadow: 0 0 0 10px rgba(127,190,230,0); } }
+  .rc-quote p { font-family: var(--font-display); font-weight: 560; font-size: clamp(1.2rem, .95rem + 1vw, 1.75rem); line-height: 1.4; letter-spacing: -.02em; color: var(--ivory); max-width: 52ch; }
+  .rc-quote :global(.w) { display: inline; opacity: 0; filter: blur(6px); transition: opacity .45s var(--ease-out), filter .45s var(--ease-out); }
+  .rc-quote :global(.w.on) { opacity: 1; filter: none; }
+  .rc-quote :global(.caret) { display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: #7fbee6; border-radius: 2px; animation: rc-blink 1s steps(1) infinite; }
+  @keyframes rc-blink { 50% { opacity: 0; } }
+  .rc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.08); }
+  .rc-name { font-weight: 650; font-size: 1.05rem; }
+  .rc-chip { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-soft); padding: .4rem .8rem; border: 1px solid rgba(216,193,156,.3); border-radius: 999px; }
+  .rc-more { margin-top: 2.5rem; }
+  @media (prefers-reduced-motion: reduce) { .rc-panel::before { animation: none; --rc-a: 120deg; } .rc-live i { animation: none; } }
 </style>
 
 <script>
-  import { gsap } from 'gsap';
-  const wall = document.querySelector<HTMLElement>('[data-rv-wall]');
-  if (wall) {
-    const motion = document.documentElement.classList.contains('js-motion');
-    const data: { n: string; q: string }[] = JSON.parse(wall.querySelector('[data-rv-data]')!.textContent || '[]');
+  const root = document.querySelector<HTMLElement>('[data-rc]');
+  if (root) {
+    const data: { n: string; q: string; t: string }[] = JSON.parse(root.querySelector('[data-rc-data]')!.textContent || '[]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rc-tab]'));
+    const panel = root.querySelector<HTMLElement>('[data-rc-panel]')!;
+    const quote = root.querySelector<HTMLElement>('[data-rc-quote]')!;
+    const name = root.querySelector<HTMLElement>('[data-rc-name]')!;
+    const topic = root.querySelector<HTMLElement>('[data-rc-topic]')!;
+    const meta = root.querySelector<HTMLElement>('[data-rc-meta]')!;
+    const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DWELL = 9000;
+    let cur = 0, timer = 0, streamT = 0, start = 0, elapsed = 0, paused = false, inView = false, raf = 0;
+    const pad = (n: number) => String(n).padStart(2, '0');
 
-    type Row = { el: HTMLElement; track: HTMLElement; dir: number; x: number; speed: number; target: number; half: number; held: boolean; drag: boolean; startX: number; lastX: number; vel: number; moved: number };
-    const BASE = 38; // px per second
-    const rows: Row[] = Array.from(wall.querySelectorAll<HTMLElement>('[data-rv-row]')).map((el) => ({
-      el, track: el.querySelector<HTMLElement>('[data-rv-track]')!, dir: Number(el.dataset.dir), x: 0,
-      speed: motion ? BASE : 0, target: motion ? BASE : 0, half: 0, held: false, drag: false, startX: 0, lastX: 0, vel: 0, moved: 0,
-    }));
-    const measure = () => rows.forEach((r) => { r.half = r.track.scrollWidth / 2; if (r.dir > 0 && r.x === 0) r.x = -r.half; });
-    measure();
-    window.addEventListener('resize', measure);
-    const wrap = (r: Row) => { if (!r.half) return; while (r.x <= -r.half) r.x += r.half; while (r.x > 0) r.x -= r.half; };
-
-    let visible = true;
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(wall);
-
-    gsap.ticker.add((_t, dt) => {
-      if (!visible) return;
-      const s = dt / 1000;
-      rows.forEach((r) => {
-        if (!r.drag) {
-          r.speed += (r.target - r.speed) * Math.min(1, s * 6);
-          r.x += r.dir * r.speed * s + r.vel * s;
-          r.vel *= Math.pow(0.04, s); // inertia after a fling
-        }
-        wrap(r);
-        r.track.style.transform = `translate3d(${r.x.toFixed(2)}px,0,0)`;
-      });
-    });
-
-    // Hover slows, press-and-hold stops, drag scrubs
-    rows.forEach((r) => {
-      r.el.addEventListener('pointerenter', () => { if (!r.held) r.target = motion ? BASE * 0.25 : 0; });
-      r.el.addEventListener('pointerleave', () => { if (!r.held) r.target = motion ? BASE : 0; });
-      r.el.addEventListener('pointerdown', (e) => {
-        r.held = true; r.drag = true; r.target = 0; r.speed = 0; r.vel = 0;
-        r.startX = r.lastX = e.clientX; r.moved = 0;
-        r.el.setPointerCapture(e.pointerId);
-        wall.classList.add('is-holding');
-      });
-      r.el.addEventListener('pointermove', (e) => {
-        if (!r.drag) return;
-        const dx = e.clientX - r.lastX; r.lastX = e.clientX;
-        r.x += dx; r.moved += Math.abs(dx);
-        r.vel = dx / (1 / 60);
-      });
-      const release = (e: PointerEvent) => {
-        if (!r.drag) return;
-        r.drag = false; r.held = false;
-        r.vel = Math.max(-2400, Math.min(2400, r.vel));
-        r.target = r.el.matches(':hover') ? (motion ? BASE * 0.25 : 0) : (motion ? BASE : 0);
-        wall.classList.remove('is-holding');
-        if (r.moved < 6) {
-          const card = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-rv-open]');
-          if (card) open(Number(card.dataset.rvOpen));
-        } else r.el.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); }, { capture: true, once: true });
+    const stream = (text: string) => {
+      clearTimeout(streamT);
+      if (!motion) { quote.textContent = text; return; }
+      const words = text.split(/\s+/);
+      quote.innerHTML = words.map((w) => `<span class="w">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ') + '<span class="caret" aria-hidden="true"></span>';
+      const spans = quote.querySelectorAll<HTMLElement>('.w');
+      const step = Math.max(14, Math.min(45, 2200 / words.length));
+      const caret = quote.querySelector<HTMLElement>('.caret')!;
+      let i = 0;
+      const tick = () => {
+        // Caret follows the newest word, like streamed AI output
+        if (spans[i]) { spans[i].classList.add('on'); spans[i].after(caret); }
+        i++;
+        if (i < spans.length) streamT = window.setTimeout(tick, step);
+        else streamT = window.setTimeout(() => quote.querySelector('.caret')?.remove(), 1200);
       };
-      r.el.addEventListener('pointerup', release);
-      r.el.addEventListener('pointercancel', release);
-    });
-
-    // Keyboard: Enter/Space on a card opens it
-    wall.querySelectorAll<HTMLElement>('[data-rv-open]').forEach((b) => b.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(Number(b.dataset.rvOpen)); }
-    }));
-
-    // Full review dialog
-    const dlg = wall.querySelector<HTMLDialogElement>('[data-rv-dialog]')!;
-    const q = dlg.querySelector<HTMLElement>('[data-rv-d-quote]')!;
-    const n = dlg.querySelector<HTMLElement>('[data-rv-d-name]')!;
-    const c = dlg.querySelector<HTMLElement>('[data-rv-d-count]')!;
-    let cur = 0;
-    const show = (i: number) => {
-      cur = (i + data.length) % data.length;
-      q.textContent = data[cur].q; n.textContent = data[cur].n;
-      c.textContent = `${cur + 1} / ${data.length}`;
+      tick();
     };
-    let opener: HTMLElement | null = null;
-    function open(i: number) {
-      opener = document.activeElement as HTMLElement;
-      show(i); dlg.showModal(); (window as any).__lenis?.stop();
-    }
-    dlg.addEventListener('close', () => { (window as any).__lenis?.start(); opener?.focus?.({ preventScroll: true }); });
-    dlg.querySelector('[data-rv-close]')!.addEventListener('click', () => dlg.close());
-    dlg.querySelector('[data-rv-next]')!.addEventListener('click', () => show(cur + 1));
-    dlg.querySelector('[data-rv-prev]')!.addEventListener('click', () => show(cur - 1));
-    dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    const select = (i: number, focus = false) => {
+      cur = (i + data.length) % data.length;
+      tabs.forEach((t, k) => {
+        const on = k === cur;
+        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        (t.querySelector('[data-rc-bar]') as HTMLElement).style.transform = 'scaleX(0)';
+      });
+      if (focus) tabs[cur].focus();
+      // Keep the active tab in view inside the list only (never scroll the page)
+      const list = tabs[cur].parentElement?.closest('.rc-list') as HTMLElement | null;
+      if (list && list.scrollWidth > list.clientWidth) {
+        const t = tabs[cur];
+        const lr = list.getBoundingClientRect(), tr = t.getBoundingClientRect();
+        list.scrollBy({ left: tr.left - lr.left - (lr.width - tr.width) / 2, behavior: 'smooth' });
+      }
+      panel.setAttribute('aria-labelledby', tabs[cur].id);
+      name.textContent = data[cur].n; topic.textContent = data[cur].t;
+      meta.textContent = `${pad(cur + 1)} / ${pad(data.length)}`;
+      panel.classList.remove('is-scanning'); void panel.offsetWidth; panel.classList.add('is-scanning');
+      stream(data[cur].q);
+      elapsed = 0; start = performance.now();
+    };
+
+    // Auto-advance with a progress bar on the active tab; pauses on hover/focus or when off-screen
+    const loop = (now: number) => {
+      if (!paused && inView && motion) {
+        elapsed += now - start;
+        const p = Math.min(1, elapsed / DWELL);
+        (tabs[cur].querySelector('[data-rc-bar]') as HTMLElement).style.transform = `scaleX(${p})`;
+        if (p >= 1) select(cur + 1);
+      }
+      start = now;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.35 }).observe(root);
+    const grid = root.querySelector<HTMLElement>('.rc-grid')!;
+    grid.addEventListener('pointerenter', () => { paused = true; });
+    grid.addEventListener('pointerleave', () => { paused = false; });
+    grid.addEventListener('focusin', () => { paused = true; });
+    grid.addEventListener('focusout', () => { paused = false; });
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(cur + 1, true); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(cur - 1, true); }
+      });
+    });
+    select(0);
   }
 </script>
