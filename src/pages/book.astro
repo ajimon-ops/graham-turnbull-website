@@ -312,6 +312,52 @@ import { site, fullAddress } from '../config/site';
     $('[data-sum="when"]').textContent = selectedStart ? fmtWhen(selectedStart) : 'Not selected';
   }
 
+  // Remember what the visitor has entered, so a refresh doesn't wipe it.
+  // Kept only in this browser, for 24 hours, and cleared once they book.
+  const DRAFT_KEY = 'gt-booking-draft';
+  const DRAFT_TTL = 24 * 60 * 60 * 1000;
+  const FIELDS = ['type', 'mode', 'name', 'email', 'phone', 'message'];
+  let restoring = false;
+  function saveDraft() {
+    if (restoring) return;
+    try {
+      const d: Record<string, unknown> = { at: Date.now(), step, start: selectedStart, startedAt: val('startedAt'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked };
+      FIELDS.forEach((f) => { d[f] = val(f); });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    } catch {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} }
+  function readDraft(): Record<string, any> | null {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d || typeof d !== 'object' || Date.now() - Number(d.at) > DRAFT_TTL) { clearDraft(); return null; }
+      return d;
+    } catch { return null; }
+  }
+  async function restoreDraft() {
+    const d = readDraft(); if (!d) return;
+    restoring = true;
+    try {
+      FIELDS.forEach((f) => {
+        const v = typeof d[f] === 'string' ? d[f] : '';
+        if (!v) return;
+        if ((f === 'type' && pre) ) return; // a ?type= link wins over the saved type
+        const el = form.elements.namedItem(f);
+        if (el instanceof RadioNodeList) { const r = form.querySelector<HTMLInputElement>(`input[name="${f}"][value="${CSS.escape(v)}"]`); if (r) r.checked = true; }
+        else if (el) (el as HTMLInputElement).value = v;
+      });
+      (form.elements.namedItem('consent') as HTMLInputElement).checked = !!d.consent;
+      if (/^\d+$/.test(String(d.startedAt || ''))) (form.elements.namedItem('startedAt') as HTMLInputElement).value = String(d.startedAt);
+      updateSummary();
+      const want = Math.min(Number(d.step) || 1, 3);
+      if (want < 2 || !val('type')) return;
+      await loadAvailability();
+      const day = typeof d.start === 'string' ? days.find((x) => x.slots.some((sl) => sl.start === d.start)) : undefined;
+      if (day) { selectedStart = d.start; pickDate(day.date, false); updateSummary(); }
+      go(day ? want : 2);
+    } finally { restoring = false; }
+  }
+
   function go(n: number) {
     const from = steps[step - 1], to = steps[n - 1];
     from.hidden = true; to.hidden = false; step = n;
@@ -323,6 +369,7 @@ import { site, fullAddress } from '../config/site';
     to.querySelector<HTMLElement>('legend')?.focus({ preventScroll: true });
     if (n === 2) loadAvailability();
     if (n === 4) renderReview();
+    saveDraft();
   }
 
   function validate(n: number): boolean {
@@ -398,7 +445,7 @@ import { site, fullAddress } from '../config/site';
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'time-btn'; b.setAttribute('role', 'radio'); b.dataset.start = s.start; b.textContent = s.label;
       const on = s.start === selectedStart; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!selectedStart && i === 0) ? 0 : -1;
-      b.addEventListener('click', () => { selectedStart = s.start; setErr('start', ''); wrap.querySelectorAll<HTMLElement>('.time-btn').forEach((x) => { const sel = x.dataset.start === s.start; x.setAttribute('aria-checked', String(sel)); x.tabIndex = sel ? 0 : -1; }); updateSummary(); });
+      b.addEventListener('click', () => { selectedStart = s.start; setErr('start', ''); wrap.querySelectorAll<HTMLElement>('.time-btn').forEach((x) => { const sel = x.dataset.start === s.start; x.setAttribute('aria-checked', String(sel)); x.tabIndex = sel ? 0 : -1; }); updateSummary(); saveDraft(); });
       wrap.appendChild(b);
     });
     wrap.onkeydown = (e) => roving(e, wrap, '.time-btn');
@@ -444,7 +491,9 @@ import { site, fullAddress } from '../config/site';
     const t = e.target as HTMLInputElement;
     if (t.name === 'type') { setErr('type', ''); loadedFor = ''; }
     updateSummary();
+    saveDraft();
   });
+  form.addEventListener('input', saveDraft);
   form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && step < 4) { e.preventDefault(); if (validate(step)) go(step + 1); } });
 
   form.addEventListener('submit', async (e) => {
@@ -467,6 +516,7 @@ import { site, fullAddress } from '../config/site';
         errEl.textContent = `${err.message || 'Something went wrong.'} You can also call us on 1300 686 877.`; errEl.hidden = false; return;
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
+    clearDraft();
     showConfirm(status, emailed);
     showDone(status, emailed);
   });
@@ -551,4 +601,5 @@ import { site, fullAddress } from '../config/site';
   });
 
   updateSummary();
+  restoreDraft();
 </script>
