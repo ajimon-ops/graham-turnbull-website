@@ -30,6 +30,8 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
           alt="A two-storey modern white house with floor-to-ceiling glass, lit warmly at dusk"
           fetchpriority="high" decoding="async" width="2400" height="1867"
         />
+        <span class="hero-grid" aria-hidden="true"></span>
+        <span class="hero-scanline" aria-hidden="true"></span>
       </div>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="container hero-content" data-hero-content>
@@ -220,7 +222,17 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       radial-gradient(70% 55% at 50% 45%, rgba(12,22,32,.35), transparent 70%); }
   .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.1rem, 2vw, 1.6rem); padding-top: 4rem; will-change: transform, opacity; }
   :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; text-shadow: 0 10px 40px rgba(0,0,0,.35); }
-  .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
+  :global(.hero-title .hw) { display: inline-block; white-space: nowrap; }
+  :global(.hero-title .ch) { display: inline-block; will-change: transform, opacity, filter; }
+  :global(.hero-title.is-free .split-line) { overflow: visible; }
+  .hero-content { transform-style: preserve-3d; }
+  .hero-grid { position: absolute; inset: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+    background:
+      linear-gradient(rgba(127,190,230,.35) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(127,190,230,.35) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(180deg, rgba(20,60,95,.55), rgba(12,22,32,.75)); }
+  .hero-scanline { position: absolute; left: 0; right: 0; height: 18%; top: -20%; opacity: 0; pointer-events: none;
+    background: linear-gradient(180deg, transparent, rgba(127,190,230,.35), transparent); }
   .hero-content .lede { color: rgba(243,238,229,.86); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
   .hero-actions .btn-lg { min-height: 3.1rem; padding: 0 1.5rem; font-size: .94rem; }
   .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .4rem; }
@@ -294,17 +306,53 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       .to('[data-hero-house]', { opacity: 1, scale: 1.06, duration: 2.4, ease: 'power3.out' }, 0)
       .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.6);
 
-    // Scroll: the house tilts back in 3D, shrinks, blurs and fades away; the headline pushes toward you
+    // Split the headline into letters (words stay unbreakable)
+    const h1 = document.querySelector<HTMLElement>('.hero-title');
+    const chars: HTMLElement[] = [];
+    h1?.querySelectorAll<HTMLElement>('.split-line > span').forEach((line) => {
+      const walk = (node: Node) => {
+        Array.from(node.childNodes).forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            (n.textContent || '').split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.append(' '); return; }
+              const w = document.createElement('span'); w.className = 'hw';
+              Array.from(part).forEach((c) => { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = c; w.append(ch); chars.push(ch); });
+              frag.append(w);
+            });
+            n.replaceWith(frag);
+          } else walk(n);
+        });
+      };
+      walk(line);
+    });
+    // Once the intro reveal has finished, let letters fly outside their masks
+    setTimeout(() => h1?.classList.add('is-free'), 1800);
+
+    // Scroll: the house spins away in 3D and turns into a glowing blueprint;
+    // the headline letters drift apart in a slow, flowing spiral
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
-      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 0.8 },
+      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 1 },
     });
     tl.fromTo('[data-hero-house]',
-        { scale: 1.06, rotationX: 0, yPercent: 0, borderRadius: 0, filter: 'blur(0px) brightness(1)', opacity: 1 },
-        { scale: 0.62, rotationX: 22, yPercent: -8, borderRadius: 36, filter: 'blur(10px) brightness(.6)', opacity: 0, force3D: true, immediateRender: false }, 0)
-      .fromTo('[data-hero-content]',
-        { scale: 1, z: 0, opacity: 1 },
-        { scale: 1.18, z: 120, yPercent: -18, opacity: 0, force3D: true, immediateRender: false }, 0.05)
-      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20 }, 0);
+        { scale: 1.06, rotationX: 0, rotationY: 0, rotationZ: 0, z: 0, yPercent: 0, borderRadius: 0, filter: 'blur(0px) brightness(1)', opacity: 1, boxShadow: '0 0 0 0 rgba(127,190,230,0)' },
+        { scale: 0.5, rotationX: 24, rotationY: -38, rotationZ: -6, z: -260, yPercent: -6, borderRadius: 40, filter: 'blur(6px) brightness(.75)', opacity: 0,
+          boxShadow: '0 0 0 1px rgba(127,190,230,.7), 0 40px 140px rgba(127,190,230,.35)', force3D: true, immediateRender: false, ease: 'power1.in' }, 0)
+      .fromTo('.hero-grid', { opacity: 0 }, { opacity: 1, duration: 0.45, immediateRender: false }, 0.12)
+      .fromTo('.hero-scanline', { top: '-20%', opacity: 0 }, { top: '110%', opacity: 1, duration: 0.55, immediateRender: false }, 0.15)
+      .to(chars, {
+        x: (i: number) => (i - chars.length / 2) * gsap.utils.random(14, 34),
+        y: () => gsap.utils.random(-220, 160),
+        z: () => gsap.utils.random(120, 520),
+        rotationX: () => gsap.utils.random(-140, 140),
+        rotationY: () => gsap.utils.random(-160, 160),
+        rotationZ: () => gsap.utils.random(-40, 40),
+        opacity: 0, filter: 'blur(8px)', force3D: true,
+        stagger: { each: 0.012, from: 'center' }, duration: 0.7, ease: 'power2.in',
+      }, 0.02)
+      .to('.hero-content .eyebrow, .hero-content .lede, .hero-actions', { opacity: 0, y: -40, filter: 'blur(6px)', stagger: 0.05, duration: 0.35 }, 0)
+      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20, duration: 0.3 }, 0);
   }
 </script>
