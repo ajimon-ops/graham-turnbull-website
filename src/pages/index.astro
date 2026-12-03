@@ -6,11 +6,10 @@ import ServiceIndex from '../components/ServiceIndex.astro';
 import Roadmap from '../components/Roadmap.astro';
 import Testimonials from '../components/Testimonials.astro';
 import Questionnaire from '../components/Questionnaire.astro';
-import Faq from '../components/Faq.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Tbc from '../components/Tbc.astro';
 import { site } from '../config/site';
-import { audiences, homeFaqs } from '../data/content';
+import { audiences } from '../data/content';
 const c = site.compliance;
 const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refinancing', 'Equity release', 'Property portfolios', 'Construction loans', 'SMSF loans', 'Low doc loans', 'Commercial & equipment', 'Car loans', 'In person in Norwest', 'Phone or video'];
 ---
@@ -192,18 +191,6 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     </div>
   </section>
 
-  <!-- ============ FAQ ============ -->
-  <section class="section faq" aria-labelledby="faq-title">
-    <div class="container faq-grid">
-      <div>
-        <span class="eyebrow" data-reveal>Questions</span>
-        <h2 id="faq-title" class="h2" data-reveal style="margin-top:1.2rem">Good questions to <em>ask</em>.</h2>
-        <p class="muted" data-reveal style="margin-top:1.5rem;max-width:30ch">Can’t see yours? <a class="link" href="/contact/">Ask Graham directly</a>.</p>
-      </div>
-      <Faq items={homeFaqs} />
-    </div>
-  </section>
-
   <CtaBand />
 </Base>
 
@@ -282,8 +269,6 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .path-tools { display: grid; gap: 1rem; margin-top: 2.5rem; }
 
   /* ---------- FAQ ---------- */
-  .faq-grid { display: grid; gap: 3rem var(--gutter); }
-  @media (min-width: 1080px) { .faq-grid { grid-template-columns: 4fr 7fr; } }
 </style>
 
 <script>
