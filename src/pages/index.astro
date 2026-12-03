@@ -214,10 +214,11 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(8rem, 14vw, 11rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
   .hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(31,51,70,.5) 0%, rgba(12,22,32,0) 55%); }
   .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 2.6vw, 2.2rem); }
-  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.1rem, 1rem + 2.6vw, 3.8rem); max-width: 22ch; }
+  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.6rem, 1rem + 4.4vw, 5.4rem); max-width: 22ch; }
   .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
   .hero-row { width: 100%; display: grid; gap: 1.75rem; justify-items: center; margin-top: clamp(.5rem, 2vw, 1.5rem); }
-  .hero-row .lede { color: rgba(243,238,229,.78); max-width: 44ch; }
+  .hero-row .lede { color: rgba(243,238,229,.78); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
+  .hero-actions .btn-lg { min-height: 3.1rem; padding: 0 1.5rem; font-size: .94rem; }
   .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
   .hero-points { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line-inverse); width: 100%; font-size: .86rem; color: rgba(243,238,229,.66); }
   .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
