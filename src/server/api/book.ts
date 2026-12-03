@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { appointmentTypes, meetingModes, availability } from '../../config/booking';
 import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '../../lib/slots';
 import { config } from '../../lib/server/env';
-import { freeBusy, createEvent } from '../../lib/server/google';
+import { freeBusy, createEvent, listEvents, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout, ics, esc } from '../../lib/server/email';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
 import { site, fullAddress } from '../../config/site';
@@ -55,11 +55,21 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       const today = sydneyDate(new Date());
       const busy = await freeBusy(g, sydneyToUtc(today, '00:00'), sydneyToUtc(addDays(today, availability.horizonDays + 1), '00:00'));
       if (!isSlotOffered(type, start, busy)) return json({ error: 'Sorry, that time is no longer available. Please choose another.', code: 'slot_taken' }, 409);
-      await createEvent(g, {
+      const created = await createEvent(g, {
         start, end, bookingId, location,
         summary: `${t!.label}: ${name}`,
         description: `Booked via website\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMeeting: ${m!.label}\n\nNotes:\n${message || '—'}\n\nBooking ID: ${bookingId}`,
       });
+      // One consultant: if two people grabbed the same time at the same instant (on different
+      // servers), keep only the first booking and undo ours so a slot is never double booked.
+      const overlapping = await listEvents(g, new Date(start), new Date(end));
+      const others = overlapping.filter((e) => e.id !== created.id);
+      const mine = overlapping.find((e) => e.id === created.id);
+      const beatUs = others.some((e) => !e.start?.dateTime || !mine?.created || !e.created || e.created < mine.created || (e.created === mine.created && e.id < created.id));
+      if (beatUs) {
+        await deleteEvent(g, created.id);
+        return json({ error: 'Sorry, that time was just taken. Please choose another.', code: 'slot_taken' }, 409);
+      }
       status = 'confirmed';
     } catch (e) {
       console.error('[book] google', e);
@@ -72,7 +82,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   if (status === 'demo') return json({ status, bookingId: null });
 
-  const r = config.resend()!;
+  const r = config.resend();
+  // Calendar connected but email not set up yet: the booking is still confirmed in the calendar
+  if (!r) return json({ status, bookingId });
   const icsFile = status === 'confirmed' ? ics({ uid: `${bookingId}@gtfinancialservices.com.au`, start, end, summary: `${t!.label} with Graham Turnbull`, description: `${m!.label}. Questions? Call ${site.contact.phone}.`, location }) : undefined;
   await sendMail({
     to: r.notify, replyTo: email,

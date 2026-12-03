@@ -60,3 +60,24 @@ export async function createEvent(c: Creds, ev: { start: string; end: string; su
   if (!res.ok) throw new Error(`Google event insert failed (${res.status})`);
   return (await res.json()) as { id: string; htmlLink: string };
 }
+
+type CalEvent = { id: string; status?: string; transparency?: string; created?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string } };
+
+/** Events that overlap a time window (expanded, so recurring events count). */
+export async function listEvents(c: Creds, timeMin: Date, timeMax: Date): Promise<CalEvent[]> {
+  const q = new URLSearchParams({ timeMin: timeMin.toISOString(), timeMax: timeMax.toISOString(), singleEvents: 'true', maxResults: '50' });
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.calendarId)}/events?${q}`, {
+    headers: { authorization: `Bearer ${await token(c)}` },
+  });
+  if (!res.ok) throw new Error(`Google events list failed (${res.status})`);
+  const j = (await res.json()) as { items?: CalEvent[] };
+  return (j.items ?? []).filter((e) => e.status !== 'cancelled' && e.transparency !== 'transparent');
+}
+
+export async function deleteEvent(c: Creds, id: string) {
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.calendarId)}/events/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${await token(c)}` },
+  });
+  if (!res.ok && res.status !== 410) throw new Error(`Google event delete failed (${res.status})`);
+}
