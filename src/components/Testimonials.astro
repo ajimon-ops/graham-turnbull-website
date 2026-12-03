@@ -7,8 +7,10 @@
 import { featuredTestimonials } from '../data/testimonials';
 const items = featuredTestimonials;
 const pad = (n: number) => String(n).padStart(2, '0');
+// 'lift' = words rise in one by one (version 1); 'still' = the whole review is already there and simply fades in (version 2)
+const { fx = 'lift' } = Astro.props as { fx?: 'lift' | 'still' };
 ---
-<section class="rc on-dark" aria-labelledby="testi-title" data-rc>
+<section class="rc on-dark" aria-labelledby="testi-title" data-rc data-rc-fx={fx}>
   <div class="container">
     <div class="rc-head">
       <span class="eyebrow light" data-reveal>In their words</span>
@@ -107,6 +109,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .rc-quote :global([data-fx] .w.on) { opacity: 1; transform: none; filter: none; }
   .rc-quote :global([data-fx='lift'] .w) { transform: translateY(.55em) rotateX(-75deg) scale(.96); transform-origin: 50% 100%; filter: blur(3px); color: #9fd0ee; transition: opacity .55s var(--ease-out), transform .8s cubic-bezier(.2,.9,.25,1.15), filter .55s var(--ease-out), color 1.2s var(--ease-out); }
   .rc-quote :global([data-fx='lift'] .w.on) { color: var(--ivory); }
+  .rc-quote :global([data-fx='still'].is-in) { animation: rc-still .6s var(--ease-out) both; }
+  @keyframes rc-still { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .rc-quote :global(.caret) { display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: #7fbee6; border-radius: 2px; animation: rc-blink 1s steps(1) infinite; }
   @keyframes rc-blink { 50% { opacity: 0; } }
   .rc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.08); }
@@ -134,13 +138,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     const pad = (n) => String(n).padStart(2, '0');
 
     // One shared effect: each word lifts up out of the page in 3D and comes into focus
-    const FX = ['lift'];
+    const FX = [root.getAttribute('data-rc-fx') || 'lift'];
     const esc = (w) => w.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>';
     const stream = (text, idx) => {
       clearTimeout(streamT);
       if (!motion) { quote.removeAttribute('data-fx'); quote.textContent = text; return; }
       const fx = FX[idx % FX.length];
+      if (fx === 'still') {
+        // The full review is there straight away; the block just settles in softly
+        quote.setAttribute('data-fx', 'still');
+        quote.textContent = text;
+        quote.classList.remove('is-in'); void quote.offsetWidth; quote.classList.add('is-in');
+        return;
+      }
       quote.setAttribute('data-fx', fx);
       const words = text.split(/\s+/);
       let units, step;
