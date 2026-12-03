@@ -112,3 +112,39 @@ These are on the new site but are not stated on Graham's current website or in h
 | 7.8 | Topic tags on reviews | Reviews | Chosen by us from the review text (see section 5). |
 
 General explanations (brokers are usually paid by lender commission, construction progress payments, when credit checks happen) are standard industry information, not claims about Graham, but still need Vow's sign-off (see 1.10).
+
+## 8. Full review of Graham's current site (4 December 2026)
+
+Every page on gtfinancialservices.com.au was read: home, Financial Services, Testimonals, GT Mentorship, Get Started, Login, the three Resources pages and all 30 blog posts. `/contact/` and `/about-us/` are linked from blog posts but return errors (broken links on his site).
+
+### Things his site confirms for the assumed items in section 7
+| # | Item | What his site says |
+|---|------|--------------------|
+| 7.1 | Phone or video meetings | **Phone: yes.** Phone consultations, a "15 minute discovery call" and Calendly booking. **Video: not found anywhere.** In-person meetings aren't stated either; the Norwest office appears only as an address. |
+| 7.2 | Support after settlement | **Partly backed.** The "Why You Need a Mortgage Broker on Your Team" post says support continues after the loan is approved and they keep regular contact. No annual reviews mentioned. |
+| 7.4 | After-hours appointments | Not offered anywhere. Only one client review mentions after-hours work. |
+| 7.3 | Business vehicle finance | Not found. Car loans cover lease renewal or a new car only. |
+| 7.6 | "Credit Representative" wording | Not found. Footer names Vow Financial as "Credit Licensee". |
+| 7.7 | "Across NSW" | Not stated. His Get Started form lets you pick any Australian state, and images are tagged "Sydney Mortgage Broker" and "The Hills District". |
+
+### Also confirmed by his site
+- Consultations are free ("free consultation" in several posts).
+- Brokers are paid by lender commission, not the client (2021 first home post).
+- Government grants are part of the first-home process; his guide says they help with grant applications.
+- He recommends using a solicitor rather than a conveyancer.
+
+### On his site but not on the new site
+- **GT Mentorship** ($500 commitment fee refunded at settlement, monthly 1-to-1 sessions). Left off on purpose (AJ, 3 Dec 2026).
+- **Resources / blog:** about 30 articles (first home guides, grants, stamp duty, equity, investing, RBA updates).
+- **Client login / portal** (`/login/`), mentioned in a review as the way to upload documents.
+- **"Get Started" discovery call:** 15 minutes, booked through a form or Calendly. The new site offers 30 to 45 minute consultations instead. **Confirm with Graham which he wants.**
+- The first home guide's extra steps: solicitor reviews the contract, signing the loan documents, getting the keys.
+- Team mentions: "Graham and his team"; reviews name Anna and Shalom.
+
+### Problems on his current site (not copied to the new site)
+- "Close to 10,000 home buyers" (homepage) vs "hundreds of individuals" (Mentorship page).
+- 2023 posts call the business "GT Group of Services".
+- A second email, graham@gtfinancialservices.com.au, appears in 2023 posts alongside admin@.
+- A 2023 post offers "retirement planning and other financial products", which goes beyond credit assistance. Check with Vow before ever reusing it.
+- Broken links to `/contact/` and `/about-us/`.
+
