@@ -153,7 +153,7 @@ p { text-wrap: pretty; }
 .section-tight { padding-block: calc(var(--section) * 0.6); }
 .on-dark {
   --line: var(--line-inverse); --line-strong: rgba(243, 238, 229, 0.3); --ink-3: rgba(243, 238, 229, 0.78); --stone: var(--stone-light);
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, #1f3346 0%, rgba(12, 22, 32, 0) 70%), var(--navy); color: var(--ivory);
+  background: linear-gradient(180deg, #13263a 0%, var(--navy) 60%); color: var(--ivory);
 }
 .on-dark .muted { color: var(--stone-light); }
 .on-dark .lede { color: rgba(243, 238, 229, 0.78); }
