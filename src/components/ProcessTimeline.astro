@@ -34,13 +34,16 @@ import { processSteps } from '../data/content';
   .p-step { position: relative; padding: 0 0 2.5rem 2.5rem; border-left: 1px solid var(--line-strong); }
   .p-step:last-child { padding-bottom: 0; }
   .p-dot { position: absolute; left: -5px; top: .45rem; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px var(--ivory); }
-  .p-n { font-family: var(--font-serif); font-style: italic; font-size: 1rem; color: var(--gold-text); }
+  .p-n { font-family: var(--font-display); font-weight: 620; font-size: 1rem; color: var(--gold-text); }
   .p-title { font-size: var(--step-2); margin: .4rem 0 .6rem; }
   .p-body { color: var(--ink-3); max-width: 38ch; font-size: .98rem; }
   .process-progress { display: none; }
 
   @media (min-width: 1080px) {
     .process-head { grid-template-columns: 1fr auto; }
+    :global(html:not(.js-motion)) .process-track { display: grid !important; grid-template-columns: repeat(3, 1fr); width: auto !important; padding-inline: var(--gutter) !important; row-gap: 3rem; }
+    :global(html:not(.js-motion)) .p-step { width: auto !important; }
+    :global(html:not(.js-motion)) .process-progress { display: none; }
     .process-pin { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
     .process-viewport { position: relative; }
     .process-track { display: flex; gap: 0; width: max-content; padding-inline: var(--gutter) 30vw; }

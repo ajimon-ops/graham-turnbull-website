@@ -1,11 +1,10 @@
 ---
-import Photo from './Photo.astro';
 import { services } from '../data/services';
 interface Props { limit?: number }
 const { limit } = Astro.props;
 const list = limit ? services.slice(0, limit) : services;
 ---
-<div class="svc-index" data-hover-reveal>
+<div class="svc-index">
   <ol role="list" class="svc-list">
     {list.map((s, i) => (
       <li data-reveal>
@@ -20,32 +19,23 @@ const list = limit ? services.slice(0, limit) : services;
       </li>
     ))}
   </ol>
-  <div class="svc-float" data-hover-float aria-hidden="true">
-    {list.map((s) => <div class="svc-float-img" data-hover-img={s.slug}><Photo name={s.image} ratio="none" sizes="360px" widths={[480, 768]} alt="" /></div>)}
-  </div>
 </div>
 <style>
   .svc-index { position: relative; }
   .svc-list { border-top: 1px solid var(--line-inverse); }
   .svc-list li { border-bottom: 1px solid var(--line-inverse); }
   .svc-row { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; gap: .5rem 1.25rem; padding: 1.6rem 0; position: relative; }
-  .svc-n { font-family: var(--font-serif); font-style: italic; color: var(--gold-soft); font-size: 1.05rem; }
-  .svc-title { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1; letter-spacing: -.02em; transition: transform .7s var(--ease-out), color .4s; }
+  .svc-n { font-family: var(--font-display); font-weight: 620; color: var(--gold-soft); font-size: 1.05rem; }
+  .svc-title { font-family: var(--font-display); font-weight: 620; font-size: var(--step-3); line-height: 1; letter-spacing: -.045em; transition: transform .7s var(--ease-out), color .4s; }
   .svc-short { grid-column: 2 / 3; color: var(--stone-light); font-size: .92rem; max-width: 46ch; }
   .svc-arrow { grid-row: 1 / span 2; grid-column: 3; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--line-inverse); display: grid; place-items: center; transition: background .5s var(--ease-out), color .5s, border-color .5s, transform .6s var(--ease-out); }
   @media (hover: hover) {
-    .svc-row:hover .svc-title { transform: translateX(.75rem); color: var(--gold-soft); }
-    .svc-row:hover .svc-arrow { background: var(--ivory); color: var(--ink); border-color: var(--ivory); transform: rotate(-45deg); }
+    .svc-row:hover .svc-title { color: var(--gold-soft); }
+    .svc-row:hover .svc-arrow { background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
   }
   @media (min-width: 900px) {
     .svc-row { grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1fr) auto; padding: 2rem 0; }
     .svc-short { grid-column: 3; }
     .svc-arrow { grid-row: auto; grid-column: 4; }
   }
-  .svc-float { position: absolute; top: 0; left: 0; width: 300px; aspect-ratio: 4/5; pointer-events: none; z-index: 2; opacity: 0; transform: scale(.85); transition: opacity .45s var(--ease-out), scale .6s var(--ease-out); display: none; overflow: hidden; }
-  .svc-float.is-visible { opacity: 1; scale: 1.18; }
-  .svc-float-img { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease-out); }
-  .svc-float-img :global(.media) { height: 100%; }
-  .svc-float-img.is-active { opacity: 1; }
-  @media (hover: hover) and (pointer: fine) and (min-width: 1080px) { .svc-float { display: block; } }
 </style>

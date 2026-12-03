@@ -156,7 +156,7 @@ import { site, fullAddress } from '../config/site';
   .demo-banner a { text-decoration: underline; }
   .steps-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-bottom: 3rem; }
   .steps-nav li { padding-top: 1rem; font-size: .78rem; color: var(--stone); position: relative; letter-spacing: .02em; }
-  .steps-nav li span { font-family: var(--font-serif); font-style: italic; color: var(--gold-text); margin-right: .35rem; }
+  .steps-nav li span { font-family: var(--font-display); font-weight: 620; color: var(--gold-text); margin-right: .35rem; }
   .steps-nav li::before { content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-out); }
   .steps-nav li.is-done::before, .steps-nav li.is-current::before { transform: scaleX(1); }
   .steps-nav li.is-current { color: var(--ink); font-weight: 520; }
@@ -164,7 +164,7 @@ import { site, fullAddress } from '../config/site';
   .book-grid { display: grid; gap: 3rem var(--gutter); align-items: start; }
   @media (min-width: 1080px) { .book-grid { grid-template-columns: 1fr 22rem; } .summary { position: sticky; top: 7rem; } }
   .step { border: 0; padding: 0; margin: 0; min-width: 0; }
-  .step-title { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1.05; letter-spacing: -.02em; margin-bottom: 2rem; padding: 0; }
+  .step-title { font-family: var(--font-display); font-weight: 620; font-size: var(--step-3); line-height: 1.05; letter-spacing: -.02em; margin-bottom: 2rem; padding: 0; }
   .step-sub { font-size: .8rem; font-weight: 520; letter-spacing: .04em; margin-bottom: 1rem; padding: 0; }
   .sub-fieldset { border: 0; padding: 0; margin: 2.5rem 0 0; }
   .type-grid { display: grid; gap: .75rem; }
@@ -173,7 +173,7 @@ import { site, fullAddress } from '../config/site';
   .type-card input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
   .tc-inner { display: grid; gap: .6rem; padding: 1.4rem 1.5rem; border: 1px solid var(--line-strong); height: 100%; transition: border-color .3s, background .3s, color .3s; }
   .tc-top { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
-  .tc-label { font-family: var(--font-serif); font-size: var(--step-1); line-height: 1.15; }
+  .tc-label { font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); line-height: 1.15; }
   .tc-min { font-size: .75rem; color: var(--stone); white-space: nowrap; }
   .tc-blurb { font-size: .88rem; color: var(--ink-3); }
   .type-card:hover .tc-inner { border-color: var(--ink); }
@@ -191,7 +191,7 @@ import { site, fullAddress } from '../config/site';
   .dates { display: flex; gap: .5rem; padding-bottom: .75rem; width: max-content; }
   :global(.date-btn) { display: grid; place-items: center; gap: .15rem; width: 4.6rem; padding: .9rem 0; border: 1px solid var(--line-strong); transition: background .3s, color .3s, border-color .3s; flex: none; }
   :global(.date-btn .d-dow) { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); }
-  :global(.date-btn .d-num) { font-family: var(--font-serif); font-size: 1.8rem; line-height: 1; }
+  :global(.date-btn .d-num) { font-family: var(--font-display); font-weight: 620; font-size: 1.8rem; line-height: 1; }
   :global(.date-btn .d-mon) { font-size: .72rem; color: var(--stone); }
   :global(.date-btn:hover) { border-color: var(--ink); }
   :global(.date-btn[aria-checked='true']) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
@@ -214,7 +214,7 @@ import { site, fullAddress } from '../config/site';
   .sum-list { margin-top: 1.5rem; }
   .sum-list > div { padding: 1rem 0; border-bottom: 1px solid var(--line-inverse); }
   .sum-list dt { font-size: .75rem; color: var(--stone-light); letter-spacing: .06em; text-transform: uppercase; }
-  .sum-list dd { margin: .35rem 0 0; font-family: var(--font-serif); font-size: var(--step-1); line-height: 1.2; }
+  .sum-list dd { margin: .35rem 0 0; font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); line-height: 1.2; }
   .sum-foot { margin-top: 1.5rem; color: var(--stone-light); }
   .sum-foot .link { color: var(--ivory); }
   .confirm { max-width: 46rem; outline: none; }

@@ -102,24 +102,7 @@ if (motion) {
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',
     once: true,
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08, delay: 0.05 }),
-  });
-
-  // Clip-path image reveals with a counter-scale on the image
-  document.querySelectorAll<HTMLElement>('[data-clip]').forEach((el) => {
-    const img = el.querySelector('img');
-    const side = el.dataset.clip === 'side';
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
-    tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' });
-    if (img) tl.fromTo(img, { scale: side ? 1.15 : 1.25 }, { scale: 1, duration: 2, ease: EASE }, 0);
-  });
-
-  // Parallax
-  document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
-    const inner = el.querySelector('.media-inner');
-    if (!inner) return;
-    const amt = parseFloat(el.dataset.parallax || '8');
-    gsap.fromTo(inner, { yPercent: -amt }, { yPercent: amt, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06 }),
   });
 
   // Scroll-lit statement text: words brighten as they cross the viewport
@@ -135,43 +118,7 @@ if (motion) {
     gsap.fromTo(el, { scaleX: 0, transformOrigin: 'left' }, { scaleX: 1, duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
   });
 
-  // Magnetic buttons (fine pointers only)
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-      const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
-      const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
-        yTo((e.clientY - (r.top + r.height / 2)) * 0.3);
-      });
-      el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
-    });
-  }
 }
-
-/* Hover image reveal on index lists (desktop, fine pointer) */
-document.querySelectorAll<HTMLElement>('[data-hover-reveal]').forEach((list) => {
-  if (!window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1080px)').matches) return;
-  const float = list.querySelector<HTMLElement>('[data-hover-float]');
-  if (!float) return;
-  const imgs = float.querySelectorAll<HTMLElement>('[data-hover-img]');
-  const xTo = gsap.quickTo(float, 'x', { duration: 0.7, ease: 'power3.out' });
-  const yTo = gsap.quickTo(float, 'y', { duration: 0.7, ease: 'power3.out' });
-  list.addEventListener('pointermove', (e) => {
-    const r = list.getBoundingClientRect();
-    xTo(e.clientX - r.left - float.offsetWidth / 2);
-    yTo(e.clientY - r.top - float.offsetHeight / 2);
-  });
-  list.querySelectorAll<HTMLElement>('[data-hover-item]').forEach((item) => {
-    item.addEventListener('pointerenter', () => {
-      const key = item.dataset.hoverItem;
-      imgs.forEach((im) => im.classList.toggle('is-active', im.dataset.hoverImg === key));
-      float.classList.add('is-visible');
-    });
-  });
-  list.addEventListener('pointerleave', () => float.classList.remove('is-visible'));
-});
 
 root.classList.add('motion-ready');
 window.addEventListener('load', () => ScrollTrigger.refresh());

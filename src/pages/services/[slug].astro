@@ -27,7 +27,7 @@ const schema = {
       <h1 class="h1 sh-title" data-split="load" data-delay="0.1"><span class="split-line"><span>{s.headline}</span></span></h1>
     </div>
     <div class="container sh-media">
-      <Photo name={s.image} ratio="cinema" priority sizes="100vw" parallax={6} />
+      <Photo name={s.image} ratio="cinema" priority sizes="100vw" />
     </div>
   </section>
 
@@ -42,7 +42,7 @@ const schema = {
         </div>
       </aside>
       <div class="svc-main">
-        <p class="body-l" data-reveal style="font-size:var(--step-2);line-height:1.35;font-family:var(--font-serif);letter-spacing:-.01em">{s.intro}</p>
+        <p class="body-l" data-reveal style="font-size:var(--step-2);line-height:1.35;font-family: var(--font-display); font-weight: 620;letter-spacing:-.01em">{s.intro}</p>
 
         <div class="cols">
           <div data-reveal>
@@ -101,7 +101,7 @@ const schema = {
   .steps p { color: var(--ink-3); }
   .next-svc { border-top: 1px solid var(--line); }
   .next-link { display: grid; gap: .5rem; }
-  .next-title { font-family: var(--font-serif); font-size: var(--step-4); line-height: 1; letter-spacing: -.02em; transition: color .4s; }
+  .next-title { font-family: var(--font-display); font-weight: 620; font-size: var(--step-4); line-height: 1; letter-spacing: -.02em; transition: color .4s; }
   .next-link:hover .next-title { color: var(--gold-text); }
   .next-title .arrow { display: inline-block; transition: transform .6s var(--ease-out); }
   .next-link:hover .arrow { transform: translateX(.5rem); }

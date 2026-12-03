@@ -20,39 +20,33 @@ const c = site.compliance;
 >
   <!-- ============ HERO ============ -->
   <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
-    <div class="hero-media" data-hero-media>
-      <Photo name="hero" ratio="none" priority sizes="100vw" class="hero-photo" />
-      <div class="hero-shade" aria-hidden="true"></div>
-    </div>
-
-    <div class="container hero-content" data-hero-content>
-      <div class="hero-top">
-        <span class="eyebrow light hero-fade">Mortgage broking · Norwest, Sydney</span>
-      </div>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-content">
+      <span class="eyebrow light hero-fade">Mortgage broking · Norwest, Sydney</span>
       <RevealHeading
         as="h1"
         id="hero-title"
         trigger="load"
-        delay={0.35}
+        delay={0.15}
         class="display-xl hero-title"
-        lines={['Your next chapter', 'starts with the right', '*finance strategy.*']}
+        lines={['Your next move,', '*well financed.*']}
       />
-      <div class="hero-bottom">
-        <p class="lede hero-fade">From your first home to your next investment, personal mortgage guidance designed around your goals, not a lender’s.</p>
+      <div class="hero-row">
+        <p class="lede hero-fade">From your first home to your next investment, personal mortgage guidance built around your goals, not a lender’s.</p>
         <div class="hero-actions hero-fade">
-          <a class="btn btn-light" href="/book/" data-magnetic>Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost-light" href="/services/">Explore our services</a>
+          <a class="btn btn-light btn-lg" href="/book/">Book a free consultation <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost-light btn-lg" href="/services/">Explore services</a>
         </div>
       </div>
+      <ul role="list" class="hero-points hero-fade">
+        <li>Credit Representative of {c.licensee}</li>
+        <li>A panel of lenders compared</li>
+        <li>In person, by phone or video</li>
+        <li>Support after settlement</li>
+      </ul>
     </div>
-
-    <div class="hero-foot container hero-fade" aria-hidden="false">
-      <p class="hero-trust small">
-        Credit Representative of {c.licensee} · Australian Credit Licence {c.licenseeAcl}
-      </p>
-      <a href="#intro" class="scroll-cue" aria-label="Scroll to learn more">
-        <span>Scroll</span><span class="scroll-line" aria-hidden="true"></span>
-      </a>
+    <div class="container hero-frame hero-fade-img">
+      <Photo name="hero" ratio="none" priority sizes="(min-width: 1440px) 1360px, 100vw" class="hero-photo" />
     </div>
   </section>
 
@@ -66,7 +60,7 @@ const c = site.compliance;
 
       <div class="intro-grid">
         <div class="intro-portrait" data-reveal>
-          <div class="media ratio-portrait portrait-placeholder" data-clip>
+          <div class="media ratio-portrait portrait-placeholder">
             <div>
               <div class="pp-mark" aria-hidden="true">GT</div>
               <p class="small" style="margin-top:1rem"><Tbc label="Portrait of Graham to be supplied" /></p>
@@ -87,7 +81,7 @@ const c = site.compliance;
           </div>
         </div>
         <div class="intro-aside" data-reveal>
-          <Photo name="heroDetail" ratio="tall" sizes="(min-width: 1080px) 22vw, 50vw" parallax={6} widths={[480, 768, 1080]} />
+          <Photo name="heroDetail" ratio="tall" sizes="(min-width: 1080px) 22vw, 50vw" widths={[480, 768, 1080]} />
         </div>
       </div>
     </div>
@@ -140,7 +134,7 @@ const c = site.compliance;
   <section class="section-tight trust" aria-labelledby="trust-title">
     <div class="container trust-grid">
       <div class="trust-media">
-        <Photo name="office" ratio="tall" sizes="(min-width: 1080px) 40vw, 100vw" clip="side" widths={[480, 768, 1080, 1440]} />
+        <Photo name="office" ratio="tall" sizes="(min-width: 1080px) 40vw, 100vw" widths={[480, 768, 1080, 1440]} />
       </div>
       <div class="trust-copy">
         <span class="eyebrow" data-reveal>Why clients trust Graham</span>
@@ -201,34 +195,30 @@ const c = site.compliance;
 
 <style>
   /* ---------- Hero ---------- */
-  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; background: var(--ink); }
-  .hero-media { position: absolute; inset: 0; z-index: -1; will-change: transform, clip-path; }
-  .hero-media :global(.hero-photo) { position: absolute; inset: 0; height: 100%; }
-  .hero-media :global(.hero-photo img) { object-position: 60% 60%; }
-  .hero-shade { position: absolute; inset: 0; background:
-    linear-gradient(180deg, rgba(22,25,28,.55) 0%, rgba(22,25,28,0) 28%),
-    linear-gradient(0deg, rgba(22,25,28,.88) 0%, rgba(22,25,28,.35) 45%, rgba(22,25,28,0) 70%),
-    linear-gradient(90deg, rgba(22,25,28,.45) 0%, rgba(22,25,28,0) 60%); }
-  .hero-content { padding-top: 8rem; display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
-  .hero-title { max-width: 13ch; color: var(--ivory); }
-  .hero-title :global(em) { color: var(--gold-soft); }
-  .hero-bottom { display: grid; gap: 2rem; align-items: end; }
-  .hero-bottom .lede { color: rgba(243,238,229,.85); max-width: 40ch; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .hero-foot { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 2rem 1.75rem; margin-top: clamp(2rem, 5vw, 3.5rem); border-top: 1px solid var(--line-inverse); }
-  .hero-trust { color: rgba(243,238,229,.7); }
-  .scroll-cue { display: none; align-items: center; gap: 1rem; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,238,229,.8); }
-  .scroll-line { width: 4rem; height: 1px; background: rgba(243,238,229,.25); position: relative; overflow: hidden; }
-  .scroll-line::after { content: ''; position: absolute; inset: 0; background: var(--ivory); transform: translateX(-100%); animation: scrollcue 2.4s var(--ease-in-out) infinite; }
-  @keyframes scrollcue { 0% { transform: translateX(-100%); } 50% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+  .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(8rem, 14vw, 11rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .hero-glow { position: absolute; inset: -20% -10% auto; height: 120%; z-index: -1; pointer-events: none;
+    background: radial-gradient(circle at 50% 38%, rgba(180,143,90,.16) 0%, rgba(180,143,90,0) 38%), radial-gradient(ellipse 60% 45% at 50% 30%, #1f2c35 0%, rgba(13,16,19,0) 70%); }
+  .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 2.6vw, 2.2rem); }
+  .hero-title { color: #f7f4ee; max-width: 14ch; }
+  .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
+  .hero-row { width: 100%; display: grid; gap: 1.75rem; justify-items: center; margin-top: clamp(.5rem, 2vw, 1.5rem); }
+  .hero-row .lede { color: rgba(243,238,229,.78); max-width: 44ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+  .hero-points { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line-inverse); width: 100%; font-size: .86rem; color: rgba(243,238,229,.66); }
+  .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
+  .hero-points li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+  .hero-frame { margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .hero-frame :global(.hero-photo) { aspect-ratio: 16 / 9; border-radius: 26px; background: transparent; box-shadow: 0 40px 120px -40px rgba(0,0,0,.8); border: 1px solid rgba(255,255,255,.06); }
+  .hero-frame :global(.hero-photo img) { object-position: 60% 60%; }
   @media (min-width: 900px) {
-    .hero-bottom { grid-template-columns: 1fr auto; }
-    .scroll-cue { display: inline-flex; }
+    .hero-row { grid-template-columns: 1fr auto; justify-items: start; text-align: left; align-items: end; }
+    .hero-frame :global(.hero-photo) { aspect-ratio: 21 / 9; }
   }
-  :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(18px); }
+  :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(14px); }
+  :global(.js-motion) .hero-fade-img { opacity: 0; transform: translateY(30px); }
 
   /* ---------- Intro ---------- */
-  .intro-statement { font-family: var(--font-serif); font-size: var(--step-5); line-height: 1; letter-spacing: -.03em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
+  .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
   .intro-grid { display: grid; gap: 3rem; }
   .intro-links { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2.5rem; }
   .intro-aside { display: none; }
@@ -244,11 +234,9 @@ const c = site.compliance;
   .who-head { display: grid; gap: 1.2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .who-grid { display: grid; gap: 3rem var(--gutter); }
   @media (min-width: 640px) { .who-grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1080px) { .who-grid { grid-template-columns: repeat(4, 1fr); } .who-grid li:nth-child(even) { margin-top: 5rem; } }
+  @media (min-width: 1080px) { .who-grid { grid-template-columns: repeat(4, 1fr); } }
   .who-card { display: grid; gap: .6rem; }
   .who-card :global(.who-img) { margin-bottom: 1rem; }
-  .who-card :global(.who-img img) { transition: transform 1.4s var(--ease-out); }
-  .who-card:hover :global(.who-img img) { transform: scale(1.05); }
   .who-title { font-size: var(--step-2); }
   .who-body { color: var(--ink-3); font-size: .95rem; }
   .who-link { justify-self: start; margin-top: .4rem; }
@@ -263,7 +251,7 @@ const c = site.compliance;
   .pillars { display: grid; gap: 0; }
   @media (min-width: 640px) { .pillars { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); } }
   .pillars > div { padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
-  .pillars dt { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.1; margin-bottom: .6rem; }
+  .pillars dt { font-family: var(--font-display); font-weight: 620; font-size: var(--step-2); line-height: 1.1; margin-bottom: .6rem; }
   .pillars dd { margin: 0; color: var(--ink-3); font-size: .95rem; }
 
   /* ---------- Path ---------- */
@@ -278,26 +266,9 @@ const c = site.compliance;
 
 <script>
   import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-  gsap.registerPlugin(ScrollTrigger);
-
-  const hero = document.querySelector<HTMLElement>('[data-hero]');
-  const media = document.querySelector<HTMLElement>('[data-hero-media]');
-  const content = document.querySelector<HTMLElement>('[data-hero-content]');
-  const motion = document.documentElement.classList.contains('js-motion');
-
-  if (hero && media && content && motion) {
-    const img = media.querySelector('img');
-    // Opening sequence: the photograph settles into frame like a slow camera move,
-    // headline lines rise through masks (handled by data-split), then supporting content.
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.fromTo(media, { clipPath: 'inset(14% 10% 14% 10%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, ease: 'expo.inOut' }, 0)
-      .fromTo(img, { scale: 1.25 }, { scale: 1.06, duration: 2.6 }, 0)
-      .to('.hero-fade', { opacity: 1, y: 0, duration: 1.2, stagger: 0.12 }, 1.15);
-
-    // Scroll: image drifts and frames inward, content lifts away
-    gsap.to(img, { yPercent: 12, scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to(media, { clipPath: 'inset(0% 2.5% 6% 2.5%)', ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to(content, { yPercent: -18, opacity: 0.1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 15%', scrub: true } });
+  if (document.documentElement.classList.contains('js-motion')) {
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .to('.hero-fade', { opacity: 1, y: 0, duration: 0.9, stagger: 0.1 }, 0.55)
+      .to('.hero-fade-img', { opacity: 1, y: 0, duration: 1.2 }, 0.9);
   }
 </script>

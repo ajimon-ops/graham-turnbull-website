@@ -11,16 +11,18 @@ interface Props {
   priority?: boolean;
   parallax?: number | false;
   clip?: boolean | 'side';
+  reveal?: boolean;
   alt?: string;
   widths?: number[];
 }
-const { name, sizes = '100vw', class: cls = '', ratio = 'land', priority = false, parallax = false, clip = false, alt, widths = [480, 768, 1080, 1440, 1920, 2400] } = Astro.props;
+const { name, sizes = '100vw', class: cls = '', ratio = 'land', priority = false, parallax = false, clip = false, reveal = false, alt, widths = [480, 768, 1080, 1440, 1920, 2400] } = Astro.props;
 const p = photos[name];
 const usable = widths.filter((w) => w <= p.src.width);
 const ratioClass = ratio === 'none' ? '' : `ratio-${ratio}`;
 ---
-<div class:list={['media', ratioClass, cls]} data-clip={clip ? (clip === 'side' ? 'side' : '') : undefined} data-parallax={parallax ? String(parallax) : undefined}>
-  <div class={parallax ? 'media-inner' : undefined} style={parallax ? undefined : 'height:100%'}>
+<!-- parallax / clip props are accepted for compatibility but images stay still (redesign, Dec 2026). -->
+<div class:list={['media', ratioClass, cls]} data-reveal={reveal ? 'fade' : undefined}>
+  <div style="height:100%">
     <Picture
       src={p.src}
       alt={alt ?? p.alt}
