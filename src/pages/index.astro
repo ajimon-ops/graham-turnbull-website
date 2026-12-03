@@ -31,9 +31,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     <div class="hero-pills" aria-hidden="true">
       <span class="pill glass hp1 float-a">First home</span>
       <span class="pill glass hp2 float-b">Refinancing</span>
-      <span class="pill glass on-photo hp3 float-c">Investment</span>
-      <span class="pill glass on-photo hp4 float-b">Construction</span>
-      <span class="pill glass hp5 float-a">SMSF</span>
+                  <span class="pill glass hp5 float-a">SMSF</span>
       <span class="pill glass hp6 float-c">Self-employed</span>
     </div>
     <div class="container hero-content">
@@ -62,6 +60,8 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     </div>
     <div class="container hero-frame hero-fade-img">
       <Photo name="hero" ratio="none" priority sizes="(min-width: 1440px) 1360px, 100vw" class="hero-photo" />
+      <span class="pill glass on-photo php1 float-c" aria-hidden="true">Investment</span>
+      <span class="pill glass on-photo php2 float-b" aria-hidden="true">Construction</span>
     </div>
   </section>
 
@@ -81,7 +81,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       </p>
 
       <div class="intro-grid">
-        <div class="intro-portrait" data-reveal>
+        <div class="intro-portrait" data-reveal="left">
           <div class="media ratio-portrait portrait-placeholder">
             <div>
               <div class="pp-mark" aria-hidden="true">GT</div>
@@ -102,7 +102,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
             <a class="link" href="/reviews/">Read client reviews <span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </div>
-        <div class="intro-aside" data-reveal>
+        <div class="intro-aside" data-reveal="right">
           <Photo name="heroDetail" ratio="tall" sizes="(min-width: 1080px) 22vw, 50vw" widths={[480, 768, 1080]} />
         </div>
       </div>
@@ -118,7 +118,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       </div>
       <ol role="list" class="who-grid">
         {audiences.map((a, i) => (
-          <li data-reveal>
+          <li data-reveal="card">
             <a href={a.href} class="who-card">
               <Photo name={a.image} ratio="portrait" sizes="(min-width: 1080px) 25vw, (min-width: 640px) 50vw, 100vw" widths={[480, 768, 1080]} class="who-img" />
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
@@ -131,6 +131,12 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
       </ol>
     </div>
   </section>
+
+  <!-- ============ TYPE BAND ============ -->
+  <div class="type-band" data-type-band aria-hidden="true">
+    <div class="type-row">{['Home loans', '·', 'Refinancing', '·', 'Investment', '·', 'First homes', '·', 'Construction', '·', 'SMSF', '·', 'Home loans', '·', 'Refinancing', '·'].map((w) => <span class={w === '·' ? 'dot' : undefined}>{w}</span>)}</div>
+    <div class="type-row">{['Structure', '·', 'Strategy', '·', 'Support', '·', 'Norwest', '·', 'Sydney', '·', 'Structure', '·', 'Strategy', '·', 'Support', '·'].map((w) => <span class={w === '·' ? 'dot' : undefined}>{w}</span>)}</div>
+  </div>
 
   <!-- ============ SERVICES ============ -->
   <section class="section on-dark services" aria-labelledby="services-title">
@@ -153,7 +159,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   <Testimonials />
 
   <!-- ============ TRUST ============ -->
-  <section class="section-tight trust" aria-labelledby="trust-title">
+  <section class="section-tight trust on-dark" aria-labelledby="trust-title">
     <div class="container trust-grid">
       <div class="trust-media">
         <Photo name="office" ratio="tall" sizes="(min-width: 1080px) 40vw, 100vw" widths={[480, 768, 1080, 1440]} />
@@ -196,7 +202,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
           <li><a class="link" href="/tools/loan-checklist/">Loan preparation checklist <span class="arrow" aria-hidden="true">→</span></a></li>
         </ul>
       </div>
-      <div data-reveal><Questionnaire /></div>
+      <div data-reveal="right"><Questionnaire /></div>
     </div>
   </section>
 
@@ -243,14 +249,16 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .b3 { width: 90px; height: 90px; right: 3%; top: 29%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.16), rgba(255,255,255,.02) 60%, rgba(255,255,255,0) 70%); border: 1px solid rgba(255,255,255,.08); }
   .b4 { width: 56px; height: 56px; left: 3.5%; top: 31%; background: radial-gradient(circle at 35% 30%, rgba(216,193,156,.3), rgba(216,193,156,.04) 60%, rgba(216,193,156,0) 70%); border: 1px solid rgba(216,193,156,.14); }
   .hero-pills .pill { position: absolute; font-size: .8rem; }
-  .hp5 { left: 5%; top: 8.5%; } .hp1 { left: 15%; top: 13.5%; }
-  .hp6 { right: 5%; top: 8.5%; } .hp2 { right: 15%; top: 13.5%; }
-  .hp3 { left: 6%; top: 60%; z-index: 2; } .hp4 { right: 6%; top: 84%; z-index: 2; }
-  .hero-pills .pill.on-photo { background: rgba(18,21,24,.72); border-color: rgba(255,255,255,.18); }
-  @media (min-width: 1180px) { .hero-pills { display: block; } }
+  .hp5 { left: 4%; top: 7.5rem; } .hp1 { left: 13%; top: 11rem; }
+  .hp6 { right: 4%; top: 7.5rem; } .hp2 { right: 13%; top: 11rem; }
+  .hero-frame { position: relative; }
+  .hero-frame .pill { position: absolute; z-index: 2; font-size: .8rem; display: none; background: rgba(12,22,32,.72); border-color: rgba(255,255,255,.18); }
+  .php1 { left: calc(var(--gutter) + 2rem); top: 2rem; } .php2 { right: calc(var(--gutter) + 2rem); bottom: 2rem; }
+  @media (min-width: 900px) { .hero-frame .pill { display: inline-flex; } }
+  @media (min-width: 1280px) { .hero-pills { display: block; } }
   .pill-strip { background: var(--paper); border-bottom: 1px solid var(--line); }
   :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(14px); }
-  :global(.js-motion) .hero-fade-img { opacity: 0; transform: translateY(30px); }
+  :global(.js-motion) .hero-fade-img { opacity: 0; transform: translateY(90px) scale(.92); }
 
   /* ---------- Intro ---------- */
   .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
@@ -302,8 +310,13 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 <script>
   import { gsap } from 'gsap';
   if (document.documentElement.classList.contains('js-motion')) {
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .to('.hero-fade', { opacity: 1, y: 0, duration: 0.9, stagger: 0.1 }, 0.55)
-      .to('.hero-fade-img', { opacity: 1, y: 0, duration: 1.2 }, 0.9);
+    gsap.set('.hero-pills .pill, .hero-frame .pill', { scale: 0, opacity: 0 });
+    gsap.set('.hero-bubbles .bubble', { scale: 0.3, opacity: 0 });
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .to('.hero-bubbles .bubble', { scale: 1, opacity: 1, duration: 2.2, stagger: 0.12 }, 0)
+      .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.5)
+      .to('.hero-fade-img', { opacity: 1, y: 0, scale: 1, duration: 1.6 }, 0.75)
+      .to('.hero-pills .pill', { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.2)', stagger: { each: 0.08, from: 'random' } }, 1.0)
+      .to('.hero-frame .pill', { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.2)', stagger: 0.15 }, 1.6);
   }
 </script>

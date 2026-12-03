@@ -1,57 +1,53 @@
 ---
 import { processSteps } from '../data/content';
 ---
-<section class="process section" aria-labelledby="process-title" data-process>
+<section class="process on-dark" aria-labelledby="process-title" data-process>
   <div class="process-pin" data-process-pin>
     <div class="container process-head">
       <div>
-        <span class="eyebrow" data-reveal>How it works</span>
-        <h2 id="process-title" class="h2" data-reveal style="margin-top:1.2rem;max-width:13ch">From first conversation to <em>settlement</em>, and beyond.</h2>
+        <span class="eyebrow light" data-reveal>How it works</span>
+        <h2 id="process-title" class="h2" data-reveal style="max-width:14ch">From first conversation to <em>settlement</em>, and beyond.</h2>
       </div>
       <p class="muted small process-note" data-reveal>Every situation is different. The steps and timing depend on your circumstances and each lender’s requirements.</p>
     </div>
     <div class="process-viewport">
       <ol role="list" class="process-track" data-process-track>
         {processSteps.map((s) => (
-          <li class="p-step" data-reveal>
-            <span class="p-n">{s.n}</span>
-            <span class="p-dot" aria-hidden="true"></span>
+          <li class="p-step" data-step>
+            <span class="num">{s.n}</span>
             <h3 class="p-title">{s.title}</h3>
             <p class="p-body">{s.body}</p>
           </li>
         ))}
       </ol>
-      <div class="process-progress" aria-hidden="true"><span data-process-bar></span></div>
+      <div class="container"><div class="process-progress" aria-hidden="true"><span data-process-bar></span></div></div>
     </div>
   </div>
 </section>
 
 <style>
-  .process { background: var(--ivory); overflow: hidden; }
-  .process-head { display: grid; gap: 2rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .process { overflow: hidden; padding-block: var(--section); }
+  .process-head { display: grid; gap: 1.5rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 3.5rem); }
   .process-note { max-width: 36ch; }
-  .process-track { display: grid; gap: 0; padding-inline: var(--gutter); position: relative; }
-  .p-step { position: relative; padding: 0 0 2.5rem 2.5rem; border-left: 1px solid var(--line-strong); }
-  .p-step:last-child { padding-bottom: 0; }
-  .p-dot { position: absolute; left: -5px; top: .45rem; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px var(--ivory); }
-  .p-n { font-family: var(--font-display); font-weight: 620; font-size: 1rem; color: var(--gold-text); }
-  .p-title { font-size: var(--step-2); margin: .4rem 0 .6rem; }
-  .p-body { color: var(--ink-3); max-width: 38ch; font-size: .98rem; }
+  .process-track { display: grid; gap: 1rem; padding-inline: var(--gutter); }
+  .p-step { display: grid; gap: .9rem; align-content: start; padding: 1.75rem; border-radius: var(--radius-card); background: var(--navy-2); border: 1px solid rgba(255,255,255,.07); }
+  .p-title { font-size: var(--step-2); }
+  .p-body { color: rgba(243,238,229,.72); font-size: .96rem; max-width: 36ch; }
   .process-progress { display: none; }
 
   @media (min-width: 1080px) {
+    .process { padding-block: 0; }
     .process-head { grid-template-columns: 1fr auto; }
-    :global(html:not(.js-motion)) .process-track { display: grid !important; grid-template-columns: repeat(3, 1fr); width: auto !important; padding-inline: var(--gutter) !important; row-gap: 3rem; }
-    :global(html:not(.js-motion)) .p-step { width: auto !important; }
+    .process-pin { height: 100vh; min-height: 640px; display: flex; flex-direction: column; justify-content: center; padding-top: 5rem; }
+    .process-track { display: flex; gap: 1.25rem; width: max-content; }
+    .p-step { width: clamp(300px, 25vw, 370px); min-height: 280px; padding: 2rem; }
+    .process-progress { display: block; position: relative; margin-top: 2.5rem; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .process-progress span { position: absolute; inset: 0; border-radius: 3px; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+    :global(html:not(.js-motion)) .process { padding-block: var(--section); }
+    :global(html:not(.js-motion)) .process-pin { height: auto; padding-top: 0; }
+    :global(html:not(.js-motion)) .process-track { display: grid !important; grid-template-columns: repeat(3, 1fr); width: auto !important; }
+    :global(html:not(.js-motion)) .p-step { width: auto; }
     :global(html:not(.js-motion)) .process-progress { display: none; }
-    .process-pin { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
-    .process-viewport { position: relative; }
-    .process-track { display: flex; gap: 0; width: max-content; padding-inline: var(--gutter) 30vw; }
-    .p-step { width: clamp(300px, 27vw, 400px); padding: 2.75rem 3rem 0 0; border-left: 0; border-top: 1px solid var(--line-strong); }
-    .p-dot { left: 0; top: -5px; }
-    .p-title { font-size: var(--step-3); }
-    .process-progress { display: block; position: relative; margin: 4rem var(--gutter) 0; height: 1px; background: var(--line); max-width: calc(var(--max) - 2 * var(--gutter)); }
-    .process-progress span { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(0); }
   }
 </style>
 
@@ -60,20 +56,32 @@ import { processSteps } from '../data/content';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   gsap.registerPlugin(ScrollTrigger);
   const sec = document.querySelector<HTMLElement>('[data-process]');
+  const pin = document.querySelector<HTMLElement>('[data-process-pin]');
   const track = document.querySelector<HTMLElement>('[data-process-track]');
   const bar = document.querySelector<HTMLElement>('[data-process-bar]');
   const motion = document.documentElement.classList.contains('js-motion');
-  if (sec && track && motion) {
+  if (sec && pin && track && motion) {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1080px)', () => {
-      const distance = () => track.scrollWidth - window.innerWidth;
-      const tween = gsap.to(track, {
-        x: () => -distance(), ease: 'none',
-        scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: true, invalidateOnRefresh: true, anticipatePin: 1 },
-        force3D: true,
+      // Scroll the whole track until the last card sits fully inside the right gutter.
+      const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: pin, start: 'top top', end: () => `+=${distance() + window.innerHeight * 0.35}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
       });
-      if (bar) gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${distance()}`, scrub: true } });
-      return () => tween.kill();
+      tl.to(track, { x: () => -distance(), ease: 'none', duration: 1, force3D: true }, 0.12);
+      if (bar) tl.to(bar, { scaleX: 1, ease: 'none', duration: 1 }, 0.12);
+      // Cards walk in from the right and settle as they arrive
+      track.querySelectorAll<HTMLElement>('[data-step]').forEach((card, i) => {
+        tl.from(card, { y: 70, rotation: 4, opacity: 0.25, ease: 'power2.out', duration: 0.22, force3D: true }, Math.max(0, i * 0.17 - 0.1));
+      });
+      tl.to({}, { duration: 0.12 });
+      return () => tl.scrollTrigger?.kill();
+    });
+    mm.add('(max-width: 1079px)', () => {
+      track.querySelectorAll<HTMLElement>('[data-step]').forEach((card) => {
+        gsap.fromTo(card, { y: 90, rotation: 3, scale: 0.94, opacity: 0 }, { y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power2.out', force3D: true,
+          scrollTrigger: { trigger: card, start: 'top 100%', end: 'top 65%', scrub: 0.6 } });
+      });
     });
   }
 </script>

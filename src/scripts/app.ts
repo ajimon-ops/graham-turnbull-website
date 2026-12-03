@@ -94,16 +94,45 @@ if (motion) {
     const lines = el.querySelectorAll<HTMLElement>('.split-line > span');
     const delay = parseFloat(el.dataset.delay || '0');
     gsap.set(lines, { yPercent: 105 });
-    const play = () => gsap.to(lines, { yPercent: 0, duration: 1.2, ease: EASE, stagger: 0.08, delay, force3D: true, clearProps: 'transform' });
+    gsap.set(lines, { rotation: 5, transformOrigin: '0% 100%' });
+    const play = () => gsap.to(lines, { yPercent: 0, rotation: 0, duration: 1.3, ease: EASE, stagger: 0.1, delay, force3D: true, clearProps: 'transform' });
     if (el.dataset.split === 'load') play();
     else ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: play });
   });
 
   // Fade/rise reveals, batched so siblings stagger naturally
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%',
-    once: true,
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06, force3D: true, clearProps: 'transform' }),
+  // Reveals are tied to scroll position, so things glide into place as you scroll
+  // (and settle back if you scroll up) instead of popping in.
+  document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+    const card = el.dataset.reveal === 'card';
+    gsap.to(el, {
+      opacity: 1, x: 0, y: 0, rotation: 0, scale: 1, ease: 'power2.out', force3D: true,
+      scrollTrigger: { trigger: el, start: card ? 'top 100%' : 'top 97%', end: card ? 'top 62%' : 'top 74%', scrub: 0.6 },
+    });
+  });
+
+  // Giant type band: rows slide in opposite directions with scroll
+  document.querySelectorAll<HTMLElement>('[data-type-band]').forEach((band) => {
+    band.querySelectorAll<HTMLElement>('.type-row').forEach((row, i) => {
+      const dir = i % 2 ? 1 : -1;
+      gsap.fromTo(row, { xPercent: dir < 0 ? 0 : -25 }, { xPercent: dir < 0 ? -25 : 0, ease: 'none', force3D: true,
+        scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  });
+
+  // Pill marquees: steady drift that speeds up with scroll velocity
+  document.querySelectorAll<HTMLElement>('.marquee-track').forEach((track) => {
+    const loop = gsap.to(track, { xPercent: -50, duration: 42, ease: 'none', repeat: -1, force3D: true });
+    let boost = gsap.to(loop, { timeScale: 1, duration: 0.1 });
+    ScrollTrigger.create({
+      trigger: track, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => {
+        const v = Math.min(Math.abs(self.getVelocity()) / 220, 7);
+        boost.kill();
+        loop.timeScale(1 + v);
+        boost = gsap.to(loop, { timeScale: 1, duration: 1.2, ease: 'power2.out' });
+      },
+    });
   });
 
   // Scroll-lit statement text: words brighten as they cross the viewport

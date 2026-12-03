@@ -58,7 +58,7 @@ const schema = {
         <h2 class="sub" data-reveal style="margin-top:4rem">How it generally works</h2>
         <ol role="list" class="steps">
           {s.process.map((p, i) => (
-            <li data-reveal>
+            <li data-reveal="card">
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
               <div><h3>{p.title}</h3><p>{p.body}</p></div>
             </li>

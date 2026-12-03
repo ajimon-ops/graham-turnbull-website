@@ -7,7 +7,7 @@ const list = limit ? services.slice(0, limit) : services;
 <div class="svc-index">
   <ol role="list" class="svc-list">
     {list.map((s, i) => (
-      <li data-reveal>
+      <li data-reveal="right">
         <a href={`/services/${s.slug}/`} class="svc-row" data-hover-item={s.slug}>
           <span class="svc-n">{String(i + 1).padStart(2, '0')}</span>
           <span class="svc-title">{s.title}</span>
