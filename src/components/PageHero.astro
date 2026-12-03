@@ -1,0 +1,21 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import RevealHeading from './RevealHeading.astro';
+interface Props { eyebrow: string; lines: string[]; lede?: string; crumbs: { href?: string; label: string }[]; }
+const { eyebrow, lines, lede, crumbs } = Astro.props;
+---
+<section class="page-hero">
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <span class="eyebrow">{eyebrow}</span>
+    <RevealHeading as="h1" trigger="load" delay={0.1} lines={lines} class="display-l ph-title" />
+    {lede && <p class="lede ph-lede">{lede}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .page-hero :global(.ph-title) { margin-top: 1.5rem; max-width: 15ch; }
+  .ph-lede { margin-top: 2rem; max-width: 44ch; }
+  :global(.js-motion) .ph-lede { animation: phfade 1.2s .6s var(--ease-out) both; }
+  @keyframes phfade { from { opacity: 0; transform: translateY(16px); } }
+</style>

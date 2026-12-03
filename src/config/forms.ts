@@ -1,0 +1,1 @@
+export const contactTopics = ['Buying my first home', 'Buying my next home', 'Investment property', 'Refinancing', 'Construction', 'Self-employed lending', 'Commercial or equipment', 'Car loan', 'Something else'];

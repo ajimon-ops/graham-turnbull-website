@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileCta from '../components/MobileCta.astro';
+import { site, fullAddress } from '../config/site';
+import ogDefault from '../assets/photos/hero.jpg';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  title: string;
+  description: string;
+  headerTheme?: 'light' | 'dark';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  showMobileCta?: boolean;
+}
+const { title, description, headerTheme = 'light', noindex = false, jsonLd, showMobileCta = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const fullTitle = title === site.name ? `${site.name} | Mortgage Broker, Norwest Sydney` : `${title} | ${site.name}`;
+const og = await getImage({ src: ogDefault, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const ogUrl = new URL(og.src, site.url).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'FinancialService',
+  '@id': `${site.url}/#business`,
+  name: site.name,
+  alternateName: site.shortName,
+  url: site.url,
+  telephone: '+61 1300 686 877',
+  email: site.contact.email,
+  image: ogUrl,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${site.contact.address.building}, ${site.contact.address.street}`,
+    addressLocality: site.contact.address.suburb,
+    addressRegion: site.contact.address.state,
+    postalCode: site.contact.address.postcode,
+    addressCountry: 'AU',
+  },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' }],
+  areaServed: { '@type': 'Country', name: 'Australia' },
+  founder: { '@type': 'Person', name: site.owner, jobTitle: site.role },
+  sameAs: Object.values(site.social),
+};
+const schemas = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+void fullAddress;
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#16191c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_AU" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce) d.classList.add('js-motion');
+        d.classList.add('js');
+        // Safety net: never leave content hidden if scripts fail to load.
+        setTimeout(function () { if (!d.classList.contains('motion-ready')) d.classList.remove('js-motion'); }, 2500);
+      })();
+    </script>
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    <slot name="head" />
+  </head>
+  <body>
+    <Header theme={headerTheme} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {showMobileCta && <MobileCta />}
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

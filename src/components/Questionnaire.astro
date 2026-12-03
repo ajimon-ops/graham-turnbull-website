@@ -1,0 +1,145 @@
+---
+/**
+ * "Find your path" — a three-question guide that points visitors to the most
+ * relevant service and booking type. Collects no personal or financial data;
+ * nothing is stored or sent.
+ */
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const q1 = [
+  { v: 'first-home', label: 'Buying my first home' },
+  { v: 'next-home', label: 'Buying my next home' },
+  { v: 'invest', label: 'Buying an investment property' },
+  { v: 'refinance', label: 'Refinancing or reviewing my loan' },
+  { v: 'build', label: 'Building or renovating' },
+  { v: 'explore', label: 'Just exploring my options' },
+];
+const q2 = [
+  { v: 'now', label: 'In the next 3 months' },
+  { v: 'soon', label: 'In 3 to 12 months' },
+  { v: 'later', label: 'More than a year away' },
+  { v: 'unsure', label: 'Not sure yet' },
+];
+const q3 = [
+  { v: 'payg', label: 'Employed (PAYG)' },
+  { v: 'self', label: 'Self-employed' },
+  { v: 'mix', label: 'A mix, or it’s complicated' },
+];
+---
+<div class:list={['qz', { 'qz-compact': compact }]} data-qz>
+  <div class="qz-progress" aria-hidden="true"><span data-qz-bar></span></div>
+  <form class="qz-form" data-qz-form novalidate>
+    <fieldset class="qz-step" data-step="1">
+      <legend class="qz-q"><span class="num">01</span> What brings you here?</legend>
+      <div class="qz-opts">{q1.map((o) => <label class="qz-opt"><input type="radio" name="goal" value={o.v} /><span>{o.label}</span></label>)}</div>
+    </fieldset>
+    <fieldset class="qz-step" data-step="2" hidden>
+      <legend class="qz-q"><span class="num">02</span> When are you hoping to move?</legend>
+      <div class="qz-opts">{q2.map((o) => <label class="qz-opt"><input type="radio" name="timing" value={o.v} /><span>{o.label}</span></label>)}</div>
+      <button type="button" class="qz-back" data-qz-back>← Back</button>
+    </fieldset>
+    <fieldset class="qz-step" data-step="3" hidden>
+      <legend class="qz-q"><span class="num">03</span> How do you earn your income?</legend>
+      <div class="qz-opts">{q3.map((o) => <label class="qz-opt"><input type="radio" name="income" value={o.v} /><span>{o.label}</span></label>)}</div>
+      <button type="button" class="qz-back" data-qz-back>← Back</button>
+    </fieldset>
+  </form>
+  <div class="qz-result" data-qz-result hidden tabindex="-1" aria-live="polite">
+    <span class="eyebrow">Your suggested next step</span>
+    <h3 class="qz-r-title" data-r-title></h3>
+    <p class="qz-r-body" data-r-body></p>
+    <ul class="qz-r-notes" role="list" data-r-notes></ul>
+    <div class="qz-r-actions">
+      <a class="btn" data-r-book href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="link" data-r-service href="/services/">Read about this service <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <button type="button" class="qz-back" data-qz-restart>Start again</button>
+    <div hidden data-svc-links>{['first-home-buyers','home-loans','investment-loans','refinancing','construction-loans'].map((s) => <a href={`/services/${s}/`} data-svc={s} tabindex="-1">{s}</a>)}</div>
+    <p class="disclaimer" style="margin-top:1.5rem">This guide is general in nature. It does not assess your eligibility or recommend a credit product.</p>
+  </div>
+</div>
+
+<style>
+  .qz { background: var(--paper); border: 1px solid var(--line); padding: clamp(1.5rem, 4vw, 3rem); position: relative; }
+  .qz-progress { position: absolute; top: -1px; left: -1px; right: -1px; height: 2px; background: transparent; }
+  .qz-progress span { display: block; height: 100%; background: var(--gold); width: 0; transition: width .8s var(--ease-out); }
+  .qz-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .qz-q { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1.05; letter-spacing: -.02em; margin-bottom: 1.75rem; padding: 0; display: flex; gap: 1rem; align-items: baseline; }
+  .qz-opts { display: grid; gap: .6rem; }
+  @media (min-width: 640px) { .qz-opts { grid-template-columns: 1fr 1fr; } }
+  .qz-opt { position: relative; cursor: pointer; }
+  .qz-opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .qz-opt span { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.6rem; padding: .9rem 1.2rem; border: 1px solid var(--line-strong); transition: background .35s, color .35s, border-color .35s; }
+  .qz-opt span::after { content: '→'; opacity: 0; transform: translateX(-6px); transition: opacity .35s, transform .5s var(--ease-out); }
+  .qz-opt:hover span { border-color: var(--ink); }
+  .qz-opt:hover span::after, .qz-opt input:focus-visible + span::after { opacity: 1; transform: none; }
+  .qz-opt input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .qz-opt input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .qz-back { margin-top: 1.5rem; font-size: .85rem; color: var(--stone); }
+  .qz-back:hover { color: var(--ink); }
+  .qz-result { outline: none; }
+  .qz-r-title { font-size: var(--step-3); margin: 1rem 0 .8rem; }
+  .qz-r-body { color: var(--ink-3); max-width: 52ch; }
+  .qz-r-notes { margin-top: 1.2rem; display: grid; gap: .4rem; font-size: .92rem; }
+  .qz-r-notes li { padding-left: 1.4rem; position: relative; }
+  .qz-r-notes li::before { content: ''; position: absolute; left: 0; top: .7em; width: .7rem; height: 1px; background: var(--gold); }
+  .qz-r-actions { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-top: 2rem; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  type R = { title: string; body: string; service: string; type: string };
+  const map: Record<string, R> = {
+    'first-home': { title: 'A first home buyer consultation', body: 'We’ll walk through your deposit, borrowing position, any government schemes you may be eligible for, and every step between here and settlement.', service: 'first-home-buyers', type: 'first-home' },
+    'next-home': { title: 'A home loan consultation', body: 'We’ll look at your equity, your next purchase and how to structure the loan around the way you live.', service: 'home-loans', type: 'general' },
+    invest: { title: 'An investment property consultation', body: 'Structure matters as much as rate when you borrow to invest. We’ll talk through equity, loan structure and your longer-term plans.', service: 'investment-loans', type: 'investment' },
+    refinance: { title: 'A refinancing discussion', body: 'We’ll review your current loan, its features and costs, and whether a change is likely to be worth it once switching costs are counted.', service: 'refinancing', type: 'refinance' },
+    build: { title: 'A construction finance conversation', body: 'We’ll talk through your land, contract and how progress payments work, so your finance keeps pace with the build.', service: 'construction-loans', type: 'general' },
+    explore: { title: 'A general mortgage conversation', body: 'No plan needed. A relaxed conversation about where you are and what might be possible is a good place to start.', service: 'home-loans', type: 'general' },
+  };
+  const notes: Record<string, string> = {
+    now: 'With a purchase on the horizon, it’s worth talking soon. Pre-approval can take time.',
+    soon: 'You have time to prepare. Our loan preparation checklist is a good place to start.',
+    later: 'Starting early can help you understand where you stand and what to work on.',
+    unsure: 'That’s completely fine. A conversation can help clarify your timing.',
+    self: 'Self-employed income is assessed differently by each lender. We’ll talk through what documents may help.',
+    mix: 'Complex income is common. We’ll explain how different lenders may look at it.',
+    payg: '',
+  };
+  document.querySelectorAll<HTMLElement>('[data-qz]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-qz-form]')!;
+    const steps = Array.from(root.querySelectorAll<HTMLElement>('.qz-step'));
+    const bar = root.querySelector<HTMLElement>('[data-qz-bar]')!;
+    const result = root.querySelector<HTMLElement>('[data-qz-result]')!;
+    const motion = document.documentElement.classList.contains('js-motion');
+    let idx = 0;
+    const bookBase = (root.querySelector<HTMLAnchorElement>('[data-r-book]')!.getAttribute('href') || '/book/').split('?')[0];
+    const show = (n: number) => {
+      const from = idx === -1 ? result : steps[idx];
+      const to = n === -1 ? result : steps[n];
+      bar.style.width = `${n === -1 ? 100 : (n / steps.length) * 100}%`;
+      from.hidden = true; to.hidden = false; idx = n;
+      if (motion) gsap.fromTo(to, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out' });
+      const focusEl = n === -1 ? result : to.querySelector<HTMLInputElement>('input');
+      focusEl?.focus({ preventScroll: true });
+    };
+    form.addEventListener('change', () => {
+      setTimeout(() => {
+        if (idx < steps.length - 1) return show(idx + 1);
+        const d = new FormData(form);
+        const r = map[String(d.get('goal'))] ?? map.explore;
+        root.querySelector('[data-r-title]')!.textContent = r.title;
+        root.querySelector('[data-r-body]')!.textContent = r.body;
+        const ul = root.querySelector('[data-r-notes]')!;
+        ul.innerHTML = '';
+        [notes[String(d.get('timing'))], notes[String(d.get('income'))]].filter(Boolean).forEach((t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        root.querySelector<HTMLAnchorElement>('[data-r-book]')!.setAttribute('href', `${bookBase}?type=${r.type}`);
+        const svc = root.querySelector<HTMLAnchorElement>(`[data-svc="${r.service}"]`);
+        if (svc) root.querySelector<HTMLAnchorElement>('[data-r-service]')!.setAttribute('href', svc.getAttribute('href')!);
+        show(-1);
+      }, 280);
+    });
+    root.querySelectorAll('[data-qz-back]').forEach((b) => b.addEventListener('click', () => show(Math.max(0, idx - 1))));
+    root.querySelector('[data-qz-restart]')?.addEventListener('click', () => { form.reset(); show(0); });
+  });
+</script>

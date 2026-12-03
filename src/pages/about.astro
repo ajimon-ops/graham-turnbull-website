@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import Tbc from '../components/Tbc.astro';
+import RevealHeading from '../components/RevealHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../config/site';
+import { testimonials } from '../data/testimonials';
+const c = site.compliance;
+const quotes = ['Joanna', 'Micheal', 'Joshana'].map((n) => testimonials.find((t) => t.name === n)!);
+const principles = [
+  { t: 'Explain everything', b: 'You should understand your loan as well as I do. If something isn’t clear, I haven’t explained it properly yet.' },
+  { t: 'Structure before rate', b: 'The cheapest rate today is not always the best loan for the next ten years. I look at how your finance fits your plans.' },
+  { t: 'Be honest about trade-offs', b: 'Every option has costs and compromises. I’ll tell you what they are, including when the answer is to wait.' },
+  { t: 'Stay in touch', b: 'Settlement is the start of the relationship, not the end. I check in as rates, lenders and your life change.' },
+];
+const personSchema = {
+  '@context': 'https://schema.org', '@type': 'Person', name: site.owner, jobTitle: site.role,
+  worksFor: { '@id': `${site.url}/#business` },
+  address: { '@type': 'PostalAddress', addressLocality: 'Norwest', addressRegion: 'NSW', addressCountry: 'AU' },
+};
+---
+<Base title="About Graham Turnbull" description="Meet Graham Turnbull, mortgage broker and finance strategist in Norwest, Sydney. Credit Representative of Vow Financial. Learn about his approach to home loans and property finance." jsonLd={personSchema}>
+  <PageHero
+    eyebrow="About Graham"
+    lines={['Finance, explained', 'by someone who', '*takes the time*.']}
+    lede="Graham Turnbull is a mortgage broker and finance strategist based in Norwest, in Sydney’s Hills district. Clients come to him for clear thinking, honest answers and finance that’s set up with the next step in mind."
+    crumbs={[{ label: 'About Graham' }]}
+  />
+
+  <section class="section-tight">
+    <div class="container about-grid">
+      <div class="about-portrait">
+        <div class="media ratio-portrait portrait-placeholder" data-clip>
+          <div>
+            <div class="pp-mark" aria-hidden="true">GT</div>
+            <p class="small" style="margin-top:1rem"><Tbc label="Professional portrait of Graham to be supplied" /></p>
+          </div>
+        </div>
+        <p class="caption"><span>{site.owner}</span><span>Norwest, NSW</span></p>
+      </div>
+      <div class="about-story">
+        <RevealHeading lines={['The “GT” in', 'GT Financial *Services*.']} class="h2" />
+        <div class="prose body-l" style="margin-top:2rem">
+          <p data-reveal>Graham runs GT Financial Services around a simple idea: genuine strategy, explained in plain English, from someone who stays with you after the loan settles.</p>
+          <p data-reveal>He works with first home buyers taking their first step, families moving to their next home, and investors building portfolios over many years. His particular strength is property investment finance, where the way loans are structured early on can shape what’s possible later.</p>
+          <p data-reveal>Clients describe Graham as patient, thorough and easy to reach. Many have worked with him across several purchases and refinances, and many more arrive through referrals from family and friends.</p>
+        </div>
+        <dl class="facts" data-reveal>
+          <div><dt>Role</dt><dd>{site.role}</dd></div>
+          <div><dt>Office</dt><dd>Nexus Building, Norwest NSW</dd></div>
+          <div><dt>Licensing</dt><dd>Credit Representative of {c.licensee}, Australian Credit Licence {c.licenseeAcl}</dd></div>
+          <div><dt>Credit Rep. No.</dt><dd>{c.creditRepNumber ?? <Tbc label="to confirm" />}</dd></div>
+          <div><dt>Experience</dt><dd>{site.pendingClaims.yearsExperience ?? <Tbc label="years in finance to confirm" />}</dd></div>
+          <div><dt>Qualifications &amp; memberships</dt><dd><Tbc label="e.g. Cert IV / Diploma, MFAA or FBAA — to confirm" /></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container">
+      <span class="eyebrow light" data-reveal>Approach</span>
+      <RevealHeading lines={['Four principles that', 'shape every *conversation*.']} class="h2" />
+      <ol role="list" class="principles">
+        {principles.map((p, i) => (
+          <li data-reveal>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.t}</h3>
+            <p>{p.b}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container split">
+      <Photo name="familyHome" ratio="land" sizes="(min-width:1080px) 50vw, 100vw" clip />
+      <div>
+        <span class="eyebrow" data-reveal>What clients value</span>
+        <ul role="list" class="quotes">
+          {quotes.map((q) => (
+            <li data-reveal>
+              <blockquote><p>“{q.quote}”</p></blockquote>
+              <p class="small muted" style="margin-top:.8rem">{q.name} · {q.source}</p>
+            </li>
+          ))}
+        </ul>
+        <a class="link" href="/reviews/" data-reveal>Read all client reviews <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand lines={['Ready when', '*you* are.']} image="streetscape" />
+</Base>
+
+<style>
+  .about-grid { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 960px) { .about-grid { grid-template-columns: 5fr 7fr; align-items: start; } .about-portrait { position: sticky; top: 7rem; } }
+  .facts { margin-top: 3rem; border-top: 1px solid var(--line); }
+  .facts > div { display: grid; grid-template-columns: 1fr; gap: .3rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+  @media (min-width: 640px) { .facts > div { grid-template-columns: 14rem 1fr; } }
+  .facts dt { font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--stone); }
+  .facts dd { margin: 0; }
+  .principles { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--line-inverse); }
+  @media (min-width: 900px) { .principles { grid-template-columns: repeat(4, 1fr); } }
+  .principles li { padding: 2rem 1.5rem 2rem 0; border-bottom: 1px solid var(--line-inverse); }
+  @media (min-width: 900px) { .principles li { border-bottom: 0; border-right: 1px solid var(--line-inverse); padding: 2.5rem 2rem 1rem 0; } .principles li + li { padding-left: 2rem; } .principles li:last-child { border-right: 0; } }
+  .principles h3 { font-size: var(--step-2); margin: 1rem 0 .8rem; }
+  .principles p { color: var(--stone-light); font-size: .95rem; }
+  .split { display: grid; gap: 3rem var(--gutter); align-items: center; }
+  @media (min-width: 1080px) { .split { grid-template-columns: 1fr 1fr; } }
+  .quotes { display: grid; gap: 2rem; margin: 2rem 0 2.5rem; }
+  .quotes blockquote p { font-family: var(--font-serif); font-size: var(--step-1); line-height: 1.35; }
+</style>

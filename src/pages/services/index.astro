@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services } from '../../data/services';
+const groups = [
+  { id: 'Home', title: 'Buying & owning a home' },
+  { id: 'Invest', title: 'Investing in property' },
+  { id: 'Business', title: 'Self-employed, business & vehicles' },
+] as const;
+const lenders = ['ANZ', 'AMP', 'Bankwest', 'Macquarie', 'Westpac', 'Mezy'];
+---
+<Base title="Mortgage & Property Finance Services" description="Home loans, first home buyer finance, investment and portfolio lending, refinancing, construction, SMSF, low doc, commercial and car loans from Graham Turnbull in Norwest, Sydney.">
+  <PageHero
+    eyebrow="Services"
+    lines={['Finance for every', '*stage* of ownership.']}
+    lede="Whatever you’re planning, the conversation starts the same way: understanding where you are and where you want to go. Explore how Graham can help."
+    crumbs={[{ label: 'Services' }]}
+  />
+
+  {groups.map((g, gi) => (
+    <section class="section-tight svc-group" aria-labelledby={`g-${g.id}`}>
+      <div class="container">
+        <div class="g-head">
+          <span class="num">{String(gi + 1).padStart(2, '0')}</span>
+          <h2 id={`g-${g.id}`} class="h3" data-reveal>{g.title}</h2>
+        </div>
+        <ul role="list" class="svc-cards">
+          {services.filter((s) => s.group === g.id).map((s) => (
+            <li data-reveal>
+              <a href={`/services/${s.slug}/`} class="svc-card">
+                <Photo name={s.image} ratio="land" sizes="(min-width:1080px) 33vw, (min-width:640px) 50vw, 100vw" widths={[480, 768, 1080]} class="svc-card-img" />
+                <div class="svc-card-body">
+                  <h3>{s.title}</h3>
+                  <p>{s.short}</p>
+                  <span class="link small">Explore {s.title.toLowerCase()} <span class="arrow" aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section-tight bg-ivory">
+    <div class="container lenders">
+      <div>
+        <span class="eyebrow" data-reveal>Lenders</span>
+        <h2 class="h3" data-reveal style="margin-top:1rem">A panel of lenders, not a single bank.</h2>
+        <p class="muted" data-reveal style="margin-top:1rem;max-width:46ch">Graham accesses lenders through his credit licensee’s panel. Lenders Graham works with include those below. No broker has access to every lender in the market.</p>
+      </div>
+      <ul role="list" class="lender-list" data-reveal>
+        {lenders.map((l) => <li>{l}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand lines={['Not sure which', 'service *fits*?']} body="Most people aren’t. Tell Graham what you’re planning and he’ll explain your options from there." image="interiorKitchen" />
+</Base>
+<style>
+  .svc-group + .svc-group { padding-top: 0; }
+  .g-head { display: flex; align-items: baseline; gap: 1.25rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+  .svc-cards { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 640px) { .svc-cards { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1080px) { .svc-cards { grid-template-columns: repeat(3, 1fr); } }
+  .svc-card { display: grid; gap: 1.25rem; }
+  .svc-card :global(.svc-card-img img) { transition: transform 1.4s var(--ease-out); }
+  .svc-card:hover :global(.svc-card-img img) { transform: scale(1.05); }
+  .svc-card h3 { font-size: var(--step-2); }
+  .svc-card p { color: var(--ink-3); margin: .6rem 0 1rem; }
+  .lenders { display: grid; gap: 2.5rem var(--gutter); align-items: center; }
+  @media (min-width: 960px) { .lenders { grid-template-columns: 1fr 1fr; } }
+  .lender-list { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .lender-list li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.6rem 1rem; text-align: center; font-family: var(--font-serif); font-size: var(--step-1); }
+</style>

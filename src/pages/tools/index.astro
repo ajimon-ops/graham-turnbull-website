@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+const tools = [
+  { href: '/tools/repayment-calculator/', t: 'Repayment estimator', b: 'Explore how loan amount, rate, term and frequency affect your repayments.', img: 'interiorKitchen' as const },
+  { href: '/tools/loan-checklist/', t: 'Loan preparation checklist', b: 'The documents lenders commonly ask for, as a checklist you can tick off or download.', img: 'refinance' as const },
+  { href: '/tools/find-your-path/', t: 'Find your path', b: 'Three quick questions to point you to the most useful next step.', img: 'doorway' as const },
+];
+---
+<Base title="Mortgage Tools & Resources" description="Free tools from Graham Turnbull Financial Services: a home loan repayment estimator, a loan preparation checklist and a quick guide to finding the right next step.">
+  <PageHero eyebrow="Tools" lines={['Useful tools,', '*before* you talk.']} lede="Simple, private tools to help you prepare. Nothing you enter is stored or sent." crumbs={[{ label: 'Tools' }]} />
+  <section class="section-tight">
+    <div class="container">
+      <ul role="list" class="tools">
+        {tools.map((t, i) => (
+          <li data-reveal>
+            <a href={t.href} class="tool">
+              <Photo name={t.img} ratio="tall" sizes="(min-width:1080px) 33vw, 100vw" widths={[480, 768, 1080]} />
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="h3">{t.t}</h2>
+              <p class="muted">{t.b}</p>
+              <span class="link small">Open <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .tools { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 900px) { .tools { grid-template-columns: repeat(3, 1fr); } .tools li:nth-child(2) { margin-top: 5rem; } }
+  .tool { display: grid; gap: .7rem; justify-items: start; }
+  .tool :global(.media) { width: 100%; margin-bottom: .8rem; }
+  .tool :global(img) { transition: transform 1.4s var(--ease-out); }
+  .tool:hover :global(img) { transform: scale(1.05); }
+</style>

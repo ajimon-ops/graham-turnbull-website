@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site, fullAddress } from '../config/site';
+import { contactTopics } from '../config/forms';
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.contact.mapsQuery)}&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.mapsQuery)}`;
+---
+<Base title="Contact" description="Contact Graham Turnbull Financial Services in Norwest, NSW. Call 1300 686 877, email admin@gtfinancialservices.com.au or visit us at the Nexus Building, 4 Columbia Court, Norwest.">
+  <PageHero eyebrow="Contact" lines={['Let’s start', 'a *conversation*.']} lede="Call, email, visit us in Norwest or send a message below. If you’re ready, you can book a consultation online." crumbs={[{ label: 'Contact' }]} />
+
+  <section class="section-tight">
+    <div class="container contact-grid">
+      <div class="details">
+        <dl class="dlist">
+          <div data-reveal><dt>Phone</dt><dd><a class="big" href={site.contact.phoneHref}>{site.contact.phone}</a></dd></div>
+          <div data-reveal><dt>Email</dt><dd><a class="big email" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
+          <div data-reveal><dt>Office</dt><dd><address style="font-style:normal">{site.contact.address.building}<br />{site.contact.address.street}<br />{site.contact.address.suburb} {site.contact.address.state} {site.contact.address.postcode}</address><a class="link small" style="margin-top:.75rem" href={mapLink} target="_blank" rel="noopener">Get directions <span class="arrow" aria-hidden="true">↗</span></a></dd></div>
+          <div data-reveal><dt>Hours</dt><dd>{site.contact.hours}<br /><span class="small muted">Appointments outside these hours may be available on request.</span></dd></div>
+          <div data-reveal><dt>Follow</dt><dd class="soc">
+            <a href={site.social.linkedin} target="_blank" rel="noopener" class="link small">LinkedIn</a>
+            <a href={site.social.facebook} target="_blank" rel="noopener" class="link small">Facebook</a>
+            <a href={site.social.instagram} target="_blank" rel="noopener" class="link small">Instagram</a>
+            <a href={site.social.youtube} target="_blank" rel="noopener" class="link small">YouTube</a>
+          </dd></div>
+        </dl>
+        <div class="book-box" data-reveal>
+          <p class="serif" style="font-size:var(--step-2);line-height:1.1">Ready to talk?</p>
+          <p class="small muted" style="margin:.5rem 0 1.25rem">Choose a time that suits you.</p>
+          <a class="btn" href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="form-wrap" data-reveal>
+        <h2 class="h3" style="margin-bottom:2rem">Send a message</h2>
+        <form class="contact-form" data-contact-form novalidate>
+          <input type="hidden" name="startedAt" value="" />
+          <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="field" data-field="name"><label for="c-name">Full name</label><input class="input" id="c-name" name="name" autocomplete="name" required maxlength="100" /><p class="field-error" data-err="name"></p></div>
+          <div class="two">
+            <div class="field" data-field="email"><label for="c-email">Email</label><input class="input" id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" /><p class="field-error" data-err="email"></p></div>
+            <div class="field" data-field="phone"><label for="c-phone">Phone <span class="muted">(optional)</span></label><input class="input" id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" /><p class="field-error" data-err="phone"></p></div>
+          </div>
+          <div class="two">
+            <div class="field" data-field="topic"><label for="c-topic">What’s it about?</label>
+              <select class="select" id="c-topic" name="topic" required><option value="">Please choose</option>{contactTopics.map((t) => <option>{t}</option>)}</select>
+              <p class="field-error" data-err="topic"></p></div>
+            <div class="field"><label for="c-pref">Preferred contact</label>
+              <select class="select" id="c-pref" name="preferred"><option>Phone</option><option>Email</option><option>Either</option></select></div>
+          </div>
+          <div class="field" data-field="message"><label for="c-msg">Message</label><textarea class="textarea" id="c-msg" name="message" required maxlength="2000"></textarea><p class="hint">Please don’t include sensitive details such as tax file numbers, account numbers or passwords.</p><p class="field-error" data-err="message"></p></div>
+          <div class="field" data-field="consent"><label class="check"><input type="checkbox" name="consent" required /><span>I agree to be contacted about my enquiry and have read the <a class="link" href="/privacy/">privacy policy</a>.</span></label><p class="field-error" data-err="consent"></p></div>
+          <div class="form-status" data-status hidden role="status"></div>
+          <button type="submit" class="btn" data-submit><span data-label>Send message</span> <span class="arrow" aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section" aria-label="Map showing our Norwest office">
+    <iframe title={`Map of ${fullAddress}`} src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </section>
+</Base>
+<style>
+  .contact-grid { display: grid; gap: 4rem var(--gutter); }
+  @media (min-width: 1080px) { .contact-grid { grid-template-columns: 5fr 6fr; } }
+  .dlist > div { padding: 1.4rem 0; border-bottom: 1px solid var(--line); display: grid; gap: .5rem; }
+  @media (min-width: 640px) { .dlist > div { grid-template-columns: 7rem 1fr; } }
+  .dlist dt { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--stone); padding-top: .3rem; }
+  .dlist dd { margin: 0; }
+  .big { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1; letter-spacing: -.02em; transition: color .3s; }
+  .big.email { font-size: var(--step-1); overflow-wrap: anywhere; }
+  .big:hover { color: var(--gold-text); }
+  .soc { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .book-box { margin-top: 3rem; padding: 2rem; background: var(--ivory); }
+  .contact-form { display: grid; gap: 1.75rem; }
+  .two { display: grid; gap: 1.75rem var(--gutter); }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
+  .contact-form .btn { justify-self: start; }
+  .map-section { height: clamp(320px, 45vw, 520px); filter: grayscale(1) sepia(.15) contrast(.95); }
+  .map-section iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
+  (form.elements.namedItem('startedAt') as HTMLInputElement).value = String(Date.now());
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const val = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement)?.value ?? '').trim();
+  const setErr = (k: string, m: string) => { const e = form.querySelector(`[data-err="${k}"]`); if (e) e.textContent = m; form.querySelector(`[data-field="${k}"]`)?.classList.toggle('has-error', !!m); form.querySelector(`[name="${k}"]`)?.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+  function validate() {
+    let ok = true; form.querySelectorAll('[data-err]').forEach((e) => (e.textContent = ''));
+    const chk = (k: string, cond: boolean, m: string) => { if (!cond) { setErr(k, m); ok = false; } else setErr(k, ''); };
+    chk('name', val('name').length >= 2, 'Please enter your name.');
+    chk('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')), 'Please enter a valid email address.');
+    const ph = val('phone'); const d = ph.replace(/\D/g, '');
+    chk('phone', !ph || (d.length >= 8 && d.length <= 15 && /^[\d\s()+-]+$/.test(ph)), 'Please enter a valid phone number.');
+    chk('topic', !!val('topic'), 'Please choose a topic.');
+    chk('message', val('message').length >= 10, 'Please tell us a little more (at least 10 characters).');
+    chk('consent', (form.elements.namedItem('consent') as HTMLInputElement).checked, 'Please confirm you’ve read the privacy policy.');
+    return ok;
+  }
+  form.querySelectorAll('input, textarea, select').forEach((el) => el.addEventListener('blur', () => { if (form.dataset.tried) validate(); }));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); form.dataset.tried = '1'; status.hidden = true;
+    if (!validate()) { form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(); return; }
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!; const lbl = btn.querySelector('[data-label]')!;
+    btn.disabled = true; lbl.textContent = 'Sending…';
+    const payload = { name: val('name'), email: val('email'), phone: val('phone'), topic: val('topic'), preferred: val('preferred'), message: val('message'), consent: true, company: val('company'), startedAt: val('startedAt') };
+    let state: 'sent' | 'demo' | 'error' = 'demo'; let msg = '';
+    try {
+      if (document.querySelector('meta[name="gt-preview"]')) throw new Error('no-api');
+      const res = await fetch('/api/contact/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!(res.headers.get('content-type') || '').includes('json')) throw new Error('no-api');
+      const j = await res.json();
+      if (res.status === 422 && j.errors) { Object.entries(j.errors).forEach(([k, v]) => setErr(k, String(v))); state = 'error'; msg = 'Please check the highlighted fields.'; }
+      else if (!res.ok) { state = 'error'; msg = j.error || 'Something went wrong. Please call or email us.'; }
+      else state = j.status;
+    } catch (err: any) { state = err?.message === 'no-api' || err instanceof TypeError ? 'demo' : 'error'; msg = 'Something went wrong. Please call or email us.'; }
+    btn.disabled = false; lbl.textContent = 'Send message';
+    status.dataset.kind = state === 'error' ? 'error' : 'ok';
+    status.textContent = state === 'sent' ? 'Thank you. Your message has been sent and Graham’s office will be in touch soon.' : state === 'demo' ? 'Preview mode: the contact form isn’t connected yet, so this message was not sent. Please call 1300 686 877 or email admin@gtfinancialservices.com.au.' : msg;
+    status.hidden = false;
+    if (state === 'sent') form.reset();
+  });
+</script>

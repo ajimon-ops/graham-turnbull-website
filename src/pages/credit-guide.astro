@@ -1,0 +1,12 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import Tbc from '../components/Tbc.astro';
+import { site } from '../config/site';
+const c = site.compliance;
+---
+<LegalPage title="Credit Guide" description="Credit Guide for Graham Turnbull Financial Services, Credit Representative of Vow Financial Pty Ltd, Australian Credit Licence 390261." lines={['Credit', '*guide*.']} draftNote="Add the current licensee-approved Credit Guide (usually a PDF supplied by Vow Financial) and set compliance.creditGuideUrl in src/config/site.ts.">
+  <p>Our Credit Guide explains who we are, the credit licence we operate under, how we are paid, how we assess whether a loan is not unsuitable for you, and what to do if you have a complaint. You will receive a copy before we provide any credit assistance.</p>
+  <p>{site.owner} is a Credit Representative {c.creditRepNumber ? `(Credit Representative Number ${c.creditRepNumber})` : null} of {c.licensee}, ACN {c.licenseeAcn}, Australian Credit Licence {c.licenseeAcl}.</p>
+  {!c.creditRepNumber && <p><Tbc label="Credit Representative Number to confirm" /></p>}
+  {c.creditGuideUrl ? <p><a class="link" href={c.creditGuideUrl} download>Download our Credit Guide (PDF)</a></p> : <p><Tbc label="Credit Guide PDF to be supplied" /> In the meantime, you can request a copy by calling {site.contact.phone} or emailing {site.contact.email}.</p>}
+</LegalPage>

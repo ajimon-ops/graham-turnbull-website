@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site, fullAddress } from '../config/site';
+---
+<LegalPage title="Privacy Policy" description="How Graham Turnbull Financial Services collects, uses and protects your personal information." lines={['Privacy', '*policy*.']} draftNote="This is a placeholder structure only. As a Credit Representative of Vow Financial, Graham must publish the licensee-approved privacy policy and credit reporting policy. Replace this text with the approved version before launch.">
+  <p>{site.name} respects your privacy. We handle personal information in accordance with the <em>Privacy Act 1988</em> (Cth), the Australian Privacy Principles and, where relevant, the credit reporting provisions of the Act and the Privacy (Credit Reporting) Code.</p>
+  <h2>What this website collects</h2>
+  <p>When you book a consultation or send an enquiry through this website, we collect the details you provide: your name, email address, phone number, the type of appointment or topic, your preferred time and any message you choose to include. We ask you not to include sensitive information such as tax file numbers, bank account details or passwords in website forms.</p>
+  <p>The repayment estimator, checklist and “find your path” tools run in your browser. We do not store or receive what you enter in them. The checklist may save your ticks in your own browser’s local storage.</p>
+  <h2>How we use it</h2>
+  <p>We use your information to respond to your enquiry, arrange and manage your appointment, and provide the services you request. Booking details may be stored in our calendar and email systems.</p>
+  <h2>Our full privacy policy</h2>
+  <p>Our full privacy policy, including how we collect, use, disclose and store personal and credit information, how you can access or correct it, and how to make a privacy complaint, is provided by our credit licensee and will be published here.</p>
+  <h2>Contact</h2>
+  <p>Privacy questions can be directed to {site.contact.email}, {site.contact.phone}, or {fullAddress}.</p>
+</LegalPage>

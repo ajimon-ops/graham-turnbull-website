@@ -1,0 +1,441 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RevealHeading from '../components/RevealHeading.astro';
+import { appointmentTypes, meetingModes } from '../config/booking';
+import { site, fullAddress } from '../config/site';
+---
+<Base title="Book a Consultation" description="Book a consultation with Graham Turnbull, mortgage broker in Norwest, Sydney. Choose a time that suits you, in person, by phone or video call." showMobileCta={false}>
+  <section class="book-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Book a consultation' }]} />
+      <div class="bh-grid">
+        <div>
+          <span class="eyebrow">Book a consultation</span>
+          <RevealHeading as="h1" trigger="load" delay={0.1} lines={['Let’s find a time', 'to *talk*.']} class="display-l" />
+        </div>
+        <p class="lede bh-lede">An initial conversation with Graham is free and without obligation. In person in Norwest, by phone or by video.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="book section-tight" data-booking>
+    <div class="container">
+      <div class="demo-banner" data-demo-banner hidden role="status">
+        <strong>Preview mode.</strong> Online booking isn’t connected to Graham’s calendar yet, so nothing you enter here will be sent or booked. To book now, call <a href={site.contact.phoneHref}>{site.contact.phone}</a>.
+      </div>
+      <div class="demo-banner request" data-request-banner hidden role="status">
+        Choose a preferred time and Graham’s office will contact you to confirm it.
+      </div>
+
+      <ol class="steps-nav" role="list" aria-label="Booking steps">
+        <li data-nav="1" class="is-current"><span>01</span> Appointment</li>
+        <li data-nav="2"><span>02</span> Date &amp; time</li>
+        <li data-nav="3"><span>03</span> Your details</li>
+        <li data-nav="4"><span>04</span> Confirm</li>
+      </ol>
+
+      <div class="book-grid">
+        <form class="book-form" data-book-form novalidate>
+          <input type="hidden" name="startedAt" value="" />
+          <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
+
+          <!-- STEP 1 -->
+          <fieldset class="step" data-step="1">
+            <legend class="step-title">What would you like to talk about?</legend>
+            <div class="type-grid">
+              {appointmentTypes.map((t) => (
+                <label class="type-card">
+                  <input type="radio" name="type" value={t.id} required />
+                  <span class="tc-inner">
+                    <span class="tc-top"><span class="tc-label">{t.label}</span><span class="tc-min">{t.minutes} min</span></span>
+                    <span class="tc-blurb">{t.blurb}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" data-err="type"></p>
+            <fieldset class="sub-fieldset">
+              <legend class="step-sub">How would you like to meet?</legend>
+              <div class="seg">
+                {meetingModes.map((m, i) => <label><input type="radio" name="mode" value={m.id} checked={i === 0} /><span>{m.label}</span></label>)}
+              </div>
+            </fieldset>
+            <div class="step-actions"><button type="button" class="btn" data-next>Choose a time <span class="arrow" aria-hidden="true">→</span></button></div>
+          </fieldset>
+
+          <!-- STEP 2 -->
+          <fieldset class="step" data-step="2" hidden>
+            <legend class="step-title">Choose a date and time</legend>
+            <p class="small muted" style="margin-top:-1rem;margin-bottom:1.5rem">All times are Sydney time (AEDT/AEST).</p>
+            <div class="loading" data-loading hidden><span class="spinner" aria-hidden="true"></span> Finding available times…</div>
+            <p class="form-status" data-kind="error" data-avail-error hidden></p>
+            <div class="dates-wrap">
+              <div class="dates" role="radiogroup" aria-label="Available dates" data-dates></div>
+            </div>
+            <div class="times-head" data-times-head hidden><span data-times-label></span></div>
+            <div class="times" role="radiogroup" aria-label="Available times" data-times></div>
+            <p class="field-error" data-err="start"></p>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" data-prev>← Back</button>
+              <button type="button" class="btn" data-next>Continue <span class="arrow" aria-hidden="true">→</span></button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 3 -->
+          <fieldset class="step" data-step="3" hidden>
+            <legend class="step-title">Your details</legend>
+            <div class="fields">
+              <div class="field" data-field="name"><label for="b-name">Full name</label><input class="input" id="b-name" name="name" autocomplete="name" required maxlength="100" /><p class="field-error" data-err="name"></p></div>
+              <div class="field" data-field="email"><label for="b-email">Email</label><input class="input" id="b-email" name="email" type="email" autocomplete="email" required maxlength="254" /><p class="field-error" data-err="email"></p></div>
+              <div class="field" data-field="phone"><label for="b-phone">Phone</label><input class="input" id="b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength="30" /><p class="field-error" data-err="phone"></p></div>
+              <div class="field full" data-field="message"><label for="b-msg">Anything you’d like Graham to know? <span class="muted">(optional)</span></label><textarea class="textarea" id="b-msg" name="message" maxlength="1000" placeholder="For example, what you’re planning and your rough timing."></textarea><p class="hint">Please don’t include sensitive details such as tax file numbers, account numbers or passwords.</p></div>
+              <div class="field full" data-field="consent">
+                <label class="check"><input type="checkbox" name="consent" required /><span>I agree to be contacted about my enquiry and have read the <a class="link" href="/privacy/" target="_blank">privacy policy</a>.</span></label>
+                <p class="field-error" data-err="consent"></p>
+              </div>
+            </div>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" data-prev>← Back</button>
+              <button type="button" class="btn" data-next>Review <span class="arrow" aria-hidden="true">→</span></button>
+            </div>
+          </fieldset>
+
+          <!-- STEP 4 -->
+          <fieldset class="step" data-step="4" hidden>
+            <legend class="step-title">Check and confirm</legend>
+            <dl class="review" data-review></dl>
+            <p class="form-status" data-kind="error" data-submit-error hidden></p>
+            <div class="step-actions">
+              <button type="button" class="btn btn-ghost" data-prev>← Back</button>
+              <button type="submit" class="btn" data-submit><span data-submit-label>Confirm booking</span> <span class="arrow" aria-hidden="true">→</span></button>
+            </div>
+            <p class="disclaimer" style="margin-top:1.5rem">An initial consultation is general in nature. Any credit assistance will be provided only after we understand your circumstances, and you will receive our Credit Guide before we proceed.</p>
+          </fieldset>
+        </form>
+
+        <!-- SUMMARY -->
+        <aside class="summary on-dark" aria-label="Booking summary">
+          <p class="eyebrow light">Your consultation</p>
+          <dl class="sum-list">
+            <div><dt>Appointment</dt><dd data-sum="type">Not selected</dd></div>
+            <div><dt>Meeting</dt><dd data-sum="mode">In person, Norwest office</dd></div>
+            <div><dt>When</dt><dd data-sum="when">Not selected</dd></div>
+          </dl>
+          <div class="sum-foot small">
+            <p>{fullAddress}</p>
+            <p style="margin-top:.6rem">Prefer to talk now? <a class="link" href={site.contact.phoneHref}>{site.contact.phone}</a></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- CONFIRMATION -->
+      <div class="confirm" data-confirm hidden tabindex="-1">
+        <div class="confirm-mark" aria-hidden="true">
+          <svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="38" fill="none" stroke="currentColor" stroke-width="1" /><path d="M25 41l10 10 20-22" fill="none" stroke="currentColor" stroke-width="1.5" data-check /></svg>
+        </div>
+        <span class="eyebrow" data-c-eyebrow></span>
+        <h2 class="h2" data-c-title></h2>
+        <p class="lede" data-c-body style="margin-top:1rem"></p>
+        <dl class="review" data-c-review style="margin-top:2rem"></dl>
+        <div class="step-actions">
+          <button type="button" class="btn" data-ics hidden>Add to calendar</button>
+          <a class="btn btn-ghost" href="/tools/loan-checklist/">View loan preparation checklist</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .book-hero { padding-top: clamp(9rem, 14vw, 12rem); padding-bottom: 2rem; }
+  .bh-grid { display: grid; gap: 2rem; align-items: end; }
+  .bh-grid :global(h1) { margin-top: 1.5rem; }
+  @media (min-width: 960px) { .bh-grid { grid-template-columns: 1.4fr 1fr; } }
+  .demo-banner { border: 1px dashed var(--gold); background: rgba(180,143,90,.08); padding: 1rem 1.25rem; font-size: .92rem; margin-bottom: 2rem; }
+  .demo-banner a { text-decoration: underline; }
+  .steps-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-bottom: 3rem; }
+  .steps-nav li { padding-top: 1rem; font-size: .78rem; color: var(--stone); position: relative; letter-spacing: .02em; }
+  .steps-nav li span { font-family: var(--font-serif); font-style: italic; color: var(--gold-text); margin-right: .35rem; }
+  .steps-nav li::before { content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease-out); }
+  .steps-nav li.is-done::before, .steps-nav li.is-current::before { transform: scaleX(1); }
+  .steps-nav li.is-current { color: var(--ink); font-weight: 520; }
+  @media (max-width: 639px) { .steps-nav li { font-size: 0; } .steps-nav li span { font-size: .9rem; } }
+  .book-grid { display: grid; gap: 3rem var(--gutter); align-items: start; }
+  @media (min-width: 1080px) { .book-grid { grid-template-columns: 1fr 22rem; } .summary { position: sticky; top: 7rem; } }
+  .step { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .step-title { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1.05; letter-spacing: -.02em; margin-bottom: 2rem; padding: 0; }
+  .step-sub { font-size: .8rem; font-weight: 520; letter-spacing: .04em; margin-bottom: 1rem; padding: 0; }
+  .sub-fieldset { border: 0; padding: 0; margin: 2.5rem 0 0; }
+  .type-grid { display: grid; gap: .75rem; }
+  @media (min-width: 700px) { .type-grid { grid-template-columns: 1fr 1fr; } }
+  .type-card { position: relative; cursor: pointer; }
+  .type-card input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .tc-inner { display: grid; gap: .6rem; padding: 1.4rem 1.5rem; border: 1px solid var(--line-strong); height: 100%; transition: border-color .3s, background .3s, color .3s; }
+  .tc-top { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .tc-label { font-family: var(--font-serif); font-size: var(--step-1); line-height: 1.15; }
+  .tc-min { font-size: .75rem; color: var(--stone); white-space: nowrap; }
+  .tc-blurb { font-size: .88rem; color: var(--ink-3); }
+  .type-card:hover .tc-inner { border-color: var(--ink); }
+  .type-card input:checked + .tc-inner { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .type-card input:checked + .tc-inner .tc-blurb, .type-card input:checked + .tc-inner .tc-min { color: var(--stone-light); }
+  .type-card input:focus-visible + .tc-inner { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg span { display: inline-flex; align-items: center; min-height: 2.9rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); font-size: .9rem; transition: background .3s, color .3s, border-color .3s; cursor: pointer; }
+  .seg input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .step-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
+  .dates-wrap { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: thin; }
+  .dates { display: flex; gap: .5rem; padding-bottom: .75rem; width: max-content; }
+  :global(.date-btn) { display: grid; place-items: center; gap: .15rem; width: 4.6rem; padding: .9rem 0; border: 1px solid var(--line-strong); transition: background .3s, color .3s, border-color .3s; flex: none; }
+  :global(.date-btn .d-dow) { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); }
+  :global(.date-btn .d-num) { font-family: var(--font-serif); font-size: 1.8rem; line-height: 1; }
+  :global(.date-btn .d-mon) { font-size: .72rem; color: var(--stone); }
+  :global(.date-btn:hover) { border-color: var(--ink); }
+  :global(.date-btn[aria-checked='true']) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  :global(.date-btn[aria-checked='true'] .d-dow), :global(.date-btn[aria-checked='true'] .d-mon) { color: var(--stone-light); }
+  .times-head { margin: 2rem 0 1rem; font-size: .85rem; font-weight: 520; }
+  .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .5rem; }
+  :global(.time-btn) { min-height: 3rem; border: 1px solid var(--line-strong); font-size: .95rem; font-variant-numeric: tabular-nums; transition: background .3s, color .3s, border-color .3s; }
+  :global(.time-btn:hover) { border-color: var(--ink); }
+  :global(.time-btn[aria-checked='true']) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .loading { display: flex; align-items: center; gap: .75rem; color: var(--stone); font-size: .9rem; margin-bottom: 1rem; }
+  .spinner { width: 1rem; height: 1rem; border: 1px solid var(--line-strong); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .fields { display: grid; gap: 1.75rem var(--gutter); }
+  @media (min-width: 700px) { .fields { grid-template-columns: 1fr 1fr; } .fields .full, .fields [data-field='name'] { grid-column: 1 / -1; } }
+  .review { border-top: 1px solid var(--line); }
+  .review > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .review dt { font-size: .8rem; color: var(--stone); letter-spacing: .04em; }
+  .review dd { margin: 0; overflow-wrap: anywhere; }
+  .summary { padding: 2rem; }
+  .sum-list { margin-top: 1.5rem; }
+  .sum-list > div { padding: 1rem 0; border-bottom: 1px solid var(--line-inverse); }
+  .sum-list dt { font-size: .75rem; color: var(--stone-light); letter-spacing: .06em; text-transform: uppercase; }
+  .sum-list dd { margin: .35rem 0 0; font-family: var(--font-serif); font-size: var(--step-1); line-height: 1.2; }
+  .sum-foot { margin-top: 1.5rem; color: var(--stone-light); }
+  .sum-foot .link { color: var(--ivory); }
+  .confirm { max-width: 46rem; outline: none; }
+  .confirm-mark { color: var(--gold); margin-bottom: 2rem; }
+  .confirm .h2 { margin-top: 1rem; }
+  [data-check] { stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw 1s .3s var(--ease-out) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { appointmentTypes, meetingModes } from '../config/booking';
+  import { buildDays, type Day } from '../lib/slots';
+
+  const root = document.querySelector<HTMLElement>('[data-booking]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-book-form]')!;
+  const steps = Array.from(root.querySelectorAll<HTMLElement>('.step'));
+  const navItems = Array.from(root.querySelectorAll<HTMLElement>('[data-nav]'));
+  const motion = document.documentElement.classList.contains('js-motion');
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const tz = 'Australia/Sydney';
+  const fmtWhen = (iso: string) => new Intl.DateTimeFormat('en-AU', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+
+  // Static design previews inject <meta name="gt-preview">: never call any API there.
+  const PREVIEW = !!document.querySelector('meta[name="gt-preview"]');
+  let step = 1;
+  let mode: 'live' | 'request' | 'demo' = 'demo';
+  let days: Day[] = [];
+  let selectedDate = '';
+  let selectedStart = '';
+  let loadedFor = '';
+  (form.elements.namedItem('startedAt') as HTMLInputElement).value = String(Date.now());
+
+  // Preselect type from ?type=
+  const pre = new URLSearchParams(location.search).get('type');
+  if (pre) { const r = form.querySelector<HTMLInputElement>(`input[name=type][value="${CSS.escape(pre)}"]`); if (r) r.checked = true; }
+
+  const val = (n: string) => { const el = form.elements.namedItem(n); if (el instanceof RadioNodeList) return el.value; return (el as HTMLInputElement | null)?.value?.trim() ?? ''; };
+  const setErr = (k: string, msg: string) => { const e = root.querySelector(`[data-err="${k}"]`); if (e) e.textContent = msg; root.querySelector(`[data-field="${k}"]`)?.classList.toggle('has-error', !!msg); const inp = form.querySelector(`[name="${k}"]`); if (inp && inp.tagName !== 'FIELDSET') inp.setAttribute('aria-invalid', msg ? 'true' : 'false'); };
+  const clearErrs = () => root.querySelectorAll('[data-err]').forEach((e) => { e.textContent = ''; }) ;
+
+  function updateSummary() {
+    const t = appointmentTypes.find((x) => x.id === val('type'));
+    const m = meetingModes.find((x) => x.id === val('mode'));
+    $('[data-sum="type"]').textContent = t ? `${t.label} (${t.minutes} min)` : 'Not selected';
+    $('[data-sum="mode"]').textContent = m?.label ?? '';
+    $('[data-sum="when"]').textContent = selectedStart ? fmtWhen(selectedStart) : 'Not selected';
+  }
+
+  function go(n: number) {
+    const from = steps[step - 1], to = steps[n - 1];
+    from.hidden = true; to.hidden = false; step = n;
+    navItems.forEach((li, i) => { li.classList.toggle('is-current', i === n - 1); li.classList.toggle('is-done', i < n - 1); if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    if (motion) gsap.fromTo(to, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out' });
+    const top = root.getBoundingClientRect().top + window.scrollY - 100;
+    const lenis = (window as any).__lenis; if (lenis) lenis.scrollTo(top); else window.scrollTo({ top, behavior: 'smooth' });
+    to.querySelector<HTMLElement>('legend')?.setAttribute('tabindex', '-1');
+    to.querySelector<HTMLElement>('legend')?.focus({ preventScroll: true });
+    if (n === 2) loadAvailability();
+    if (n === 4) renderReview();
+  }
+
+  function validate(n: number): boolean {
+    clearErrs();
+    let ok = true;
+    if (n === 1 && !val('type')) { setErr('type', 'Please choose an appointment type.'); ok = false; }
+    if (n === 2 && !selectedStart) { setErr('start', 'Please choose a date and time.'); ok = false; }
+    if (n === 3) {
+      if (val('name').length < 2) { setErr('name', 'Please enter your name.'); ok = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email'))) { setErr('email', 'Please enter a valid email address.'); ok = false; }
+      const ph = val('phone'); const d = ph.replace(/\D/g, '');
+      if (d.length < 8 || d.length > 15 || !/^[\d\s()+-]+$/.test(ph)) { setErr('phone', 'Please enter a valid phone number.'); ok = false; }
+      if (!(form.elements.namedItem('consent') as HTMLInputElement).checked) { setErr('consent', 'Please confirm you’ve read the privacy policy.'); ok = false; }
+      if (!ok) root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+    return ok;
+  }
+
+  async function loadAvailability() {
+    const type = val('type');
+    if (loadedFor === type && days.length) return;
+    const loading = $('[data-loading]'); const errEl = $('[data-avail-error]');
+    loading.hidden = false; errEl.hidden = true;
+    $('[data-dates]').innerHTML = ''; $('[data-times]').innerHTML = ''; $('[data-times-head]').hidden = true;
+    selectedStart = ''; selectedDate = ''; updateSummary();
+    try {
+      if (PREVIEW) throw new Error('preview');
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch(`/api/availability/?type=${encodeURIComponent(type)}`, { signal: ctrl.signal, headers: { accept: 'application/json' } });
+      clearTimeout(t);
+      if (res.status === 503) { const j = await res.json(); throw Object.assign(new Error(j.error), { user: true }); }
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) throw new Error('no api');
+      const j = await res.json();
+      mode = j.mode; days = j.days;
+    } catch (e: any) {
+      if (e?.user) { loading.hidden = true; errEl.textContent = e.message; errEl.hidden = false; return; }
+      // No booking API available (e.g. static preview): fall back to clearly-labelled demo mode
+      mode = 'demo'; days = buildDays({ type });
+    }
+    loadedFor = type;
+    loading.hidden = true;
+    $('[data-demo-banner]').hidden = mode !== 'demo';
+    $('[data-request-banner]').hidden = mode !== 'request';
+    $('[data-submit-label]').textContent = mode === 'live' ? 'Confirm booking' : mode === 'request' ? 'Send booking request' : 'Preview confirmation';
+    renderDates();
+  }
+
+  function renderDates() {
+    const wrap = $('[data-dates]'); wrap.innerHTML = '';
+    if (!days.length) { wrap.innerHTML = '<p class="muted">No online times are available in the next few weeks. Please call us to arrange a time.</p>'; return; }
+    days.forEach((d, i) => {
+      const dt = new Date(`${d.date}T12:00:00Z`);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'date-btn'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.dataset.date = d.date;
+      b.tabIndex = i === 0 ? 0 : -1;
+      b.setAttribute('aria-label', new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dt));
+      b.innerHTML = `<span class="d-dow">${new Intl.DateTimeFormat('en-AU', { weekday: 'short', timeZone: 'UTC' }).format(dt)}</span><span class="d-num">${dt.getUTCDate()}</span><span class="d-mon">${new Intl.DateTimeFormat('en-AU', { month: 'short', timeZone: 'UTC' }).format(dt)}</span>`;
+      b.addEventListener('click', () => pickDate(d.date));
+      wrap.appendChild(b);
+    });
+    wrap.onkeydown = (e) => roving(e, wrap, '.date-btn');
+    pickDate(days[0].date, false);
+  }
+
+  function pickDate(date: string, focus = true) {
+    selectedDate = date;
+    root.querySelectorAll<HTMLButtonElement>('.date-btn').forEach((b) => { const on = b.dataset.date === date; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    const d = days.find((x) => x.date === date)!;
+    $('[data-times-head]').hidden = false;
+    $('[data-times-label]').textContent = new Intl.DateTimeFormat('en-AU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+    const wrap = $('[data-times]'); wrap.innerHTML = '';
+    d.slots.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'time-btn'; b.setAttribute('role', 'radio'); b.dataset.start = s.start; b.textContent = s.label;
+      const on = s.start === selectedStart; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!selectedStart && i === 0) ? 0 : -1;
+      b.addEventListener('click', () => { selectedStart = s.start; setErr('start', ''); wrap.querySelectorAll<HTMLElement>('.time-btn').forEach((x) => { const sel = x.dataset.start === s.start; x.setAttribute('aria-checked', String(sel)); x.tabIndex = sel ? 0 : -1; }); updateSummary(); });
+      wrap.appendChild(b);
+    });
+    wrap.onkeydown = (e) => roving(e, wrap, '.time-btn');
+    if (motion) gsap.fromTo(wrap.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .5, stagger: .02, ease: 'power3.out' });
+    if (focus) {}
+  }
+
+  function roving(e: KeyboardEvent, wrap: HTMLElement, sel: string) {
+    const items = Array.from(wrap.querySelectorAll<HTMLElement>(sel));
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    let n = -1;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = Math.min(items.length - 1, i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = Math.max(0, i - 1);
+    if (n >= 0) { e.preventDefault(); items[n].focus(); items[n].click(); }
+  }
+
+  function rowsHtml(rows: [string, string][]) {
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    return rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  }
+  function reviewRows(): [string, string][] {
+    const t = appointmentTypes.find((x) => x.id === val('type'))!;
+    const m = meetingModes.find((x) => x.id === val('mode'))!;
+    return [['Appointment', `${t.label} (${t.minutes} min)`], ['When', `${fmtWhen(selectedStart)} (Sydney time)`], ['Meeting', m.label], ['Name', val('name')], ['Email', val('email')], ['Phone', val('phone')], ...(val('message') ? [['Notes', val('message')] as [string, string]] : [])];
+  }
+  function renderReview() { $('[data-review]').innerHTML = rowsHtml(reviewRows()); }
+
+  root.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (validate(step)) go(step + 1); }));
+  root.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => go(step - 1)));
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'type') { setErr('type', ''); loadedFor = ''; }
+    updateSummary();
+  });
+  form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && step < 4) { e.preventDefault(); if (validate(step)) go(step + 1); } });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $<HTMLButtonElement>('[data-submit]'); const errEl = $('[data-submit-error]');
+    errEl.hidden = true;
+    const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt') };
+    let status: 'confirmed' | 'requested' | 'demo' = 'demo';
+    if (mode !== 'demo') {
+      btn.disabled = true; const lbl = $('[data-submit-label]'); const prev = lbl.textContent; lbl.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/book/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+        const j = await res.json().catch(() => ({}));
+        if (res.status === 422 && j.errors) { Object.entries(j.errors).forEach(([k, v]) => setErr(k, String(v))); errEl.textContent = 'Please check the highlighted details.'; errEl.hidden = false; return; }
+        if (res.status === 409) { errEl.textContent = j.error; errEl.hidden = false; loadedFor = ''; setTimeout(() => go(2), 1800); return; }
+        if (!res.ok) throw new Error(j.error || 'Something went wrong.');
+        status = j.status;
+      } catch (err: any) {
+        errEl.textContent = `${err.message || 'Something went wrong.'} You can also call us on 1300 686 877.`; errEl.hidden = false; return;
+      } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
+    }
+    showConfirm(status);
+  });
+
+  function showConfirm(status: 'confirmed' | 'requested' | 'demo') {
+    const c = $('[data-confirm]');
+    const copy = {
+      confirmed: ['Booking confirmed', 'You’re booked in.', `Graham looks forward to speaking with you. A confirmation email with a calendar invitation is on its way to ${val('email')}.`],
+      requested: ['Request received', 'Thanks, we’ll be in touch to confirm.', `Your preferred time has been sent to Graham’s office. It is not yet confirmed: we’ll contact you on ${val('phone')} or by email to confirm.`],
+      demo: ['Preview mode: nothing was sent', 'This is how confirmation will look.', 'Online booking is not yet connected, so no appointment was made and no details were sent. To book now, please call 1300 686 877.'],
+    }[status];
+    $('[data-c-eyebrow]').textContent = copy[0]; $('[data-c-title]').textContent = copy[1]; $('[data-c-body]').textContent = copy[2];
+    $('[data-c-review]').innerHTML = rowsHtml(reviewRows().slice(0, 3));
+    $('[data-ics]').hidden = status !== 'confirmed';
+    root.querySelector('.book-grid')!.setAttribute('hidden', '');
+    root.querySelector('.steps-nav')!.setAttribute('hidden', '');
+    c.hidden = false;
+    if (motion) gsap.fromTo(c, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out' });
+    c.focus({ preventScroll: true });
+    const top = root.getBoundingClientRect().top + window.scrollY - 120;
+    const lenis = (window as any).__lenis; if (lenis) lenis.scrollTo(top); else window.scrollTo({ top });
+  }
+
+  $('[data-ics]').addEventListener('click', () => {
+    const t = appointmentTypes.find((x) => x.id === val('type'))!;
+    const end = new Date(Date.parse(selectedStart) + t.minutes * 60000).toISOString();
+    const f = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GT Financial Services//Booking//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@gtfinancialservices.com.au`, `DTSTAMP:${f(new Date().toISOString())}`, `DTSTART:${f(selectedStart)}`, `DTEND:${f(end)}`, `SUMMARY:${t.label} with Graham Turnbull`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'consultation.ics'; a.click();
+  });
+
+  updateSummary();
+</script>

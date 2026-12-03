@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { checklist } from '../../data/content';
+import { site } from '../../config/site';
+---
+<Base title="Loan Preparation Checklist" description="A checklist of documents lenders commonly ask for when you apply for a home loan. Tick them off online, print or download the PDF.">
+  <PageHero eyebrow="Loan preparation checklist" lines={['Get your paperwork', '*in order*.']} lede="Lenders commonly ask for the documents below. You don’t need any of them for a first conversation, and requirements vary by lender and circumstances." crumbs={[{ href: '/tools/', label: 'Tools' }, { label: 'Loan preparation checklist' }]}>
+    <div class="cl-actions no-print">
+      <a class="btn" href="/downloads/loan-preparation-checklist.pdf" download>Download PDF <span class="arrow" aria-hidden="true">↓</span></a>
+      <button type="button" class="btn btn-ghost" onclick="window.print()">Print</button>
+      <span class="small muted" data-progress aria-live="polite"></span>
+    </div>
+  </PageHero>
+  <section class="section-tight" style="padding-top:0">
+    <div class="container">
+      <div class="cl-grid" data-checklist>
+        {checklist.map((g, gi) => (
+          <fieldset class="cl-group" data-reveal>
+            <legend><span class="num">{String(gi + 1).padStart(2, '0')}</span> {g.group}</legend>
+            <ul role="list">
+              {g.items.map((it, ii) => (
+                <li><label class="cl-item"><input type="checkbox" data-key={`${gi}-${ii}`} /><span class="cl-box" aria-hidden="true"></span><span>{it}</span></label></li>
+              ))}
+            </ul>
+          </fieldset>
+        ))}
+      </div>
+      <div class="cl-note">
+        <p class="disclaimer">This checklist is a general guide only. Every lender has its own requirements, and you may be asked for different or additional documents depending on your circumstances. Never send sensitive documents by unsecured email; we’ll explain how to share them securely. Your ticks are saved only in this browser.</p>
+        <a class="btn no-print" href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <p class="print-only small">{site.name} · {site.contact.phone} · {site.contact.email}</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .cl-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 2.5rem; }
+  .cl-grid { display: grid; gap: 2.5rem var(--gutter); }
+  @media (min-width: 760px) { .cl-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1200px) { .cl-grid { grid-template-columns: repeat(3, 1fr); } }
+  .cl-group { border: 0; border-top: 1px solid var(--ink); padding: 1.25rem 0 0; margin: 0; min-width: 0; }
+  .cl-group legend { font-family: var(--font-serif); font-size: var(--step-2); padding: 0 1rem 0 0; display: flex; gap: .75rem; align-items: baseline; }
+  .cl-group ul { margin-top: 1rem; }
+  .cl-item { display: grid; grid-template-columns: 1.4rem 1fr; gap: .9rem; padding: .85rem 0; border-bottom: 1px solid var(--line); cursor: pointer; align-items: start; position: relative; }
+  .cl-item input { position: absolute; opacity: 0; width: 1.4rem; height: 1.4rem; margin: 0; cursor: pointer; }
+  .cl-box { width: 1.4rem; height: 1.4rem; border: 1px solid var(--line-strong); display: grid; place-items: center; transition: background .3s, border-color .3s; margin-top: .05rem; }
+  .cl-box::after { content: ''; width: .4rem; height: .75rem; border: solid var(--ivory); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) scale(0); transition: transform .35s var(--ease-out); margin-top: -.15rem; }
+  .cl-item input:checked + .cl-box { background: var(--ink); border-color: var(--ink); }
+  .cl-item input:checked + .cl-box::after { transform: rotate(45deg) scale(1); }
+  .cl-item input:checked ~ span:last-child { color: var(--stone); text-decoration: line-through; text-decoration-color: var(--gold); }
+  .cl-item input:focus-visible + .cl-box { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .cl-note { display: grid; gap: 1.5rem; margin-top: 3rem; align-items: center; }
+  @media (min-width: 900px) { .cl-note { grid-template-columns: 1fr auto; } }
+  .print-only { display: none; }
+  @media print { .print-only { display: block; margin-top: 2rem; } .cl-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  const KEY = 'gt-checklist-v1';
+  const boxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-checklist] input[type=checkbox]'));
+  const prog = document.querySelector<HTMLElement>('[data-progress]');
+  let saved: Record<string, boolean> = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const update = () => { const n = boxes.filter((b) => b.checked).length; if (prog) prog.textContent = `${n} of ${boxes.length} ready`; };
+  boxes.forEach((b) => { b.checked = !!saved[b.dataset.key!]; b.addEventListener('change', () => { saved[b.dataset.key!] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} update(); }); });
+  update();
+</script>

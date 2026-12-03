@@ -1,0 +1,38 @@
+---
+import Photo from './Photo.astro';
+import RevealHeading from './RevealHeading.astro';
+import { site } from '../config/site';
+import type { ImageKey } from '../data/services';
+interface Props { lines?: string[]; body?: string; image?: ImageKey; primary?: { href: string; label: string } }
+const {
+  lines = ['Let’s discuss', 'your *next move*.'],
+  body = 'A first conversation costs nothing and commits you to nothing. Bring your questions, and leave with a clearer picture of your options.',
+  image = 'sydney',
+  primary = { href: '/book/', label: 'Book a consultation' },
+} = Astro.props;
+---
+<section class="cta-band on-dark" aria-labelledby="cta-title">
+  <Photo name={image} ratio="none" class="cta-bg" sizes="100vw" parallax={8} alt="" />
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="container cta-inner">
+    <span class="eyebrow light" data-reveal>Speak with Graham</span>
+    <RevealHeading lines={lines} class="display-l cta-title" id="cta-title" />
+    <div class="cta-row">
+      <p class="lede" data-reveal>{body}</p>
+      <div class="cta-actions" data-reveal>
+        <a class="btn btn-light" href={primary.href} data-magnetic>{primary.label} <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-light" href={site.contact.phoneHref}>Call {site.contact.phone}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-band { position: relative; overflow: hidden; min-height: min(92vh, 860px); display: flex; align-items: flex-end; isolation: isolate; }
+  .cta-band :global(.cta-bg) { position: absolute; inset: 0; z-index: -2; }
+  .cta-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(22,25,28,.35) 0%, rgba(22,25,28,.55) 45%, rgba(22,25,28,.92) 100%); }
+  .cta-inner { padding-block: clamp(6rem, 12vw, 10rem) clamp(3rem, 6vw, 5rem); display: grid; gap: 2rem; }
+  .cta-title { max-width: 12ch; }
+  .cta-row { display: grid; gap: 2rem; align-items: end; padding-top: 2rem; border-top: 1px solid var(--line-inverse); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  @media (min-width: 900px) { .cta-row { grid-template-columns: 1fr auto; } }
+</style>

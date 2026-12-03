@@ -1,0 +1,94 @@
+---
+import { featuredTestimonials } from '../data/testimonials';
+const items = featuredTestimonials;
+---
+<section class="testi section" aria-labelledby="testi-title" aria-roledescription="carousel">
+  <div class="container">
+    <div class="testi-head">
+      <span class="eyebrow" data-reveal>In their words</span>
+      <h2 id="testi-title" class="h2" data-reveal>What clients <em>say</em>.</h2>
+      <p class="muted small" data-reveal>Reviews published on Google by Graham’s clients, reproduced word for word.</p>
+    </div>
+
+    <div class="testi-stage" data-testi>
+      <span class="testi-mark" aria-hidden="true">“</span>
+      <div class="testi-slides" aria-live="polite">
+        {items.map((t, i) => (
+          <figure class="testi-slide" data-slide={i} aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`} hidden={i !== 0}>
+            <blockquote class:list={[{ long: t.quote.length > 320 }]}><p>{t.quote}</p></blockquote>
+            <figcaption>
+              <span class="testi-name">{t.name}</span>
+              <span class="testi-meta">{t.source} · {t.topic}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="testi-controls">
+        <span class="testi-count" aria-hidden="true"><span data-testi-current>01</span> / {String(items.length).padStart(2, '0')}</span>
+        <div class="testi-bar" aria-hidden="true"><span data-testi-bar style={`width:${100 / items.length}%`}></span></div>
+        <div class="testi-btns">
+          <button type="button" class="testi-btn" data-testi-prev aria-label="Previous review"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="testi-btn" data-testi-next aria-label="Next review"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:3rem" data-reveal><a class="link" href="/reviews/">Read all client reviews <span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<style>
+  .testi-head { display: grid; gap: 1rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); max-width: 48rem; }
+  .testi-stage { position: relative; display: grid; gap: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); touch-action: pan-y; }
+  .testi-mark { font-family: var(--font-serif); font-size: clamp(6rem, 14vw, 12rem); line-height: .7; color: var(--gold); height: .45em; display: block; }
+  .testi-slides { display: grid; }
+  .testi-slide { grid-area: 1 / 1; }
+  .testi-slide blockquote p { font-family: var(--font-serif); font-size: clamp(1.45rem, 1.1rem + 1.5vw, 2.6rem); line-height: 1.2; letter-spacing: -.015em; max-width: 34ch; text-wrap: pretty; }
+  .testi-slide blockquote.long p { font-size: clamp(1.25rem, 1rem + 1vw, 1.9rem); max-width: 44ch; }
+  .testi-slide figcaption { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
+  .testi-name { font-weight: 550; }
+  .testi-meta { font-size: .8rem; color: var(--stone); letter-spacing: .04em; }
+  .testi-controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; }
+  .testi-count { font-variant-numeric: tabular-nums; font-size: .85rem; color: var(--stone); }
+  .testi-bar { height: 1px; background: var(--line); position: relative; overflow: hidden; }
+  .testi-bar span { position: absolute; top: 0; bottom: 0; left: 0; background: var(--ink); transition: transform .8s var(--ease-out); }
+  .testi-btns { display: flex; gap: .5rem; }
+  .testi-btn { width: 3.25rem; height: 3.25rem; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; transition: background .4s, color .4s, border-color .4s; }
+  .testi-btn:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  @media (min-width: 1080px) {
+    .testi-stage { grid-template-columns: 10rem 1fr; column-gap: 3rem; }
+    .testi-controls { grid-column: 2; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  const stage = document.querySelector<HTMLElement>('[data-testi]');
+  if (stage) {
+    const slides = Array.from(stage.querySelectorAll<HTMLElement>('[data-slide]'));
+    const cur = stage.querySelector<HTMLElement>('[data-testi-current]')!;
+    const bar = stage.querySelector<HTMLElement>('[data-testi-bar]')!;
+    const motion = document.documentElement.classList.contains('js-motion');
+    let i = 0; let busy = false;
+    const go = (n: number) => {
+      if (busy || n === i) return;
+      const next = (n + slides.length) % slides.length;
+      const from = slides[i]; const to = slides[next];
+      const dir = n > i ? 1 : -1;
+      i = next;
+      cur.textContent = String(i + 1).padStart(2, '0');
+      bar.style.transform = `translateX(${i * 100}%)`;
+      if (!motion) { from.hidden = true; to.hidden = false; return; }
+      busy = true;
+      gsap.to(from, { opacity: 0, y: -16 * dir, duration: .45, ease: 'power2.in', onComplete: () => {
+        from.hidden = true; to.hidden = false;
+        gsap.fromTo(to, { opacity: 0, y: 24 * dir }, { opacity: 1, y: 0, duration: .9, ease: 'expo.out', onComplete: () => { busy = false; } });
+      } });
+    };
+    stage.querySelector('[data-testi-next]')?.addEventListener('click', () => go(i + 1));
+    stage.querySelector('[data-testi-prev]')?.addEventListener('click', () => go(i - 1));
+    stage.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+    let sx = 0;
+    stage.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    stage.addEventListener('pointerup', (e) => { const dx = e.clientX - sx; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1)); });
+  }
+</script>

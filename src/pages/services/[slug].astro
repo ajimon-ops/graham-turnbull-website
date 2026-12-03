@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Photo from '../../components/Photo.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import RevealHeading from '../../components/RevealHeading.astro';
+import { services, type Service } from '../../data/services';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+const { service: s } = Astro.props as { service: Service };
+const idx = services.findIndex((x) => x.slug === s.slug);
+const next = services[(idx + 1) % services.length];
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Service', name: s.title, description: s.intro,
+  provider: { '@id': `${site.url}/#business` }, areaServed: { '@type': 'State', name: 'New South Wales' }, serviceType: 'Mortgage broking',
+};
+---
+<Base title={`${s.title} | Mortgage Broker Norwest`} description={`${s.short} ${s.intro.slice(0, 110)}…`} jsonLd={schema}>
+  <section class="svc-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ href: '/services/', label: 'Services' }, { label: s.title }]} />
+      <span class="eyebrow">{s.title}</span>
+      <h1 class="h1 sh-title" data-split="load" data-delay="0.1"><span class="split-line"><span>{s.headline}</span></span></h1>
+    </div>
+    <div class="container sh-media">
+      <Photo name={s.image} ratio="cinema" priority sizes="100vw" parallax={6} />
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container svc-body">
+      <aside class="svc-aside">
+        <div class="svc-aside-inner">
+          <p class="small muted">Talk it through</p>
+          <p class="serif" style="font-size:var(--step-2);line-height:1.1;margin:.5rem 0 1.5rem">A conversation with Graham costs nothing.</p>
+          <a class="btn btn-block" href={`/book/?type=${s.bookingType}`}>Arrange a discussion <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost btn-block" style="margin-top:.5rem" href={site.contact.phoneHref}>Call {site.contact.phone}</a>
+        </div>
+      </aside>
+      <div class="svc-main">
+        <p class="body-l" data-reveal style="font-size:var(--step-2);line-height:1.35;font-family:var(--font-serif);letter-spacing:-.01em">{s.intro}</p>
+
+        <div class="cols">
+          <div data-reveal>
+            <h2 class="sub">Who it’s suited to</h2>
+            <ul role="list" class="dash">{s.suitableFor.map((x) => <li>{x}</li>)}</ul>
+          </div>
+          <div data-reveal>
+            <h2 class="sub">Things we’ll talk through</h2>
+            <ul role="list" class="dash">{s.considerations.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+
+        <h2 class="sub" data-reveal style="margin-top:4rem">How it generally works</h2>
+        <ol role="list" class="steps">
+          {s.process.map((p, i) => (
+            <li data-reveal>
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{p.title}</h3><p>{p.body}</p></div>
+            </li>
+          ))}
+        </ol>
+        <p class="disclaimer" style="margin-top:1.5rem">Steps and timeframes vary with your circumstances and each lender’s requirements. All applications are subject to lender assessment and approval is not guaranteed.</p>
+
+        <h2 class="sub" data-reveal style="margin-top:4rem">Questions about {s.title.toLowerCase()}</h2>
+        <Faq items={s.faqs} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight next-svc">
+    <div class="container">
+      <a href={`/services/${next.slug}/`} class="next-link">
+        <span class="small muted">Next service</span>
+        <span class="next-title">{next.title} <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <CtaBand lines={['Let’s talk about', '*your* plans.']} primary={{ href: `/book/?type=${s.bookingType}`, label: 'Arrange a discussion' }} />
+</Base>
+<style>
+  .svc-hero { padding-top: clamp(9rem, 14vw, 12rem); }
+  .sh-title { margin-top: 1.5rem; max-width: 20ch; font-size: var(--step-4); }
+  .sh-media { margin-top: clamp(3rem, 6vw, 5rem); }
+  .svc-body { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 1080px) { .svc-body { grid-template-columns: 1fr 2.2fr; } .svc-aside { order: 0; } .svc-aside-inner { position: sticky; top: 7rem; } }
+  .svc-aside-inner { border: 1px solid var(--line); padding: 2rem; background: var(--ivory); }
+  .sub { font-family: var(--font-sans); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; font-weight: 520; color: var(--gold-text); margin-bottom: 1.25rem; }
+  .cols { display: grid; gap: 2.5rem var(--gutter); margin-top: 4rem; }
+  @media (min-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } }
+  .dash li { padding: .8rem 0 .8rem 1.6rem; border-bottom: 1px solid var(--line); position: relative; }
+  .dash li::before { content: ''; position: absolute; left: 0; top: 1.45rem; width: .8rem; height: 1px; background: var(--gold); }
+  .steps { border-top: 1px solid var(--line); }
+  .steps li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .steps h3 { font-size: var(--step-1); line-height: 1.2; margin-bottom: .4rem; }
+  .steps p { color: var(--ink-3); }
+  .next-svc { border-top: 1px solid var(--line); }
+  .next-link { display: grid; gap: .5rem; }
+  .next-title { font-family: var(--font-serif); font-size: var(--step-4); line-height: 1; letter-spacing: -.02em; transition: color .4s; }
+  .next-link:hover .next-title { color: var(--gold-text); }
+  .next-title .arrow { display: inline-block; transition: transform .6s var(--ease-out); }
+  .next-link:hover .arrow { transform: translateX(.5rem); }
+</style>

@@ -1,0 +1,11 @@
+---
+/**
+ * Visible marker for business details that must be confirmed before launch.
+ * Controlled by site.showPlaceholders (PUBLIC_SHOW_PLACEHOLDERS env var).
+ * When placeholders are hidden, `fallback` is rendered instead (or nothing).
+ */
+import { site } from '../config/site';
+interface Props { label: string; fallback?: string }
+const { label, fallback } = Astro.props;
+---
+{site.showPlaceholders ? <span class="tbc" title="Placeholder: confirm before launch (see BUSINESS-VERIFICATION.md)">{label}</span> : fallback ? <Fragment>{fallback}</Fragment> : null}

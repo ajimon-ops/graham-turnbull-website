@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Questionnaire from '../../components/Questionnaire.astro';
+---
+<Base title="Find Your Path" description="Answer three quick questions to find the most relevant mortgage service and consultation type. No personal details required.">
+  <PageHero eyebrow="Find your path" lines={['Three questions.', 'One clear *next step*.']} lede="No personal or financial details required, and nothing is stored." crumbs={[{ href: '/tools/', label: 'Tools' }, { label: 'Find your path' }]} />
+  <section class="section-tight" style="padding-top:0"><div class="container" style="max-width:960px;margin-inline:0"><Questionnaire /></div></section>
+</Base>

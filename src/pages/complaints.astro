@@ -1,0 +1,20 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
+---
+<LegalPage title="Complaints" description="How to make a complaint to Graham Turnbull Financial Services and how to contact the Australian Financial Complaints Authority (AFCA)." lines={['Making a', '*complaint*.']} draftNote="Confirm this process and wording with Vow Financial’s compliance team, including the licensee’s internal dispute resolution contact details and timeframes.">
+  <p>We want to get things right. If you are unhappy with our service, please tell us so we can try to resolve it.</p>
+  <h2>1. Contact us first</h2>
+  <p>Please contact {site.owner} on {site.contact.phone} or at {site.contact.email}, or write to us at our Norwest office. Tell us what happened and how you would like it resolved.</p>
+  <h2>2. Our credit licensee</h2>
+  <p>If your complaint is not resolved to your satisfaction, you can contact our credit licensee, {site.compliance.licensee}. Their contact details and complaint handling timeframes are set out in our Credit Guide.</p>
+  <h2>3. External dispute resolution</h2>
+  <p>If you are still not satisfied, you can contact the Australian Financial Complaints Authority (AFCA), a free and independent external dispute resolution scheme:</p>
+  <ul>
+    <li>Website: <a href="https://www.afca.org.au" target="_blank" rel="noopener">www.afca.org.au</a></li>
+    <li>Email: info@afca.org.au</li>
+    <li>Phone: 1800 931 678 (free call)</li>
+    <li>Mail: Australian Financial Complaints Authority, GPO Box 3, Melbourne VIC 3001</li>
+  </ul>
+  <p>Time limits may apply to complaints to AFCA, so you should act promptly or consult the AFCA website to find out if, or when, the time limit relevant to your circumstances expires.</p>
+</LegalPage>

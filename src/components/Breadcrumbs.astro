@@ -1,0 +1,19 @@
+---
+import { site } from '../config/site';
+interface Props { items: { href?: string; label: string }[] }
+const { items } = Astro.props;
+const all = [{ href: '/', label: 'Home' }, ...items];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.label, item: it.href ? new URL(it.href, site.url).href : undefined })),
+};
+---
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  {all.map((it, i) => (
+    <Fragment>
+      {i > 0 && <span aria-hidden="true">/</span>}
+      {it.href && i < all.length - 1 ? <a href={it.href}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+    </Fragment>
+  ))}
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

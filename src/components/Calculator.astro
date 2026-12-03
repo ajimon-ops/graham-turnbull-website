@@ -1,0 +1,136 @@
+---
+/** Repayment estimator. Purely illustrative; the rate is entered by the user, never presented as an available rate. */
+---
+<div class="calc" data-calc>
+  <form class="calc-inputs" data-calc-form onsubmit="return false">
+    <div class="calc-field">
+      <div class="calc-label"><label for="c-amount">Loan amount</label><output data-out="amount">$650,000</output></div>
+      <input type="range" id="c-amount" name="amount" min="50000" max="3000000" step="5000" value="650000" />
+      <div class="calc-scale" aria-hidden="true"><span>$50k</span><span>$3m</span></div>
+    </div>
+    <div class="calc-field">
+      <div class="calc-label"><label for="c-rate">Interest rate (p.a.)</label>
+        <span class="calc-num"><input type="number" id="c-rate" name="rate" min="0.5" max="15" step="0.01" value="6.00" inputmode="decimal" aria-describedby="c-rate-hint" /><span>%</span></span>
+      </div>
+      <p id="c-rate-hint" class="hint small muted">Enter any rate to explore scenarios. This is not a rate we are offering.</p>
+    </div>
+    <div class="calc-field">
+      <div class="calc-label"><label for="c-term">Loan term</label><output data-out="term">30 years</output></div>
+      <input type="range" id="c-term" name="term" min="5" max="30" step="1" value="30" />
+    </div>
+    <fieldset class="calc-field calc-seg">
+      <legend class="calc-label">Repayment frequency</legend>
+      <div class="seg">
+        <label><input type="radio" name="freq" value="12" checked /><span>Monthly</span></label>
+        <label><input type="radio" name="freq" value="26" /><span>Fortnightly</span></label>
+        <label><input type="radio" name="freq" value="52" /><span>Weekly</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="calc-field calc-seg">
+      <legend class="calc-label">Repayment type</legend>
+      <div class="seg">
+        <label><input type="radio" name="type" value="pi" checked /><span>Principal &amp; interest</span></label>
+        <label><input type="radio" name="type" value="io" /><span>Interest only</span></label>
+      </div>
+    </fieldset>
+  </form>
+
+  <div class="calc-result on-dark" aria-live="polite">
+    <span class="eyebrow light">Estimated repayment</span>
+    <p class="calc-big"><span data-res="repay">$3,897</span><small data-res="per">per month</small></p>
+    <dl class="calc-stats">
+      <div><dt>Total interest</dt><dd data-res="interest">$752,914</dd></div>
+      <div><dt>Total repaid</dt><dd data-res="total">$1,402,914</dd></div>
+    </dl>
+    <figure class="calc-chart" aria-hidden="true">
+      <svg viewBox="0 0 300 110" preserveAspectRatio="none" data-chart>
+        <path data-area d="" fill="rgba(216,193,156,.18)" />
+        <path data-line d="" fill="none" stroke="#d8c19c" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+      </svg>
+      <figcaption class="small muted"><span>Loan balance over time</span><span data-res="years">30 yrs</span></figcaption>
+    </figure>
+    <a class="btn btn-light" href="/book/" style="margin-top:1.5rem">Discuss your numbers with Graham <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</div>
+<p class="disclaimer" style="margin-top:1.5rem">
+  This estimator is a guide only. Results are based on the figures you enter, assume the interest rate stays the same for the whole term, and do not include fees, charges or changes to repayments over time. It is not a loan offer, a quote, an indication of what you may be able to borrow, or a recommendation of any credit product. Interest-only results show repayments during an interest-only period only; repayments will increase when the interest-only period ends. Speak with us for an assessment based on your circumstances.
+</p>
+
+<style>
+  .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); }
+  @media (min-width: 960px) { .calc { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+  .calc-inputs { padding: clamp(1.5rem, 4vw, 3rem); display: grid; gap: 2.2rem; background: var(--paper); }
+  .calc-field { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .calc-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: .85rem; font-weight: 520; letter-spacing: .03em; margin-bottom: .9rem; padding: 0; width: 100%; }
+  .calc-label output { font-family: var(--font-serif); font-size: var(--step-2); font-weight: 400; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .calc-num { display: inline-flex; align-items: baseline; gap: .2rem; font-family: var(--font-serif); font-size: var(--step-2); }
+  .calc-num input { width: 5ch; text-align: right; border: 0; border-bottom: 1px solid var(--line-strong); background: transparent; font-family: var(--font-serif); font-size: inherit; padding: 0; }
+  .calc-num input:focus { outline: none; border-color: var(--gold); }
+  .calc-scale { display: flex; justify-content: space-between; font-size: .75rem; color: var(--stone); margin-top: .5rem; }
+  input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 2rem; background: transparent; cursor: pointer; --p: 20%; }
+  input[type='range']::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, var(--ink) var(--p), var(--line-strong) var(--p)); }
+  input[type='range']::-moz-range-track { height: 2px; background: var(--line-strong); }
+  input[type='range']::-moz-range-progress { height: 2px; background: var(--ink); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); margin-top: -0.6rem; transition: transform .3s var(--ease-out); }
+  input[type='range']::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--paper); border: 1px solid var(--ink); }
+  input[type='range']:active::-webkit-slider-thumb { transform: scale(1.2); }
+  .seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .seg label { position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .seg span { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); font-size: .9rem; transition: background .3s, color .3s, border-color .3s; }
+  .seg input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .calc-result { padding: clamp(1.5rem, 4vw, 3rem); display: flex; flex-direction: column; }
+  .calc-big { font-family: var(--font-serif); font-size: clamp(3.2rem, 2rem + 5vw, 5.6rem); line-height: 1; letter-spacing: -.03em; margin: 1rem 0 2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; font-variant-numeric: tabular-nums; }
+  .calc-big small { font-family: var(--font-sans); font-size: .9rem; letter-spacing: 0; color: var(--stone-light); }
+  .calc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--line-inverse); padding-top: 1.25rem; }
+  .calc-stats dt { font-size: .78rem; color: var(--stone-light); letter-spacing: .04em; }
+  .calc-stats dd { margin: .3rem 0 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .calc-chart { margin-top: 2rem; }
+  .calc-chart svg { width: 100%; height: 110px; }
+  .calc-chart figcaption { display: flex; justify-content: space-between; margin-top: .5rem; }
+</style>
+
+<script>
+  const aud = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('[data-calc-form]')!;
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const per: Record<string, string> = { '12': 'per month', '26': 'per fortnight', '52': 'per week' };
+    const update = () => {
+      const d = new FormData(form);
+      const P = Number(d.get('amount'));
+      let rate = Number(d.get('rate'));
+      if (!isFinite(rate) || rate < 0) rate = 0;
+      rate = Math.min(rate, 25);
+      const years = Number(d.get('term'));
+      const f = Number(d.get('freq'));
+      const io = d.get('type') === 'io';
+      const r = rate / 100 / f;
+      const n = years * f;
+      const pay = io ? P * r : r === 0 ? P / n : (P * r) / (1 - Math.pow(1 + r, -n));
+      const total = io ? pay * n + P : pay * n;
+      $('[data-out="amount"]').textContent = aud.format(P);
+      $('[data-out="term"]').textContent = `${years} years`;
+      $('[data-res="repay"]').textContent = aud.format(pay);
+      $('[data-res="per"]').textContent = per[String(f)] + (io ? ', interest only' : '');
+      $('[data-res="interest"]').textContent = aud.format(total - P);
+      $('[data-res="total"]').textContent = aud.format(total);
+      $('[data-res="years"]').textContent = `${years} yrs`;
+      root.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((el) => el.style.setProperty('--p', `${((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100}%`));
+      // Balance curve
+      const pts: [number, number][] = [];
+      for (let y = 0; y <= years; y++) {
+        const k = y * f;
+        const bal = io ? P : r === 0 ? P - pay * k : P * Math.pow(1 + r, k) - pay * ((Math.pow(1 + r, k) - 1) / r);
+        pts.push([(y / years) * 300, 105 - (Math.max(bal, 0) / P) * 100]);
+      }
+      const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      root.querySelector('[data-line]')!.setAttribute('d', line);
+      root.querySelector('[data-area]')!.setAttribute('d', `${line} L300,110 L0,110 Z`);
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+  });
+</script>

@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Calculator from '../../components/Calculator.astro';
+---
+<Base title="Home Loan Repayment Estimator" description="Estimate home loan repayments by loan amount, interest rate, term and weekly, fortnightly or monthly frequency. A guide only, not a loan offer.">
+  <PageHero eyebrow="Repayment estimator" lines={['What might your', 'repayments *look like*?']} lede="Adjust the figures to explore different scenarios. The rate is one you enter; it is not a rate we are offering." crumbs={[{ href: '/tools/', label: 'Tools' }, { label: 'Repayment estimator' }]} />
+  <section class="section-tight" style="padding-top:0"><div class="container"><Calculator /></div></section>
+</Base>

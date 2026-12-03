@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { testimonials } from '../data/testimonials';
+const topics = ['All', 'First home', 'Investing', 'Refinancing', 'Construction', 'General'] as const;
+---
+<Base title="Client Reviews" description="Reviews from Graham Turnbull's clients, published on Google and reproduced word for word: first home buyers, investors and refinancers.">
+  <PageHero eyebrow="Client reviews" lines={['In our clients’', '*own words*.']} lede="These reviews were published on Google by Graham’s clients. They are reproduced exactly as written." crumbs={[{ label: 'Reviews' }]} />
+  <section class="section-tight" style="padding-top:0">
+    <div class="container">
+      <div class="filters" role="group" aria-label="Filter reviews by topic" data-filters>
+        {topics.map((t, i) => <button type="button" class="filter" aria-pressed={i === 0 ? 'true' : 'false'} data-topic={t}>{t}</button>)}
+      </div>
+      <ul role="list" class="masonry" data-reviews>
+        {testimonials.map((t) => (
+          <li class="rv" data-topic={t.topic} data-reveal>
+            <blockquote><p>{t.quote}</p></blockquote>
+            <p class="rv-meta"><span class="rv-name">{t.name}</span><span>{t.source}</span></p>
+          </li>
+        ))}
+      </ul>
+      <p class="disclaimer" style="margin-top:3rem">Reviews reflect individual clients’ experiences. Every situation is different and your outcome may differ.</p>
+    </div>
+  </section>
+  <CtaBand lines={['Your story', 'starts with a *conversation*.']} image="familyHome" />
+</Base>
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 3rem; }
+  .filter { min-height: 2.6rem; padding: 0 1.1rem; border: 1px solid var(--line-strong); font-size: .88rem; transition: background .3s, color .3s; }
+  .filter[aria-pressed='true'] { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+  .masonry { columns: 1; column-gap: var(--gutter); }
+  @media (min-width: 760px) { .masonry { columns: 2; } }
+  @media (min-width: 1200px) { .masonry { columns: 3; } }
+  .rv { break-inside: avoid; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .rv[hidden] { display: none; }
+  .rv blockquote p { font-family: var(--font-serif); font-size: 1.3rem; line-height: 1.35; letter-spacing: -.005em; }
+  .rv-meta { margin-top: 1.25rem; display: flex; gap: 1rem; font-size: .8rem; color: var(--stone); }
+  .rv-name { color: var(--ink); font-weight: 520; }
+</style>
+<script>
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-filters] button');
+  const items = document.querySelectorAll<HTMLElement>('[data-reviews] li');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const t = b.dataset.topic;
+    items.forEach((it) => { it.hidden = t !== 'All' && it.dataset.topic !== t; it.style.opacity = '1'; it.style.transform = 'none'; });
+    ScrollTrigger.refresh();
+  }));
+</script>

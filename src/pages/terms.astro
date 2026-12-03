@@ -1,0 +1,24 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
+import credits from '../assets/photos/credits.json';
+---
+<LegalPage title="Website Terms" description="Terms of use for the Graham Turnbull Financial Services website." lines={['Website', '*terms*.']} draftNote="General website terms drafted for review. Have them checked by Vow Financial or a lawyer before launch.">
+  <h2>General information only</h2>
+  <p>Information on this website is general in nature and does not take into account your objectives, financial situation or needs. It is not a loan offer, a credit recommendation, or financial, tax or legal advice. You should consider whether any information is appropriate for you and seek personalised advice before making a decision.</p>
+  <h2>Calculators and tools</h2>
+  <p>Results from the repayment estimator and other tools are estimates based on the figures you enter and on assumptions that may not apply to you. They are not a quote and do not indicate whether you will be approved for a loan. Any rate you enter is for illustration only and is not a rate offered by us or any lender.</p>
+  <h2>Lending</h2>
+  <p>All loan applications are subject to the lender’s assessment criteria, terms and conditions, fees and charges. Approval is not guaranteed. We work with a panel of lenders and do not have access to every lender or product in the market.</p>
+  <h2>Reviews</h2>
+  <p>Client reviews on this website are reproduced from reviews published on Google. They reflect individual experiences, and your outcome may differ.</p>
+  <h2>Bookings and enquiries</h2>
+  <p>A booking is only confirmed when you receive a confirmation from us. If online booking is unavailable, a submitted request is not a confirmed appointment until we contact you.</p>
+  <h2>Links and photography</h2>
+  <p>Links to third-party websites are provided for convenience; we are not responsible for their content. Photography on this site is licensed stock imagery and does not depict our clients.</p>
+  <h3>Photography credits</h3>
+  <p>Images used under the <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a>:</p>
+  <ul>{credits.map((c: { photographer: string; unsplash_url: string }) => <li><a href={c.unsplash_url} target="_blank" rel="noopener">{c.photographer}</a></li>)}</ul>
+  <h2>Contact</h2>
+  <p>{site.name} · {site.contact.phone} · {site.contact.email}</p>
+</LegalPage>

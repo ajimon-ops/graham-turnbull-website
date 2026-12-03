@@ -1,0 +1,48 @@
+---
+import BrandMark from './BrandMark.astro';
+import { site, nav } from '../config/site';
+interface Props { theme?: 'light' | 'dark' }
+const { theme = 'light' } = Astro.props;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-theme={theme} data-header>
+  <div class="container header-inner">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <BrandMark />
+      <span>
+        <span class="brand-name">Graham Turnbull</span>
+        <span class="brand-sub">Financial Services</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <ul role="list">
+        {nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="header-phone" href={site.contact.phoneHref}>{site.contact.phone}</a>
+      <a class="btn header-cta" href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+        <span></span><span></span>
+        <span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" aria-label="Menu" data-mobile-menu>
+  <nav aria-label="Mobile">
+    <ul role="list">
+      <li><a class="mm-link" href="/"><small>00</small>Home</a></li>
+      {nav.map((n, i) => <li><a class="mm-link" href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}><small>{String(i + 1).padStart(2, '0')}</small>{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mm-foot">
+    <a class="btn btn-light btn-block" href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+    <div class="small" style="display:grid;gap:.35rem">
+      <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+    </div>
+  </div>
+</div>

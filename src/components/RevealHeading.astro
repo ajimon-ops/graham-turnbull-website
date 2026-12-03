@@ -1,0 +1,9 @@
+---
+/** Headline with line-by-line masked reveal. Pass explicit lines for art-directed breaks. Use *word* for italic. */
+interface Props { lines: string[]; as?: 'h1' | 'h2' | 'h3' | 'p'; class?: string; id?: string; delay?: number; trigger?: 'load' | 'scroll' }
+const { lines, as: Tag = 'h2', class: cls = '', id, delay = 0, trigger = 'scroll' } = Astro.props;
+const fmt = (s: string) => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+---
+<Tag class={cls} id={id} data-split={trigger} data-delay={delay} aria-label={lines.join(' ').replace(/\*/g, '')}>
+  {lines.map((l) => <Fragment><span class="split-line" aria-hidden="true"><span set:html={fmt(l)} /></span>{' '}</Fragment>)}
+</Tag>

@@ -1,0 +1,75 @@
+---
+import BrandMark from './BrandMark.astro';
+import Tbc from './Tbc.astro';
+import { site, fullAddress } from '../config/site';
+import { services } from '../data/services';
+const c = site.compliance;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-col">
+        <p class="footer-statement">Considered finance for the life you’re building.</p>
+        <div style="margin-top:2rem;display:flex;gap:.75rem;flex-wrap:wrap">
+          <a class="btn btn-light" href="/book/">Book a consultation <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h3>Services</h3>
+        <ul role="list">
+          {services.slice(0, 7).map((s) => <li><a href={`/services/${s.slug}/`}>{s.title}</a></li>)}
+          <li><a href="/services/">All services</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul role="list">
+          <li><a href="/about/">About Graham</a></li>
+          <li><a href="/reviews/">Client reviews</a></li>
+          <li><a href="/tools/repayment-calculator/">Repayment estimator</a></li>
+          <li><a href="/tools/loan-checklist/">Loan preparation checklist</a></li>
+          <li><a href="/tools/find-your-path/">Find your path</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Visit &amp; contact</h3>
+        <address style="font-style:normal;display:grid;gap:.55rem">
+          <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+          <span style="color:rgba(243,238,229,.82)">{fullAddress}</span>
+          <span style="color:rgba(243,238,229,.82)">{site.contact.hours}</span>
+        </address>
+        <div class="social" style="margin-top:1.5rem">
+          <a href={site.social.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1v5.46h-4v-4.84c0-1.16-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.92h-4v-11Z"/></svg></a>
+          <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.86.25-1.45 1.48-1.45h1.57V4.46A21 21 0 0 0 14.25 4.3c-2.27 0-3.82 1.38-3.82 3.93v2.27H7.9v3h2.53V21h3.07Z"/></svg></a>
+          <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram (opens in a new tab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/></svg></a>
+          <a href={site.social.youtube} target="_blank" rel="noopener" aria-label="YouTube (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2C2 8.76 2 12 2 12s0 3.24.4 4.8a2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77c.4-1.56.4-4.8.4-4.8s0-3.24-.4-4.8ZM10 15V9l5.2 3-5.2 3Z"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p>
+        {site.owner} is a Credit Representative{' '}
+        {c.creditRepNumber ? <Fragment>(Credit Representative Number {c.creditRepNumber})</Fragment> : <Tbc label="Credit Representative Number to confirm" fallback="" />}{' '}
+        of {c.licensee}, ACN {c.licenseeAcn}, Australian Credit Licence {c.licenseeAcl}.
+        {c.abn ? <Fragment> ABN {c.abn}.</Fragment> : <Fragment> <Tbc label="ABN to confirm" /></Fragment>}
+      </p>
+      <p>
+        The information on this website is general in nature and does not take into account your objectives, financial situation or needs. It is not a loan offer, a credit recommendation or financial, tax or legal advice. Before acting on any information, consider whether it is appropriate for your circumstances and seek personalised advice. All loan applications are subject to the lender’s assessment criteria, terms and conditions, fees and charges. Approval is not guaranteed.
+      </p>
+    </div>
+
+    <div class="footer-base">
+      <span>© {year} {site.name}. All rights reserved.</span>
+      <span style="display:flex;gap:1.5rem;flex-wrap:wrap">
+        <a href="/privacy/">Privacy policy</a>
+        <a href="/credit-guide/">Credit guide</a>
+        <a href="/complaints/">Complaints</a>
+        <a href="/terms/">Website terms</a>
+      </span>
+    </div>
+  </div>
+</footer>
