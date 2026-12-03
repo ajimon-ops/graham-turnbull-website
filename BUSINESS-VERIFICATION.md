@@ -95,3 +95,20 @@ Unverified details appear on the site as dashed **"◇ … to confirm"** markers
 - [ ] Find out what the live site's "Member Login" (`/login/`) is for. Mentorship portal? Client document portal? One client review mentions an online document-upload portal.
 - [ ] Configure Google Calendar and Resend credentials (see README).
 - [ ] Set `PUBLIC_SHOW_PLACEHOLDERS=false` once every ❌ and ⚠️ above is resolved.
+
+## 7. Assumed details to confirm with Graham (found in the 3 December 2026 review)
+
+These are on the new site but are not stated on Graham's current website or in his reviews. AJ is asking Graham about each one.
+
+| # | Detail | Where it appears | Basis |
+|---|--------|------------------|-------|
+| 7.1 | Meetings by phone or video | Hero ("In person, by phone or video"), roadmap step 1, Contact page | Assumed. Live site only gives a phone number and the Norwest address. |
+| 7.2 | Support after settlement | Hero ("Support after settlement"), About ("stays with you after the loan settles"), roadmap step 6, service pages | Assumed. One review says the client will keep using Graham. |
+| 7.3 | "Business vehicle finance" | Car Loans page | Assumed. Live site only mentions renewing a car lease or buying a new car. |
+| 7.4 | After-hours appointments | Contact page | Based on one review. |
+| 7.5 | "Many" clients come by referral / return for several purchases | About page | A few reviews say this; "many" is a generalisation. |
+| 7.6 | "Credit Representative of Vow Financial" | Hero trust line | Inferred; live site only names Vow as credit licensee (see 1.2). |
+| 7.7 | First home buyers "across NSW" | First Home Buyers page | Assumed. |
+| 7.8 | Topic tags on reviews | Reviews | Chosen by us from the review text (see section 5). |
+
+General explanations (brokers are usually paid by lender commission, construction progress payments, when credit checks happen) are standard industry information, not claims about Graham, but still need Vow's sign-off (see 1.10).
