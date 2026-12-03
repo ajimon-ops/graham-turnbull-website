@@ -1,11 +1,19 @@
 [
   {
+    "file": "(hotlinked) images.unsplash.com/photo-1748063578185-3d68121b11ff",
+    "id": "4vioYQ9Nn9Y",
+    "photographer": "Arthur BAUDRY",
+    "username": "bipow",
+    "unsplash_url": "https://unsplash.com/photos/modern-house-exterior-glows-with-lights-4vioYQ9Nn9Y",
+    "alt_description": "Modern house exterior glows with lights (homepage hero, version 1)"
+  },
+  {
     "file": "(hotlinked) images.unsplash.com/photo-1580587771525-78b9dba3b914",
     "id": "_TPTXZd9mOo",
     "photographer": "Ярослав Алексеенко",
     "username": "webaliser",
     "unsplash_url": "https://unsplash.com/photos/white-and-brown-concrete-building-under-blue-sky-during-daytime-_TPTXZd9mOo",
-    "alt_description": "White and brown concrete building under blue sky (homepage hero)"
+    "alt_description": "White and brown concrete building under blue sky (homepage hero, version 2)"
   },
   {
     "file": "hero.jpg",

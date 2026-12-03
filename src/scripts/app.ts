@@ -53,7 +53,10 @@ if (footer && mobileCta) {
 function onScroll() {
   const y = window.scrollY;
   if (header && !root.classList.contains('menu-open')) {
-    header.classList.toggle('is-scrolled', y > 40);
+    // Over the dark hero the header stays see-through; it only gets its light background once past the hero
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const solidFrom = hero ? hero.offsetTop + hero.offsetHeight - header.offsetHeight : 40;
+    header.classList.toggle('is-scrolled', y > solidFrom);
     const goingDown = y > lastY && y > 400;
     header.classList.toggle('is-hidden', goingDown && !header.contains(document.activeElement));
   }

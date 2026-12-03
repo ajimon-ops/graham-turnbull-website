@@ -1,0 +1,313 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import RevealHeading from '../components/RevealHeading.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import Roadmap from '../components/Roadmap.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Questionnaire from '../components/Questionnaire.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Tbc from '../components/Tbc.astro';
+import { site } from '../config/site';
+import { audiences, homeFaqs } from '../data/content';
+const c = site.compliance;
+const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refinancing', 'Equity release', 'Property portfolios', 'Construction loans', 'SMSF loans', 'Low doc loans', 'Commercial & equipment', 'Car loans', 'In person in Norwest', 'Phone or video'];
+---
+<Base
+  title={site.name}
+  description="Personalised mortgage broking from Norwest, Sydney. Graham Turnbull helps first home buyers, refinancers and property investors find finance structured around their goals. Book a consultation."
+  headerTheme="dark"
+  noindex
+>
+  <!-- ============ HERO ============ -->
+  <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
+    <div class="hero-stage" data-hero-stage>
+      <div class="hero-house" data-hero-house>
+        <img
+          src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=2400"
+          srcset="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=960 960w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=1440 1440w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=1920 1920w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=2400 2400w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=3200 3200w, https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=85&w=3840 3840w"
+          sizes="100vw"
+          alt="A modern white and timber-clad home with large glass windows and a pool"
+          fetchpriority="high" decoding="async" width="2400" height="1800"
+        />
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="container hero-content" data-hero-content>
+        <RevealHeading
+          as="h1"
+          id="hero-title"
+          trigger="load"
+          delay={0.15}
+          class="display-xl hero-title"
+          lines={['Your next move,', '*well financed.*']}
+        />
+        <p class="lede hero-fade">From your first home to your next investment, personal mortgage guidance built around your goals, not a lender’s.</p>
+        <div class="hero-actions hero-fade">
+          <a class="btn btn-light btn-lg" href="/book/">Book a free consultation <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost-light btn-lg" href="/services/">Explore services</a>
+        </div>
+      </div>
+      <ul role="list" class="container hero-points hero-fade" data-hero-points>
+        <li>Credit Representative of {c.licensee}</li>
+        <li>A panel of lenders compared</li>
+        <li>In person, by phone or video</li>
+        <li>Support after settlement</li>
+      </ul>
+      <span class="hero-scroll hero-fade" aria-hidden="true"><i></i>Scroll</span>
+    </div>
+  </section>
+
+  <!-- ============ PILL STRIP ============ -->
+  <div class="marquee pill-strip" aria-hidden="true">
+    <div class="marquee-track">
+      {[...stripItems, ...stripItems].map((t) => <span class="pill">{t}</span>)}
+    </div>
+  </div>
+
+  <!-- ============ INTRO / MEET GRAHAM ============ -->
+  <section class="section intro" id="intro" aria-labelledby="intro-title">
+    <div class="container">
+      <span class="eyebrow" data-reveal>Introducing Graham</span>
+      <p class="intro-statement" data-scrub-words>
+        Finance is rarely just about a rate. It’s about structure, timing and the life you’re building around it.
+      </p>
+
+      <div class="intro-grid">
+        <div class="intro-portrait" data-reveal="left">
+          <div class="media ratio-portrait portrait-placeholder">
+            <div>
+              <div class="pp-mark" aria-hidden="true">GT</div>
+              <p class="small" style="margin-top:1rem"><Tbc label="Portrait of Graham to be supplied" /></p>
+            </div>
+          </div>
+          <p class="caption"><span>Graham Turnbull</span><span>{site.role}</span></p>
+        </div>
+        <div class="intro-copy">
+          <h2 id="intro-title" class="h3" data-reveal>Hello, I’m Graham. I put the “GT” in GT Financial Services.</h2>
+          <div class="stack body-l" style="--stack:1.2rem;margin-top:1.5rem">
+            <p data-reveal>I’m a mortgage broker and finance strategist based in Norwest, in Sydney’s Hills district. I help first home buyers, families and property investors understand their options and put the right finance in place for what comes next.</p>
+            <p data-reveal class="muted">My particular focus is long-term strategy: how a loan is structured today can shape what’s possible in five or ten years. I take the time to explain it properly, and I stay in touch long after settlement.</p>
+            <p data-reveal class="small muted">Experience: <Tbc label="years in finance to confirm" /></p>
+          </div>
+          <div class="intro-links" data-reveal>
+            <a class="link" href="/about/">More about Graham <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="link" href="/reviews/">Read client reviews <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="intro-aside" data-reveal="right">
+          <Photo name="heroDetail" ratio="tall" sizes="(min-width: 1080px) 22vw, 50vw" widths={[480, 768, 1080]} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHO WE HELP ============ -->
+  <section class="section-tight who" aria-labelledby="who-title">
+    <div class="container">
+      <div class="who-head">
+        <span class="eyebrow" data-reveal>Who we help</span>
+        <RevealHeading lines={['Wherever you are on', 'the property *ladder*.']} id="who-title" class="h2" />
+      </div>
+      <ol role="list" class="who-grid">
+        {audiences.map((a, i) => (
+          <li data-reveal="card">
+            <a href={a.href} class="who-card">
+              <Photo name={a.image} ratio="portrait" sizes="(min-width: 1080px) 25vw, (min-width: 640px) 50vw, 100vw" widths={[480, 768, 1080]} class="who-img" />
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="who-title">{a.title}</h3>
+              <p class="who-body">{a.body}</p>
+              <span class="link small who-link">Learn more <span class="arrow" aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="section on-dark flat services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="services-head">
+        <div>
+          <span class="eyebrow light" data-reveal>Services</span>
+          <RevealHeading lines={['Finance for every', '*stage* of ownership.']} id="services-title" class="h2" />
+        </div>
+        <p class="lede" data-reveal>Graham works with a panel of lenders to find finance that suits your circumstances, from your first loan to a growing portfolio.</p>
+      </div>
+      <ServiceIndex />
+    </div>
+  </section>
+
+  <!-- ============ PROCESS ============ -->
+  <Roadmap />
+
+  <!-- ============ TESTIMONIALS ============ -->
+  <Testimonials />
+
+  <!-- ============ TRUST ============ -->
+  <section class="section-tight trust on-dark flat" aria-labelledby="trust-title">
+    <div class="container trust-grid">
+      <div class="trust-media">
+        <Photo name="office" ratio="tall" sizes="(min-width: 1080px) 40vw, 100vw" widths={[480, 768, 1080, 1440]} />
+      </div>
+      <div class="trust-copy">
+        <span class="eyebrow" data-reveal>Why clients trust Graham</span>
+        <h2 id="trust-title" class="h2" data-reveal style="margin-top:1.2rem">Straight answers. <em>Proper</em> structure. Support that lasts.</h2>
+        <hr class="rule" data-rule style="margin:2.5rem 0 0" />
+        <dl class="pillars">
+          <div data-reveal>
+            <dt>Properly licensed</dt>
+            <dd>Graham is a Credit Representative of {c.licensee} (Australian Credit Licence {c.licenseeAcl}), and works under its compliance and oversight.</dd>
+          </div>
+          <div data-reveal>
+            <dt>A panel of lenders</dt>
+            <dd>Graham compares options from the lenders on his panel and explains the trade-offs, not just the rate.</dd>
+          </div>
+          <div data-reveal>
+            <dt>Strategy, not just a loan</dt>
+            <dd>Investors and families come back because their finance is set up with the next step in mind.</dd>
+          </div>
+          <div data-reveal>
+            <dt>Here after settlement</dt>
+            <dd>Regular check-ins and reviews as rates, lenders and your life change.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIND YOUR PATH ============ -->
+  <section class="section bg-ivory path" aria-labelledby="path-title">
+    <div class="container path-grid">
+      <div class="path-copy">
+        <span class="eyebrow" data-reveal>Find your path</span>
+        <RevealHeading lines={['Not sure', 'where to *start*?']} id="path-title" class="h2" />
+        <p class="lede" data-reveal style="margin-top:1.5rem">Three quick questions and we’ll point you to the most useful next step. No personal details required.</p>
+        <ul role="list" class="path-tools" data-reveal>
+          <li><a class="link" href="/tools/repayment-calculator/">Repayment estimator <span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a class="link" href="/tools/loan-checklist/">Loan preparation checklist <span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </div>
+      <div data-reveal="right"><Questionnaire /></div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section faq" aria-labelledby="faq-title">
+    <div class="container faq-grid">
+      <div>
+        <span class="eyebrow" data-reveal>Questions</span>
+        <h2 id="faq-title" class="h2" data-reveal style="margin-top:1.2rem">Good questions to <em>ask</em>.</h2>
+        <p class="muted" data-reveal style="margin-top:1.5rem;max-width:30ch">Can’t see yours? <a class="link" href="/contact/">Ask Graham directly</a>.</p>
+      </div>
+      <Faq items={homeFaqs} />
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero { position: relative; height: 250vh; height: 250svh; background: var(--navy); }
+  .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; perspective: 1400px; display: grid; place-items: center; }
+  .hero-house { position: absolute; inset: 0; z-index: -2; transform-origin: 50% 70%; overflow: hidden; will-change: transform, opacity; }
+  .hero-house img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; display: block; }
+  .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(12,22,32,.78) 0%, rgba(12,22,32,.25) 38%, rgba(12,22,32,.35) 62%, rgba(12,22,32,.92) 100%),
+      radial-gradient(70% 55% at 50% 45%, rgba(12,22,32,.35), transparent 70%); }
+  .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.1rem, 2vw, 1.6rem); padding-top: 4rem; will-change: transform, opacity; }
+  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; text-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
+  .hero-content .lede { color: rgba(243,238,229,.86); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
+  .hero-actions .btn-lg { min-height: 3.1rem; padding: 0 1.5rem; font-size: .94rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .4rem; }
+  .hero-points { position: absolute; left: 0; right: 0; bottom: clamp(1.25rem, 3vh, 2rem); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.8rem; font-size: .82rem; color: rgba(243,238,229,.7); }
+  .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
+  .hero-points li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+  .hero-scroll { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: clamp(4rem, 9vh, 5.5rem); display: none; align-items: center; gap: .85rem; padding: .7rem 1.2rem .7rem .7rem; border-radius: 999px;
+    background: rgba(12,22,32,.45); border: 1px solid rgba(243,238,229,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: .95rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #f7f4ee; }
+  .hero-scroll i { position: relative; width: 26px; height: 42px; border: 2px solid rgba(247,244,238,.9); border-radius: 14px; }
+  .hero-scroll i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--gold-soft); animation: hero-wheel 1.6s ease-in-out infinite; }
+  @keyframes hero-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+  @media (min-width: 900px) and (min-height: 700px) { .hero-scroll { display: inline-flex; } }
+  @media (max-width: 700px) { .hero-points { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { height: auto; } .hero-stage { position: relative; } .hero-scroll i::after { animation: none; } }
+  .pill-strip { background: var(--paper); border-bottom: 1px solid var(--line); }
+  :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(14px); }
+  :global(.js-motion) .hero-house { opacity: 0; transform: scale(1.18); }
+
+  /* ---------- Intro ---------- */
+  .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
+  .intro-grid { display: grid; gap: 3rem; }
+  .intro-links { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2.5rem; }
+  .intro-aside { display: none; }
+  @media (min-width: 900px) {
+    .intro-grid { grid-template-columns: 5fr 6fr; align-items: start; column-gap: var(--gutter); }
+  }
+  @media (min-width: 1200px) {
+    .intro-grid { grid-template-columns: 4fr 5fr 2.5fr; }
+    .intro-aside { display: block; margin-top: 9rem; }
+  }
+
+  /* ---------- Who ---------- */
+  .who-head { display: grid; gap: 1.2rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .who-grid { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 640px) { .who-grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1080px) { .who-grid { grid-template-columns: repeat(4, 1fr); } }
+  .who-card { display: grid; gap: .6rem; }
+  .who-card :global(.who-img) { margin-bottom: 1rem; }
+  .who-title { font-size: var(--step-2); }
+  .who-body { color: var(--ink-3); font-size: .95rem; }
+  .who-link { justify-self: start; margin-top: .4rem; }
+
+  /* ---------- Services ---------- */
+  .services-head { display: grid; gap: 2rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  @media (min-width: 900px) { .services-head { grid-template-columns: 1.3fr 1fr; } }
+
+  /* ---------- Trust ---------- */
+  .trust-grid { display: grid; gap: 3rem var(--gutter); align-items: center; }
+  @media (min-width: 1080px) { .trust-grid { grid-template-columns: 5fr 6fr; } }
+  .pillars { display: grid; gap: 0; }
+  @media (min-width: 640px) { .pillars { grid-template-columns: 1fr 1fr; column-gap: var(--gutter); } }
+  .pillars > div { padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+  .pillars dt { font-family: var(--font-display); font-weight: 620; font-size: var(--step-2); line-height: 1.1; margin-bottom: .6rem; }
+  .pillars dd { margin: 0; color: var(--ink-3); font-size: .95rem; }
+
+  /* ---------- Path ---------- */
+  .path-grid { display: grid; gap: 3rem var(--gutter); align-items: start; }
+  @media (min-width: 1080px) { .path-grid { grid-template-columns: 4fr 7fr; } .path-copy { position: sticky; top: 8rem; } }
+  .path-tools { display: grid; gap: 1rem; margin-top: 2.5rem; }
+
+  /* ---------- FAQ ---------- */
+  .faq-grid { display: grid; gap: 3rem var(--gutter); }
+  @media (min-width: 1080px) { .faq-grid { grid-template-columns: 4fr 7fr; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  if (document.documentElement.classList.contains('js-motion')) {
+    // Intro: the house settles in, then the copy rises
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .to('[data-hero-house]', { opacity: 1, scale: 1.06, duration: 2.4, ease: 'power3.out' }, 0)
+      .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.6);
+
+    // Scroll: the house tilts back in 3D, shrinks, blurs and fades away; the headline pushes toward you
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 0.8 },
+    });
+    tl.fromTo('[data-hero-house]',
+        { scale: 1.06, rotationX: 0, yPercent: 0, borderRadius: 0, filter: 'blur(0px) brightness(1)', opacity: 1 },
+        { scale: 0.62, rotationX: 22, yPercent: -8, borderRadius: 36, filter: 'blur(10px) brightness(.6)', opacity: 0, force3D: true, immediateRender: false }, 0)
+      .fromTo('[data-hero-content]',
+        { scale: 1, z: 0, opacity: 1 },
+        { scale: 1.18, z: 120, yPercent: -18, opacity: 0, force3D: true, immediateRender: false }, 0.05)
+      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20 }, 0);
+  }
+</script>
