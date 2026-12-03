@@ -84,7 +84,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const r = config.resend();
   // Calendar connected but email not set up yet: the booking is still confirmed in the calendar
-  if (!r) return json({ status, bookingId });
+  if (!r) return json({ status, bookingId, emailed: false });
   const icsFile = status === 'confirmed' ? ics({ uid: `${bookingId}@gtfinancialservices.com.au`, start, end, summary: `${t!.label} with Graham Turnbull`, description: `${m!.label}. Questions? Call ${site.contact.phone}.`, location }) : undefined;
   await sendMail({
     to: r.notify, replyTo: email,
@@ -103,5 +103,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       `Need to change your appointment? Call ${site.contact.phone} or reply to this email. ${site.name} · ${fullAddress}`,
     ),
   });
-  return json({ status, bookingId });
+  return json({ status, bookingId, emailed: true });
 };

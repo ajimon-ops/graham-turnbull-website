@@ -143,6 +143,24 @@ import { site, fullAddress } from '../config/site';
           <a class="btn btn-ghost" href="/tools/loan-checklist/">View loan preparation checklist</a>
         </div>
       </div>
+
+      <!-- SUCCESS OVERLAY: blurs the page, draws a tick, then shows next steps -->
+      <div class="done" data-done data-lenis-prevent hidden role="dialog" aria-modal="true" aria-labelledby="done-title">
+        <div class="done-card" tabindex="-1" data-done-card>
+          <div class="done-mark" aria-hidden="true">
+            <svg viewBox="0 0 96 96" width="96" height="96"><circle class="done-ring" cx="48" cy="48" r="44" pathLength="1" /><path class="done-tick" d="M30 49l12 12 25-27" pathLength="1" /></svg>
+          </div>
+          <p class="done-eyebrow" data-done-eyebrow></p>
+          <h2 class="done-title" id="done-title" data-done-title></h2>
+          <p class="done-when" data-done-when></p>
+          <ol class="done-steps" data-done-steps></ol>
+          <div class="done-actions">
+            <button type="button" class="btn" data-done-ics hidden>Add to my calendar</button>
+            <a class="btn btn-ghost" href="/tools/loan-checklist/">Get my loan checklist</a>
+          </div>
+          <button type="button" class="done-close" data-done-close>Done</button>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
@@ -230,6 +248,23 @@ import { site, fullAddress } from '../config/site';
   .sum-list dd { margin: .35rem 0 0; font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); line-height: 1.2; }
   .sum-foot { margin-top: 1.5rem; color: var(--stone-light); }
   .sum-foot .link { color: var(--ivory); }
+  .done { position: fixed; inset: 0; z-index: 200; display: flex; padding: 1rem; background: rgba(12, 22, 32, .45); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); overflow-y: auto; }
+  .done[hidden] { display: none; }
+  .done-card { margin: auto; width: min(34rem, 100%); background: var(--paper); color: var(--ink); border-radius: 1.5rem; padding: clamp(1.75rem, 5vw, 2.75rem); text-align: center; box-shadow: 0 30px 80px rgba(12, 22, 32, .35); outline: none; }
+  .done-mark { display: inline-grid; place-items: center; width: 6rem; height: 6rem; margin-bottom: 1.25rem; border-radius: 50%; background: rgba(47, 90, 69, .08); }
+  .done-mark svg { overflow: visible; }
+  .done-ring { fill: none; stroke: var(--success); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 48px 48px; }
+  .done-tick { fill: none; stroke: var(--success); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .done-eyebrow { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--success); font-weight: 600; margin: 0; }
+  .done-title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; line-height: 1.1; margin: .6rem 0 0; letter-spacing: -.02em; }
+  .done-when { margin: .9rem auto 0; color: var(--ink-3); max-width: 26rem; }
+  .done-steps { list-style: none; margin: 1.75rem 0 0; padding: 0; text-align: left; border-top: 1px solid var(--line); }
+  :global(.done-steps li) { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  :global(.done-steps li span) { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--navy); color: var(--ivory); font-size: .8rem; font-weight: 600; }
+  :global(.done-steps li strong) { display: block; font-weight: 600; }
+  :global(.done-steps li p) { margin: .15rem 0 0; color: var(--stone); overflow-wrap: anywhere; }
+  .done-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 1.75rem; }
+  .done-close { margin-top: 1.25rem; background: none; border: 0; color: var(--stone); font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: .5rem; }
   .confirm { max-width: 46rem; outline: none; }
   .confirm-mark { color: var(--gold); margin-bottom: 2rem; }
   .confirm .h2 { margin-top: 1rem; }
@@ -418,6 +453,7 @@ import { site, fullAddress } from '../config/site';
     errEl.hidden = true;
     const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt') };
     let status: 'confirmed' | 'requested' | 'demo' = 'demo';
+    let emailed = false;
     if (mode !== 'demo') {
       btn.disabled = true; const lbl = $('[data-submit-label]'); const prev = lbl.textContent; lbl.textContent = 'Sending…';
       try {
@@ -426,18 +462,19 @@ import { site, fullAddress } from '../config/site';
         if (res.status === 422 && j.errors) { Object.entries(j.errors).forEach(([k, v]) => setErr(k, String(v))); errEl.textContent = 'Please check the highlighted details.'; errEl.hidden = false; return; }
         if (res.status === 409) { errEl.textContent = j.error; errEl.hidden = false; loadedFor = ''; setTimeout(() => go(2), 1800); return; }
         if (!res.ok) throw new Error(j.error || 'Something went wrong.');
-        status = j.status;
+        status = j.status; emailed = !!j.emailed;
       } catch (err: any) {
         errEl.textContent = `${err.message || 'Something went wrong.'} You can also call us on 1300 686 877.`; errEl.hidden = false; return;
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
-    showConfirm(status);
+    showConfirm(status, emailed);
+    showDone(status, emailed);
   });
 
-  function showConfirm(status: 'confirmed' | 'requested' | 'demo') {
+  function showConfirm(status: 'confirmed' | 'requested' | 'demo', emailed = false) {
     const c = $('[data-confirm]');
     const copy = {
-      confirmed: ['Booking confirmed', 'You’re booked in.', `Graham looks forward to speaking with you. A confirmation email with a calendar invitation is on its way to ${val('email')}.`],
+      confirmed: ['Booking confirmed', 'You’re booked in.', `Graham looks forward to speaking with you. ${emailed ? `A confirmation email with a calendar invitation is on its way to ${val('email')}.` : 'Your time is locked in. Use the button below to add it to your calendar.'}`],
       requested: ['Request received', 'Thanks, we’ll be in touch to confirm.', `Your preferred time has been sent to Graham’s office. It is not yet confirmed: we’ll contact you on ${val('phone')} or by email to confirm.`],
       demo: ['Preview mode: nothing was sent', 'This is how confirmation will look.', 'Online booking is not yet connected, so no appointment was made and no details were sent. To book now, please call 1300 686 877.'],
     }[status];
@@ -452,6 +489,58 @@ import { site, fullAddress } from '../config/site';
     const top = root.getBoundingClientRect().top + window.scrollY - 120;
     const lenis = (window as any).__lenis; if (lenis) lenis.scrollTo(top); else window.scrollTo({ top });
   }
+
+  function showDone(status: 'confirmed' | 'requested' | 'demo', emailed: boolean) {
+    const o = $('[data-done]'); const card = $('[data-done-card]');
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const first = val('name').split(/\s+/)[0] || '';
+    const t = appointmentTypes.find((x) => x.id === val('type'))!;
+    const m = meetingModes.find((x) => x.id === val('mode'))!;
+    const head = {
+      confirmed: ['Booking confirmed', `Thanks${first ? ', ' + first : ''}. You’re booked in.`],
+      requested: ['Request received', `Thanks${first ? ', ' + first : ''}. We’ve got your request.`],
+      demo: ['Preview only: nothing was sent', 'This is how a confirmed booking will look.'],
+    }[status];
+    $('[data-done-eyebrow]').textContent = head[0];
+    $('[data-done-title]').textContent = head[1];
+    $('[data-done-when]').textContent = `${t.label} · ${fmtWhen(selectedStart)} (Sydney time) · ${m.label}`;
+    const phone = '1300 686 877';
+    const steps: [string, string][] = [
+      status === 'requested'
+        ? ['We’ll confirm your time', `Graham’s office will contact you on ${val('phone')} or by email. Your time isn’t locked in until then.`]
+        : emailed
+          ? ['Check your inbox', `Your confirmation and calendar invite are on their way to ${val('email')}.`]
+          : ['Save the date', 'Add it to your calendar now so it doesn’t slip.'],
+      ['Get a head start', 'Our loan checklist shows what to have ready, so your consultation goes further.'],
+      ['Need to change it?', `Call ${phone} any time before your appointment.`],
+    ];
+    $('[data-done-steps]').innerHTML = steps.map(([a, b], i) => `<li><span>${i + 1}</span><div><strong>${esc(a)}</strong><p>${esc(b)}</p></div></li>`).join('');
+    $('[data-done-ics]').hidden = status !== 'confirmed';
+    const lenis = (window as any).__lenis; lenis?.stop?.();
+    document.documentElement.style.overflow = 'hidden';
+    o.hidden = false;
+    card.focus({ preventScroll: true });
+    if (motion) {
+      const ring = o.querySelector('.done-ring'); const tick = o.querySelector('.done-tick');
+      const bits = [o.querySelector('.done-eyebrow'), o.querySelector('.done-title'), o.querySelector('.done-when'), ...o.querySelectorAll('.done-steps li'), o.querySelector('.done-actions'), o.querySelector('.done-close')];
+      gsap.timeline()
+        .fromTo(o, { opacity: 0, backdropFilter: 'blur(0px)' }, { opacity: 1, backdropFilter: 'blur(14px)', duration: .5, ease: 'power2.out' })
+        .fromTo(card, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'expo.out' }, '-=.2')
+        .fromTo(ring, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, '-=.4')
+        .fromTo(tick, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: 'power3.out' }, '-=.1')
+        .fromTo(o.querySelector('.done-mark'), { scale: 1 }, { scale: 1.08, duration: .18, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '-=.15')
+        .fromTo(bits, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, stagger: .07, ease: 'expo.out' }, '-=.25');
+    }
+  }
+  function closeDone() {
+    const o = $('[data-done]'); if (o.hidden) return;
+    const finish = () => { o.hidden = true; document.documentElement.style.overflow = ''; (window as any).__lenis?.start?.(); $('[data-confirm]').focus({ preventScroll: true }); };
+    if (motion) gsap.to(o, { opacity: 0, duration: .35, ease: 'power2.in', onComplete: finish }); else finish();
+  }
+  $('[data-done-close]').addEventListener('click', closeDone);
+  $('[data-done]').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeDone(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDone(); });
+  $('[data-done-ics]').addEventListener('click', () => ($('[data-ics]') as HTMLButtonElement).click());
 
   $('[data-ics]').addEventListener('click', () => {
     const t = appointmentTypes.find((x) => x.id === val('type'))!;
