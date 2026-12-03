@@ -1,0 +1,154 @@
+---
+/**
+ * 3D roadmap: a winding road laid on a tilted plane. As you scroll, the camera travels down the road,
+ * the gold centre line draws itself, and each step stands up as you reach its bend.
+ * Steps come from processSteps (same copy as "How it works"). Reduced motion / no JS: a plain list.
+ */
+import { processSteps } from '../data/content';
+
+// Plane coordinates (viewBox 1000 x H). One bend per step, alternating sides.
+const H = 2600;
+// Step 1 sits nearest the viewer (bottom of the plane); the road winds away from there
+const pts = processSteps.map((_, i) => ({ x: i % 2 ? 735 : 265, y: H - (330 + i * 380) }));
+const all = [{ x: 500, y: H }, ...pts, { x: 500, y: 0 }];
+// Catmull-Rom through every point, converted to cubic Béziers for a smooth curvy road
+let d = `M${all[0].x},${all[0].y}`;
+for (let i = 0; i < all.length - 1; i++) {
+  const p0 = all[i - 1] ?? all[i], p1 = all[i], p2 = all[i + 1], p3 = all[i + 2] ?? p2;
+  const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+  const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+  d += ` C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${p2.x},${p2.y}`;
+}
+---
+<section class="rm on-dark flat" aria-labelledby="rm-title" data-rm>
+  <div class="rm-stage" data-rm-stage>
+    <div class="container rm-head">
+      <span class="eyebrow light">Your roadmap</span>
+      <h2 id="rm-title" class="h2">The road from first chat to <em>settled</em>, and beyond.</h2>
+    </div>
+
+    <div class="rm-world" aria-hidden="true">
+      <div class="rm-plane" style={`--h:${H}`}>
+       <div class="rm-track" data-rm-track>
+        <svg class="rm-svg" viewBox={`0 0 1000 ${H}`} preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="rm-gold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d8c19c" />
+              <stop offset="1" stop-color="#b48f5a" />
+            </linearGradient>
+          </defs>
+          <path d={d} class="rm-edge" />
+          <path d={d} class="rm-road" />
+          <path d={d} class="rm-dash" />
+          <path d={d} class="rm-line" pathLength="1" data-rm-line />
+        </svg>
+        {pts.map((p, i) => (
+          <div class={`rm-stop ${i % 2 ? 'is-right' : 'is-left'}`} style={`left:${p.x / 10}%;top:${(p.y / H) * 100}%`} data-rm-stop>
+            <span class="rm-pin"><i></i></span>
+            <div class="rm-card">
+              <span class="rm-n">{processSteps[i].n}</span>
+              <h3>{processSteps[i].title}</h3>
+              <p>{processSteps[i].body}</p>
+            </div>
+          </div>
+        ))}
+       </div>
+      </div>
+    </div>
+
+    <!-- Accessible / fallback list -->
+    <ol class="container rm-list">
+      {processSteps.map((s) => (
+        <li><span class="rm-n">{s.n}</span><h3>{s.title}</h3><p>{s.body}</p></li>
+      ))}
+    </ol>
+    <p class="container rm-note muted small">Every situation is different. Steps and timing depend on your circumstances and each lender’s requirements.</p>
+  </div>
+</section>
+
+<style>
+  .rm { position: relative; }
+  .rm-head { padding-top: var(--section); }
+  .rm-head .h2 { margin-top: 1rem; max-width: 15ch; }
+  .rm-list { list-style: none; display: grid; gap: 1rem; padding-block: 2.5rem; }
+  .rm-list li { display: grid; gap: .5rem; padding: 1.25rem 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .rm-list h3 { font-size: 1.25rem; }
+  .rm-list p { color: rgba(243,238,229,.72); max-width: 52ch; }
+  .rm-note { padding-bottom: var(--section); }
+  .rm-world { display: none; }
+
+  /* 3D version (motion allowed + JS) */
+  :global(.js-motion) .rm { height: 520vh; }
+  :global(.js-motion) .rm-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  :global(.js-motion) .rm-head { position: absolute; z-index: 3; left: 0; right: 0; top: 0; padding-top: clamp(5.5rem, 12vh, 8rem); pointer-events: none; }
+  :global(.js-motion) .rm-list { display: none; }
+  :global(.js-motion) .rm-note { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding-bottom: 1.5rem; }
+  :global(.js-motion) .rm-world { display: block; position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 18%; }
+  /* fade the far end of the road into the background */
+  :global(.js-motion) .rm-world::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, var(--navy) 0%, rgba(12,22,32,.85) 22%, rgba(12,22,32,0) 48%, rgba(12,22,32,0) 85%, var(--navy) 100%); }
+
+  .rm-plane { position: absolute; left: 50%; bottom: -6vh; width: min(1100px, 150vw); height: calc(min(1100px, 150vw) * var(--h) / 1000);
+    transform-style: preserve-3d; transform-origin: 50% 100%; transform: translateX(-50%) rotateX(64deg); }
+  .rm-track { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .rm-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rm-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .rm-edge { stroke: rgba(127,190,230,.18); stroke-width: 112; }
+  .rm-road { stroke: #172838; stroke-width: 100; }
+  .rm-dash { stroke: rgba(243,238,229,.16); stroke-width: 3; stroke-dasharray: 18 22; }
+  .rm-line { stroke: url(#rm-gold); stroke-width: 7; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 10px rgba(216,193,156,.7)); }
+
+  .rm-stop { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+  .rm-pin { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(216,193,156,.12); border: 2px solid rgba(216,193,156,.5); }
+  .rm-pin i { width: 14px; height: 14px; border-radius: 50%; background: var(--gold-soft); box-shadow: 0 0 18px rgba(216,193,156,.9); }
+  /* Cards stand upright off the tilted road */
+  .rm-card { position: absolute; bottom: 0; width: min(330px, 62vw); transform-origin: 50% 100%;
+    opacity: 0;
+    padding: 1.3rem 1.4rem; border-radius: 20px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(12,22,32,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); display: grid; gap: .55rem; }
+  .is-left .rm-card { right: 40px; }
+  .is-right .rm-card { left: 40px; }
+  .rm-card h3 { font-size: clamp(1.1rem, .95rem + .6vw, 1.45rem); line-height: 1.1; color: var(--ivory); }
+  .rm-card p { font-size: .9rem; line-height: 1.5; color: rgba(243,238,229,.74); }
+  .rm-n { font: 600 .72rem/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .12em; color: var(--gold-soft); }
+  /* On phones the bends sit near the screen edges, so cards open toward the middle instead */
+  @media (max-width: 700px) {
+    .is-left .rm-card { right: auto; left: 30px; bottom: 26px; }
+    .is-right .rm-card { left: auto; right: 30px; bottom: 26px; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const sec = document.querySelector<HTMLElement>('[data-rm]');
+  if (sec && document.documentElement.classList.contains('js-motion')) {
+    const track = sec.querySelector<HTMLElement>('[data-rm-track]')!;
+    const line = sec.querySelector<SVGPathElement>('[data-rm-line]')!;
+    const stops = Array.from(sec.querySelectorAll<HTMLElement>('[data-rm-stop]'));
+    const cards = stops.map((s) => s.querySelector<HTMLElement>('.rm-card')!);
+    const pins = stops.map((s) => s.querySelector<HTMLElement>('.rm-pin')!);
+    const n = stops.length;
+    // Cards are counter-rotated so they stand upright off the tilted road
+    gsap.set(cards, { rotationX: -64, transformOrigin: '50% 100%', y: -10, scale: 0.6, opacity: 0 });
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 1 },
+    });
+    // Camera travels up the road: slide the road toward the viewer along its own length
+    tl.fromTo(track, { yPercent: 0 }, { yPercent: 70, duration: 1 }, 0)
+      .fromTo(line, { strokeDashoffset: 1 }, { strokeDashoffset: 0.04, duration: 1 }, 0);
+    // Each step stands up as you reach its bend, then dims as you pass it
+    stops.forEach((_, i) => {
+      const at = 0.02 + (i / (n - 1)) * 0.82;
+      tl.to(cards[i], { opacity: 1, scale: 1, y: -24, duration: 0.08, ease: 'back.out(1.6)' }, at)
+        .to(pins[i], { scale: 1.35, borderColor: 'rgba(216,193,156,1)', duration: 0.05 }, at);
+      const small = window.matchMedia('(max-width: 700px)').matches;
+      if (i < n - 1) tl.to(cards[i], { opacity: small ? 0 : 0.25, duration: 0.06 }, at + (small ? 0.1 : 0.14));
+    });
+  }
+</script>
