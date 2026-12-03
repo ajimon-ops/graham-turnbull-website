@@ -105,17 +105,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .rc-quote p { perspective: 800px; }
   .rc-quote :global([data-fx] .w) { display: inline-block; opacity: 0; transition: opacity .5s var(--ease-out), transform .7s var(--ease-out), filter .5s var(--ease-out), color .9s var(--ease-out); }
   .rc-quote :global([data-fx] .w.on) { opacity: 1; transform: none; filter: none; }
-  .rc-quote :global([data-fx='blur'] .w) { filter: blur(6px); }
-  .rc-quote :global([data-fx='rise'] .w) { transform: translateY(.7em) rotate(5deg); transform-origin: 0 100%; }
-  .rc-quote :global([data-fx='zoom'] .w) { transform: scale(1.9); filter: blur(4px); }
-  .rc-quote :global([data-fx='flip'] .w) { transform: rotateX(90deg); transform-origin: 50% 100%; }
-  .rc-quote :global([data-fx='slide'] .w) { transform: translateX(-1.4em) skewX(-14deg); }
-  .rc-quote :global([data-fx='wave'] .w) { transform: translateY(-.6em); color: var(--gold-soft); }
-  .rc-quote :global([data-fx='wave'] .w.on) { color: var(--ivory); }
-  .rc-quote :global([data-fx='decode'] .w) { transition: opacity .15s; color: #9fd0ee; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 500; font-size: .9em; letter-spacing: -.02em; }
-  .rc-quote :global([data-fx='type'] .w) { opacity: 1; transition: none; }
-  .rc-quote :global([data-fx='type'] .c) { opacity: 0; }
-  .rc-quote :global([data-fx='type'] .c.on) { opacity: 1; }
+  .rc-quote :global([data-fx='lift'] .w) { transform: translateY(.55em) rotateX(-75deg) scale(.96); transform-origin: 50% 100%; filter: blur(3px); color: #9fd0ee; transition: opacity .55s var(--ease-out), transform .8s cubic-bezier(.2,.9,.25,1.15), filter .55s var(--ease-out), color 1.2s var(--ease-out); }
+  .rc-quote :global([data-fx='lift'] .w.on) { color: var(--ivory); }
   .rc-quote :global(.caret) { display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: #7fbee6; border-radius: 2px; animation: rc-blink 1s steps(1) infinite; }
   @keyframes rc-blink { 50% { opacity: 0; } }
   .rc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.08); }
@@ -142,8 +133,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     let cur = 0, timer = 0, streamT = 0, start = 0, elapsed = 0, paused = false, inView = false, raf = 0;
     const pad = (n) => String(n).padStart(2, '0');
 
-    // Each reviewer gets their own text effect
-    const FX = ['blur', 'type', 'rise', 'decode', 'zoom', 'flip', 'slide', 'wave'];
+    // One shared effect: each word lifts up out of the page in 3D and comes into focus
+    const FX = ['lift'];
     const esc = (w) => w.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>';
     const stream = (text, idx) => {
