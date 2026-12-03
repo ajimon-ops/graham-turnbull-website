@@ -227,13 +227,13 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   .hero-points { position: absolute; left: 0; right: 0; bottom: clamp(1.25rem, 3vh, 2rem); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.8rem; font-size: .82rem; color: rgba(243,238,229,.7); }
   .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
   .hero-points li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-  .hero-scroll { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); display: none; align-items: center; gap: .85rem; padding: .7rem 1.2rem .7rem .7rem; border-radius: 999px;
+  .hero-scroll { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: clamp(4rem, 9vh, 5.5rem); display: none; align-items: center; gap: .85rem; padding: .7rem 1.2rem .7rem .7rem; border-radius: 999px;
     background: rgba(12,22,32,.45); border: 1px solid rgba(243,238,229,.35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     font-size: .95rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #f7f4ee; }
   .hero-scroll i { position: relative; width: 26px; height: 42px; border: 2px solid rgba(247,244,238,.9); border-radius: 14px; }
   .hero-scroll i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 9px; margin-left: -2px; border-radius: 2px; background: var(--gold-soft); animation: hero-wheel 1.6s ease-in-out infinite; }
   @keyframes hero-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(14px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
-  @media (min-width: 900px) { .hero-scroll { display: inline-flex; } }
+  @media (min-width: 900px) and (min-height: 700px) { .hero-scroll { display: inline-flex; } }
   @media (max-width: 700px) { .hero-points { display: none; } }
   @media (prefers-reduced-motion: reduce) { .hero { height: auto; } .hero-stage { position: relative; } .hero-scroll i::after { animation: none; } }
   .pill-strip { background: var(--paper); border-bottom: 1px solid var(--line); }
