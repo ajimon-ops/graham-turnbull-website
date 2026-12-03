@@ -7,9 +7,26 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.contact.
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.mapsQuery)}`;
 ---
 <Base title="Contact" description="Contact Graham Turnbull Financial Services in Norwest, NSW. Call 1300 686 877, email admin@gtfinancialservices.com.au or visit us at the Nexus Building, 4 Columbia Court, Norwest.">
-  <PageHero eyebrow="Contact" lines={['Let’s start', 'a *conversation*.']} lede="Call, email, visit us in Norwest or send a message below. If you’re ready, you can book a consultation online." crumbs={[{ label: 'Contact' }]} />
+  <PageHero eyebrow="Contact" lines={['Let’s start', 'a *conversation*.']} lede="Two ways to get in touch. Pick the one that fits." crumbs={[{ label: 'Contact' }]} />
 
-  <section class="section-tight">
+  <section class="section-tight choose" aria-label="How would you like to get in touch?">
+    <div class="container choose-grid">
+      <a class="choose-card" href="#ask" data-reveal>
+        <span class="choose-n">01</span>
+        <h2 class="h3">Ask a question</h2>
+        <p class="muted">Not ready to book? Send Graham a message, or call or email, and he’ll get back to you.</p>
+        <span class="link">Contact Graham <span class="arrow" aria-hidden="true">↓</span></span>
+      </a>
+      <a class="choose-card is-primary" href="/book/" data-reveal>
+        <span class="choose-n">02</span>
+        <h2 class="h3">Book a consultation</h2>
+        <p>Ready to talk about your loan? Pick a time that suits you.</p>
+        <span class="link">Book a free consultation <span class="arrow" aria-hidden="true">→</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section-tight" id="ask">
     <div class="container contact-grid">
       <div class="details">
         <dl class="dlist">
@@ -24,15 +41,10 @@ const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
             <a href={site.social.youtube} target="_blank" rel="noopener" class="link small">YouTube</a>
           </dd></div>
         </dl>
-        <div class="book-box" data-reveal>
-          <p class="serif" style="font-size:var(--step-2);line-height:1.1">Ready to talk?</p>
-          <p class="small muted" style="margin:.5rem 0 1.25rem">Choose a time that suits you.</p>
-          <a class="btn" href="/book/">Book a free consultation <span class="arrow" aria-hidden="true">→</span></a>
-        </div>
       </div>
 
       <div class="form-wrap" data-reveal>
-        <h2 class="h3" style="margin-bottom:2rem">Send a message</h2>
+        <h2 class="h3" style="margin-bottom:2rem">Ask a question</h2>
         <form class="contact-form" data-contact-form novalidate>
           <input type="hidden" name="startedAt" value="" />
           <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
@@ -72,7 +84,17 @@ const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
   .big.email { font-size: var(--step-1); overflow-wrap: anywhere; }
   .big:hover { color: var(--gold-text); }
   .soc { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-  .book-box { margin-top: 3rem; padding: 2rem; background: var(--ivory); }
+  .choose { padding-bottom: 0; }
+  .choose-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 760px) { .choose-grid { grid-template-columns: 1fr 1fr; } }
+  .choose-card { display: grid; gap: .8rem; align-content: start; padding: clamp(1.6rem, 3vw, 2.4rem); border: 1px solid var(--line); border-radius: 22px; background: var(--ivory); transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), border-color .4s; }
+  .choose-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -24px rgba(12,22,32,.35); border-color: var(--gold-soft); }
+  .choose-card .link { justify-self: start; margin-top: .4rem; }
+  .choose-n { font-size: .78rem; letter-spacing: .14em; color: var(--stone); }
+  .choose-card.is-primary { background: var(--navy); color: var(--ivory); border-color: var(--navy); }
+  .choose-card.is-primary p { color: rgba(243,238,229,.8); }
+  .choose-card.is-primary .choose-n { color: var(--gold-soft); }
+  #ask { scroll-margin-top: 6rem; }
   .contact-form { display: grid; gap: 1.75rem; }
   .two { display: grid; gap: 1.75rem var(--gutter); }
   @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
