@@ -113,29 +113,31 @@ const pad = (n: number) => String(n).padStart(2, '0');
   @media (prefers-reduced-motion: reduce) { .rc-panel::before { animation: none; --rc-a: 120deg; } .rc-live i { animation: none; } }
 </style>
 
-<script>
-  const root = document.querySelector<HTMLElement>('[data-rc]');
+<script is:inline>
+(() => {
+  const init = () => {
+  const root = document.querySelector('[data-rc]');
   if (root) {
-    const data: { n: string; q: string; t: string }[] = JSON.parse(root.querySelector('[data-rc-data]')!.textContent || '[]');
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-rc-tab]'));
-    const panel = root.querySelector<HTMLElement>('[data-rc-panel]')!;
-    const quote = root.querySelector<HTMLElement>('[data-rc-quote]')!;
-    const name = root.querySelector<HTMLElement>('[data-rc-name]')!;
-    const topic = root.querySelector<HTMLElement>('[data-rc-topic]')!;
-    const meta = root.querySelector<HTMLElement>('[data-rc-meta]')!;
+    const data = JSON.parse(root.querySelector('[data-rc-data]').textContent || '[]');
+    const tabs = Array.from(root.querySelectorAll('[data-rc-tab]'));
+    const panel = root.querySelector('[data-rc-panel]');
+    const quote = root.querySelector('[data-rc-quote]');
+    const name = root.querySelector('[data-rc-name]');
+    const topic = root.querySelector('[data-rc-topic]');
+    const meta = root.querySelector('[data-rc-meta]');
     const motion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const DWELL = 9000;
     let cur = 0, timer = 0, streamT = 0, start = 0, elapsed = 0, paused = false, inView = false, raf = 0;
-    const pad = (n: number) => String(n).padStart(2, '0');
+    const pad = (n) => String(n).padStart(2, '0');
 
-    const stream = (text: string) => {
+    const stream = (text) => {
       clearTimeout(streamT);
       if (!motion) { quote.textContent = text; return; }
       const words = text.split(/\s+/);
       quote.innerHTML = words.map((w) => `<span class="w">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ') + '<span class="caret" aria-hidden="true"></span>';
-      const spans = quote.querySelectorAll<HTMLElement>('.w');
+      const spans = quote.querySelectorAll('.w');
       const step = Math.max(14, Math.min(45, 2200 / words.length));
-      const caret = quote.querySelector<HTMLElement>('.caret')!;
+      const caret = quote.querySelector('.caret');
       let i = 0;
       const tick = () => {
         // Caret follows the newest word, like streamed AI output
@@ -147,16 +149,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
       tick();
     };
 
-    const select = (i: number, focus = false) => {
+    const select = (i, focus = false) => {
       cur = (i + data.length) % data.length;
       tabs.forEach((t, k) => {
         const on = k === cur;
         t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
-        (t.querySelector('[data-rc-bar]') as HTMLElement).style.transform = 'scaleX(0)';
+        t.querySelector('[data-rc-bar]').style.transform = 'scaleX(0)';
       });
       if (focus) tabs[cur].focus();
       // Keep the active tab in view inside the list only (never scroll the page)
-      const list = tabs[cur].parentElement?.closest('.rc-list') as HTMLElement | null;
+      const list = tabs[cur].closest('.rc-list');
       if (list && list.scrollWidth > list.clientWidth) {
         const t = tabs[cur];
         const lr = list.getBoundingClientRect(), tr = t.getBoundingClientRect();
@@ -171,11 +173,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
     };
 
     // Auto-advance with a progress bar on the active tab; pauses on hover/focus or when off-screen
-    const loop = (now: number) => {
+    const loop = (now) => {
       if (!paused && inView && motion) {
         elapsed += now - start;
         const p = Math.min(1, elapsed / DWELL);
-        (tabs[cur].querySelector('[data-rc-bar]') as HTMLElement).style.transform = `scaleX(${p})`;
+        tabs[cur].querySelector('[data-rc-bar]').style.transform = `scaleX(${p})`;
         if (p >= 1) select(cur + 1);
       }
       start = now;
@@ -183,14 +185,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     };
     raf = requestAnimationFrame(loop);
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; }, { threshold: 0.35 }).observe(root);
-    const grid = root.querySelector<HTMLElement>('.rc-grid')!;
+    const grid = root.querySelector('.rc-grid');
     grid.addEventListener('pointerenter', () => { paused = true; });
     grid.addEventListener('pointerleave', () => { paused = false; });
     grid.addEventListener('focusin', () => { paused = true; });
     grid.addEventListener('focusout', () => { paused = false; });
 
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i));
+    root.querySelector('.rc-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-rc-tab]');
+      if (b) select(Number(b.dataset.rcTab));
+    });
+    tabs.forEach((t) => {
       t.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(cur + 1, true); }
         if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(cur - 1, true); }
@@ -198,4 +203,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     });
     select(0);
   }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 </script>
