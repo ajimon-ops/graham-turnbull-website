@@ -49,7 +49,7 @@ The booking API picks its mode from the credentials it finds:
 ### Google Calendar setup
 
 1. In Google Cloud Console, create a project and enable the **Google Calendar API**.
-2. Create a **service account** and a JSON key. Put `client_email` in `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `private_key` in `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`. Keep the `\n` escapes.
+2. Create a **service account** and a JSON key. Put `client_email` in `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `private_key` in `GOOGLE_PRIVATE_KEY`. Keep the `\n` escapes.
 3. In Graham's Google Calendar → Settings → *Share with specific people*, add the service account email with **"Make changes to events"**.
 4. Set `GOOGLE_CALENDAR_ID` to that calendar's ID (often Graham's email address).
 
