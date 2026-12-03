@@ -21,35 +21,40 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 >
   <!-- ============ HERO ============ -->
   <section class="hero on-dark" aria-labelledby="hero-title" data-hero>
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="container hero-content">
-      <span class="eyebrow light hero-fade">Mortgage broking · Norwest, Sydney</span>
-      <RevealHeading
-        as="h1"
-        id="hero-title"
-        trigger="load"
-        delay={0.15}
-        class="display-xl hero-title"
-        lines={['Your next move,', '*well financed.*']}
-      />
-      <div class="hero-row">
+    <div class="hero-stage" data-hero-stage>
+      <div class="hero-house" data-hero-house>
+        <img
+          src="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400"
+          srcset="https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=960 960w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1440 1440w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=1920 1920w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=2400 2400w, https://images.unsplash.com/photo-1748063578185-3d68121b11ff?auto=format&fit=crop&q=80&w=3200 3200w"
+          sizes="100vw"
+          alt="A two-storey modern white house with floor-to-ceiling glass, lit warmly at dusk"
+          fetchpriority="high" decoding="async" width="2400" height="1867"
+        />
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="container hero-content" data-hero-content>
+        <span class="eyebrow light hero-fade">Mortgage broking · Norwest, Sydney</span>
+        <RevealHeading
+          as="h1"
+          id="hero-title"
+          trigger="load"
+          delay={0.15}
+          class="display-xl hero-title"
+          lines={['Your next move,', '*well financed.*']}
+        />
         <p class="lede hero-fade">From your first home to your next investment, personal mortgage guidance built around your goals, not a lender’s.</p>
         <div class="hero-actions hero-fade">
           <a class="btn btn-light btn-lg" href="/book/">Book a free consultation <span class="arrow" aria-hidden="true">→</span></a>
           <a class="btn btn-ghost-light btn-lg" href="/services/">Explore services</a>
         </div>
       </div>
-      <ul role="list" class="hero-points hero-fade">
+      <ul role="list" class="container hero-points hero-fade" data-hero-points>
         <li>Credit Representative of {c.licensee}</li>
         <li>A panel of lenders compared</li>
         <li>In person, by phone or video</li>
         <li>Support after settlement</li>
       </ul>
-    </div>
-    <div class="container hero-frame hero-fade-img">
-      <Photo name="hero" ratio="none" priority sizes="(min-width: 1440px) 1360px, 100vw" class="hero-photo" />
-      <span class="pill glass on-photo php1 float-c" aria-hidden="true">Investment</span>
-      <span class="pill glass on-photo php2 float-b" aria-hidden="true">Construction</span>
+      <span class="hero-scroll hero-fade" aria-hidden="true"><i></i>Scroll</span>
     </div>
   </section>
 
@@ -205,32 +210,32 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 
 <style>
   /* ---------- Hero ---------- */
-  .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: clamp(8rem, 14vw, 11rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
-  .hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(31,51,70,.5) 0%, rgba(12,22,32,0) 55%); }
-  .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 2.6vw, 2.2rem); }
-  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; }
+  .hero { position: relative; height: 250vh; height: 250svh; background: var(--navy); }
+  .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; perspective: 1400px; display: grid; place-items: center; }
+  .hero-house { position: absolute; inset: 0; z-index: -2; transform-origin: 50% 70%; overflow: hidden; will-change: transform, opacity; }
+  .hero-house img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+  .hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(12,22,32,.78) 0%, rgba(12,22,32,.25) 38%, rgba(12,22,32,.35) 62%, rgba(12,22,32,.92) 100%),
+      radial-gradient(70% 55% at 50% 45%, rgba(12,22,32,.35), transparent 70%); }
+  .hero-content { display: grid; justify-items: center; text-align: center; gap: clamp(1.1rem, 2vw, 1.6rem); padding-top: 4rem; will-change: transform, opacity; }
+  :global(.hero-title) { color: #f7f4ee; font-size: clamp(2.8rem, 1rem + 5.6vw, 6.6rem); max-width: 22ch; text-shadow: 0 10px 40px rgba(0,0,0,.35); }
   .hero-title :global(.split-line > span) { background: linear-gradient(180deg, #ffffff 0%, #efe6d8 100%); -webkit-background-clip: text; background-clip: text; }
-  .hero-row { width: 100%; display: grid; gap: 1.75rem; justify-items: center; margin-top: clamp(.5rem, 2vw, 1.5rem); }
-  .hero-row .lede { color: rgba(243,238,229,.78); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
+  .hero-content .lede { color: rgba(243,238,229,.86); max-width: 44ch; font-size: clamp(1rem, .9rem + .4vw, 1.15rem); }
   .hero-actions .btn-lg { min-height: 3.1rem; padding: 0 1.5rem; font-size: .94rem; }
-  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-  .hero-points { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line-inverse); width: 100%; font-size: .86rem; color: rgba(243,238,229,.66); }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: .4rem; }
+  .hero-points { position: absolute; left: 0; right: 0; bottom: clamp(1.25rem, 3vh, 2rem); display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.8rem; font-size: .82rem; color: rgba(243,238,229,.7); }
   .hero-points li { display: inline-flex; align-items: center; gap: .6rem; }
   .hero-points li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-  .hero-frame { margin-top: clamp(2.5rem, 5vw, 4rem); }
-  .hero-frame :global(.hero-photo) { aspect-ratio: 16 / 9; border-radius: 26px; background: transparent; box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.06); }
-  .hero-frame :global(.hero-photo img) { object-position: 60% 60%; }
-  @media (min-width: 900px) {
-    .hero-row { grid-template-columns: 1fr auto; justify-items: start; text-align: left; align-items: end; }
-    .hero-frame :global(.hero-photo) { aspect-ratio: 21 / 9; }
-  }
-  .hero-frame { position: relative; }
-  .hero-frame .pill { position: absolute; z-index: 2; font-size: .8rem; display: none; background: rgba(12,22,32,.72); border-color: rgba(255,255,255,.18); }
-  .php1 { left: calc(var(--gutter) + 2rem); top: 2rem; } .php2 { right: calc(var(--gutter) + 2rem); bottom: 2rem; }
-  @media (min-width: 900px) { .hero-frame .pill { display: inline-flex; } }
+  .hero-scroll { position: absolute; right: var(--gutter); bottom: clamp(1.25rem, 3vh, 2rem); display: none; align-items: center; gap: .6rem; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(243,238,229,.6); }
+  .hero-scroll i { width: 1px; height: 34px; background: linear-gradient(rgba(243,238,229,.7), transparent); animation: hero-drip 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes hero-drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+  @media (min-width: 900px) { .hero-scroll { display: inline-flex; } }
+  @media (max-width: 700px) { .hero-points { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { height: auto; } .hero-stage { position: relative; } .hero-scroll i { animation: none; } }
   .pill-strip { background: var(--paper); border-bottom: 1px solid var(--line); }
   :global(.js-motion) .hero-fade { opacity: 0; transform: translateY(14px); }
-  :global(.js-motion) .hero-fade-img { opacity: 0; transform: translateY(90px) scale(.92); }
+  :global(.js-motion) .hero-house { opacity: 0; transform: scale(1.18); }
 
   /* ---------- Intro ---------- */
   .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
@@ -281,11 +286,25 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 
 <script>
   import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
   if (document.documentElement.classList.contains('js-motion')) {
-    gsap.set('.hero-frame .pill', { scale: 0, opacity: 0 });
+    // Intro: the house settles in, then the copy rises
     gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.5)
-      .to('.hero-fade-img', { opacity: 1, y: 0, scale: 1, duration: 1.6 }, 0.75)
-      .to('.hero-frame .pill', { scale: 1, opacity: 1, duration: 1, ease: 'back.out(2.2)', stagger: 0.15 }, 1.6);
+      .to('[data-hero-house]', { opacity: 1, scale: 1.06, duration: 2.4, ease: 'power3.out' }, 0)
+      .to('.hero-fade', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.6);
+
+    // Scroll: the house tilts back in 3D, shrinks, blurs and fades away; the headline pushes toward you
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '[data-hero]', start: 'top top', end: 'bottom bottom', scrub: 0.8 },
+    });
+    tl.fromTo('[data-hero-house]',
+        { scale: 1.06, rotationX: 0, yPercent: 0, borderRadius: 0, filter: 'blur(0px) brightness(1)', opacity: 1 },
+        { scale: 0.62, rotationX: 22, yPercent: -8, borderRadius: 36, filter: 'blur(10px) brightness(.6)', opacity: 0, force3D: true, immediateRender: false }, 0)
+      .fromTo('[data-hero-content]',
+        { scale: 1, z: 0, opacity: 1 },
+        { scale: 1.18, z: 120, yPercent: -18, opacity: 0, force3D: true, immediateRender: false }, 0.05)
+      .to('[data-hero-points], .hero-scroll', { opacity: 0, y: 20 }, 0);
   }
 </script>

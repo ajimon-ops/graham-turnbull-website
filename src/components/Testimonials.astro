@@ -102,8 +102,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .rc-live i { width: 7px; height: 7px; border-radius: 50%; background: #7fbee6; box-shadow: 0 0 0 0 rgba(127,190,230,.6); animation: rc-ping 2s ease-out infinite; }
   @keyframes rc-ping { 0% { box-shadow: 0 0 0 0 rgba(127,190,230,.55); } 100% { box-shadow: 0 0 0 10px rgba(127,190,230,0); } }
   .rc-quote p { font-family: var(--font-display); font-weight: 560; font-size: clamp(1.2rem, .95rem + 1vw, 1.75rem); line-height: 1.4; letter-spacing: -.02em; color: var(--ivory); max-width: 52ch; }
-  .rc-quote :global(.w) { display: inline; opacity: 0; filter: blur(6px); transition: opacity .45s var(--ease-out), filter .45s var(--ease-out); }
-  .rc-quote :global(.w.on) { opacity: 1; filter: none; }
+  .rc-quote p { perspective: 800px; }
+  .rc-quote :global([data-fx] .w) { display: inline-block; opacity: 0; transition: opacity .5s var(--ease-out), transform .7s var(--ease-out), filter .5s var(--ease-out), color .9s var(--ease-out); }
+  .rc-quote :global([data-fx] .w.on) { opacity: 1; transform: none; filter: none; }
+  .rc-quote :global([data-fx='blur'] .w) { filter: blur(6px); }
+  .rc-quote :global([data-fx='rise'] .w) { transform: translateY(.7em) rotate(5deg); transform-origin: 0 100%; }
+  .rc-quote :global([data-fx='zoom'] .w) { transform: scale(1.9); filter: blur(4px); }
+  .rc-quote :global([data-fx='flip'] .w) { transform: rotateX(90deg); transform-origin: 50% 100%; }
+  .rc-quote :global([data-fx='slide'] .w) { transform: translateX(-1.4em) skewX(-14deg); }
+  .rc-quote :global([data-fx='wave'] .w) { transform: translateY(-.6em); color: var(--gold-soft); }
+  .rc-quote :global([data-fx='wave'] .w.on) { color: var(--ivory); }
+  .rc-quote :global([data-fx='decode'] .w) { transition: opacity .15s; color: #9fd0ee; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 500; font-size: .9em; letter-spacing: -.02em; }
+  .rc-quote :global([data-fx='type'] .w) { opacity: 1; transition: none; }
+  .rc-quote :global([data-fx='type'] .c) { opacity: 0; }
+  .rc-quote :global([data-fx='type'] .c.on) { opacity: 1; }
   .rc-quote :global(.caret) { display: inline-block; width: .5em; height: 1em; margin-left: .1em; vertical-align: -.12em; background: #7fbee6; border-radius: 2px; animation: rc-blink 1s steps(1) infinite; }
   @keyframes rc-blink { 50% { opacity: 0; } }
   .rc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,.08); }
@@ -130,21 +142,48 @@ const pad = (n: number) => String(n).padStart(2, '0');
     let cur = 0, timer = 0, streamT = 0, start = 0, elapsed = 0, paused = false, inView = false, raf = 0;
     const pad = (n) => String(n).padStart(2, '0');
 
-    const stream = (text) => {
+    // Each reviewer gets their own text effect
+    const FX = ['blur', 'type', 'rise', 'decode', 'zoom', 'flip', 'slide', 'wave'];
+    const esc = (w) => w.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>';
+    const stream = (text, idx) => {
       clearTimeout(streamT);
-      if (!motion) { quote.textContent = text; return; }
+      if (!motion) { quote.removeAttribute('data-fx'); quote.textContent = text; return; }
+      const fx = FX[idx % FX.length];
+      quote.setAttribute('data-fx', fx);
       const words = text.split(/\s+/);
-      quote.innerHTML = words.map((w) => `<span class="w">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ') + '<span class="caret" aria-hidden="true"></span>';
-      const spans = quote.querySelectorAll('.w');
-      const step = Math.max(14, Math.min(45, 2200 / words.length));
+      let units, step;
+      if (fx === 'type') {
+        // Letter by letter, like a terminal
+        quote.innerHTML = words.map((w) => '<span class="w">' + Array.from(w).map((ch) => '<span class="c">' + esc(ch) + '</span>').join('') + '</span>').join(' ') + '<span class="caret" aria-hidden="true"></span>';
+        units = quote.querySelectorAll('.c');
+        step = Math.max(6, Math.min(22, 2600 / units.length));
+      } else {
+        quote.innerHTML = words.map((w) => '<span class="w">' + esc(w) + '</span>').join(' ') + '<span class="caret" aria-hidden="true"></span>';
+        units = quote.querySelectorAll('.w');
+        step = Math.max(14, Math.min(fx === 'decode' ? 60 : 45, 2400 / units.length));
+      }
       const caret = quote.querySelector('.caret');
+      const decode = (el) => {
+        const final = el.textContent; let n = 0;
+        const run = () => {
+          n++;
+          el.textContent = Array.from(final).map((ch, k) => (k < n / 2 ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+          if (n / 2 < final.length) setTimeout(run, 28); else el.textContent = final;
+        };
+        run();
+      };
       let i = 0;
       const tick = () => {
-        // Caret follows the newest word, like streamed AI output
-        if (spans[i]) { spans[i].classList.add('on'); spans[i].after(caret); }
+        const u = units[i];
+        if (u) {
+          u.classList.add('on');
+          if (fx === 'decode') decode(u);
+          u.after(caret);
+        }
         i++;
-        if (i < spans.length) streamT = window.setTimeout(tick, step);
-        else streamT = window.setTimeout(() => quote.querySelector('.caret')?.remove(), 1200);
+        if (i < units.length) streamT = window.setTimeout(tick, step);
+        else streamT = window.setTimeout(() => caret.remove(), 1200);
       };
       tick();
     };
@@ -168,7 +207,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       name.textContent = data[cur].n; topic.textContent = data[cur].t;
       meta.textContent = `${pad(cur + 1)} / ${pad(data.length)}`;
       panel.classList.remove('is-scanning'); void panel.offsetWidth; panel.classList.add('is-scanning');
-      stream(data[cur].q);
+      stream(data[cur].q, cur);
       elapsed = 0; start = performance.now();
     };
 
