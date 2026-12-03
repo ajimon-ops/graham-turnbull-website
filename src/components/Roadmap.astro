@@ -56,9 +56,10 @@ for (let i = 0; i < pts.length - 1; i++) {
     </div>
 
     <!-- Phone / accessible route -->
-    <ol class="container rmp-list">
+    <ol class="container rmp-list" data-rmp-list>
+      <span class="rmp-fill" aria-hidden="true" data-rmp-fill></span>
       {processSteps.map((s) => (
-        <li>
+        <li data-rmp-item>
           <span class="rmp-dot"><b>{s.n}</b></span>
           <div><h3>{s.title}</h3><p>{s.body}</p></div>
         </li>
@@ -85,6 +86,15 @@ for (let i = 0; i < pts.length - 1; i++) {
   .rmp-list li { display: flex; gap: 1.1rem; align-items: flex-start; padding-bottom: 2rem; position: relative; }
   .rmp-list h3 { font-size: 1.3rem; line-height: 1.15; color: var(--ivory); margin: .55rem 0 .4rem; }
   .rmp-list p { font-size: 1.02rem; line-height: 1.55; color: rgba(243,238,229,.8); max-width: 48ch; }
+  /* Phones with motion: the gold line fills as you scroll and each step lights up when reached */
+  .rmp-fill { display: none; }
+  :global(.js-motion) .rmp-list::before { background: rgba(216,193,156,.18); }
+  :global(.js-motion) .rmp-fill { display: block; position: absolute; left: calc(var(--gutter) + 21px); top: 23px; bottom: 23px; width: 4px; border-radius: 4px;
+    background: linear-gradient(#f1e3c6, var(--gold-soft)); box-shadow: 0 0 14px rgba(216,193,156,.6); transform-origin: top; transform: scaleY(0); }
+  :global(.js-motion) .rmp-list li > div { opacity: .45; transform: translateX(10px); transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); }
+  :global(.js-motion) .rmp-list li.is-on > div { opacity: 1; transform: none; }
+  .rmp-list li .rmp-dot { position: relative; z-index: 1; }
+  .rmp-list li.is-on .rmp-dot { background: var(--gold-soft); color: var(--navy); border-color: var(--gold-soft); box-shadow: 0 0 0 6px rgba(216,193,156,.18); transform: scale(1.08); }
 
   /* Pinned, animated route (desktop with motion) */
   @media (min-width: 900px) {
@@ -159,6 +169,22 @@ for (let i = 0; i < pts.length - 1; i++) {
       }
     };
     const mm = gsap.matchMedia();
+    mm.add('(max-width: 899px)', () => {
+      const list = sec.querySelector<HTMLElement>('[data-rmp-list]')!;
+      const fill = sec.querySelector<HTMLElement>('[data-rmp-fill]')!;
+      const items = Array.from(sec.querySelectorAll<HTMLElement>('[data-rmp-item]'));
+      const st = ScrollTrigger.create({
+        trigger: list, start: 'top 60%', end: 'bottom 60%',
+        onUpdate: (self) => {
+          fill.style.transform = `scaleY(${self.progress})`;
+          const lineTop = list.getBoundingClientRect().top + 23;
+          const reach = lineTop + self.progress * (list.offsetHeight - 46);
+          items.forEach((li) => li.classList.toggle('is-on', li.getBoundingClientRect().top + 23 <= reach + 2));
+        },
+      });
+      st.refresh();
+      return () => st.kill();
+    });
     mm.add('(min-width: 900px)', () => {
       const st = ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (self) => update(self.progress) });
       update(0);
