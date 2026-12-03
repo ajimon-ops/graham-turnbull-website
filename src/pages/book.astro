@@ -148,7 +148,7 @@ import { site, fullAddress } from '../config/site';
       <div class="done" data-done data-lenis-prevent hidden role="dialog" aria-modal="true" aria-labelledby="done-title">
         <div class="done-card" tabindex="-1" data-done-card>
           <div class="done-mark" aria-hidden="true">
-            <svg viewBox="0 0 96 96" width="96" height="96"><circle class="done-ring" cx="48" cy="48" r="44" pathLength="1" /><path class="done-tick" d="M30 49l12 12 25-27" pathLength="1" /></svg>
+            <svg viewBox="0 0 96 96" width="96" height="96"><circle class="done-ring" cx="48" cy="48" r="44" transform="rotate(-90 48 48)" /><path class="done-tick" d="M30 49l12 12 25-27" /></svg>
           </div>
           <p class="done-eyebrow" data-done-eyebrow></p>
           <h2 class="done-title" id="done-title" data-done-title></h2>
@@ -248,13 +248,14 @@ import { site, fullAddress } from '../config/site';
   .sum-list dd { margin: .35rem 0 0; font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); line-height: 1.2; }
   .sum-foot { margin-top: 1.5rem; color: var(--stone-light); }
   .sum-foot .link { color: var(--ivory); }
-  .done { position: fixed; inset: 0; z-index: 200; display: flex; padding: 1rem; background: rgba(12, 22, 32, .45); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); overflow-y: auto; }
+  .done { position: fixed; inset: 0; z-index: 200; display: flex; padding: 1rem; background: rgba(12, 22, 32, .45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow-y: auto; }
+  .done-card, .done-mark, .done-mark svg { will-change: transform, opacity; }
   .done[hidden] { display: none; }
   .done-card { margin: auto; width: min(34rem, 100%); background: var(--paper); color: var(--ink); border-radius: 1.5rem; padding: clamp(1.75rem, 5vw, 2.75rem); text-align: center; box-shadow: 0 30px 80px rgba(12, 22, 32, .35); outline: none; }
   .done-mark { display: inline-grid; place-items: center; width: 6rem; height: 6rem; margin-bottom: 1.25rem; border-radius: 50%; background: rgba(47, 90, 69, .08); }
   .done-mark svg { overflow: visible; }
-  .done-ring { fill: none; stroke: var(--success); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 48px 48px; }
-  .done-tick { fill: none; stroke: var(--success); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .done-ring { fill: none; stroke: var(--success); stroke-width: 3; stroke-linecap: round; }
+  .done-tick { fill: none; stroke: var(--success); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
   .done-eyebrow { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--success); font-weight: 600; margin: 0; }
   .done-title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; line-height: 1.1; margin: .6rem 0 0; letter-spacing: -.02em; }
   .done-when { margin: .9rem auto 0; color: var(--ink-3); max-width: 26rem; }
@@ -570,16 +571,21 @@ import { site, fullAddress } from '../config/site';
     document.documentElement.style.overflow = 'hidden';
     o.hidden = false;
     card.focus({ preventScroll: true });
+    const ring = o.querySelector<SVGGeometryElement>('.done-ring')!; const tick = o.querySelector<SVGGeometryElement>('.done-tick')!;
+    // Dash lengths from the real geometry, set before the first paint so the tick never flashes in full
+    const prep = (el: SVGGeometryElement, hidden: boolean) => { const L = Math.ceil(el.getTotalLength()) + 1; el.style.strokeDasharray = `${L} ${L}`; el.style.strokeDashoffset = hidden ? String(L) : '0'; return L; };
+    const ringL = prep(ring, motion); const tickL = prep(tick, motion);
+    if (motion) gsap.set(tick, { opacity: 0 });
     if (motion) {
-      const ring = o.querySelector('.done-ring'); const tick = o.querySelector('.done-tick');
       const bits = [o.querySelector('.done-eyebrow'), o.querySelector('.done-title'), o.querySelector('.done-when'), ...o.querySelectorAll('.done-steps li'), o.querySelector('.done-actions'), o.querySelector('.done-close')];
-      gsap.timeline()
-        .fromTo(o, { opacity: 0, backdropFilter: 'blur(0px)' }, { opacity: 1, backdropFilter: 'blur(14px)', duration: .5, ease: 'power2.out' })
-        .fromTo(card, { opacity: 0, y: 30, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'expo.out' }, '-=.2')
-        .fromTo(ring, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, '-=.4')
-        .fromTo(tick, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .45, ease: 'power3.out' }, '-=.1')
-        .fromTo(o.querySelector('.done-mark'), { scale: 1 }, { scale: 1.08, duration: .18, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '-=.15')
-        .fromTo(bits, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .6, stagger: .07, ease: 'expo.out' }, '-=.25');
+      gsap.timeline({ defaults: { force3D: true } })
+        .fromTo(o, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'sine.out' })
+        .fromTo(card, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'expo.out' }, .1)
+        .fromTo(o.querySelector('.done-mark'), { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: 'back.out(1.6)' }, .3)
+        .fromTo(ring, { strokeDashoffset: ringL }, { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, .4)
+        .set(tick, { opacity: 1 }, 1.05)
+        .fromTo(tick, { strokeDashoffset: tickL }, { strokeDashoffset: 0, duration: .55, ease: 'power2.out' }, 1.05)
+        .fromTo(bits, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .7, stagger: .06, ease: 'expo.out' }, 1.2);
     }
   }
   function closeDone() {
