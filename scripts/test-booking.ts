@@ -100,7 +100,7 @@ check('simultaneous: exactly one event in calendar', atS2 === 1, `events=${atS2}
 check('simultaneous: both servers really raced (both inserted, one undid)', n === 3, `inserts=${n}`);
 
 // 4: email alert + SMS check-in
-Object.assign(process.env, { RESEND_API_KEY: 're_test', EMAIL_FROM: 'Test <onboarding@resend.dev>', NOTIFY_EMAIL: 'owner@example.com', CLICKSEND_USERNAME: 'u', CLICKSEND_API_KEY: 'k' });
+Object.assign(process.env, { RESEND_API_KEY: 're_test', EMAIL_FROM: 'Test <onboarding@resend.dev>', NOTIFY_EMAIL: 'owner@example.com', CLICKSEND_USERNAME: 'u', CLICKSEND_API_KEY: 'k', CLICKSEND_FROM: '+61 400 111 222' });
 const s3 = slots[8].start;
 const third = await call(serverA, s3, 'erin', '6.6.6.6');
 check('booking still confirmed when the client email is refused', third.status === 200 && third.json.status === 'confirmed' && third.json.emailed === false, JSON.stringify(third.json));
@@ -120,6 +120,7 @@ const back = sms[sms.length - 1];
 check('NO reply texts back a rebook link', back !== txt && back.to === '+61400000000' && /No worries, erin\. Pick a time later that suits you here: .*\/book\/ Not interested anymore\? Just reply NO THANKS/.test(back.body), back?.body);
 await reply.POST({ request: new Request('http://x/api/sms-reply/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ from: '+61400000000', body: 'No thanks', custom_string: back.custom_string }).toString() }) } as any);
 check('NO THANKS to the rebook text tells the owner', back.custom_string === evId + '_rb' && mails.some((m) => /^Booking reply: .*isn't interested anymore/.test(m.subject)));
+check('every text comes from the one dedicated number', sms.length >= 2 && sms.every((m) => m.from === '+61400111222'), sms.map((m) => m.from).join(','));
 check('owner told the rebook link was sent', mails.some((m) => /texted them a link/.test(m.text)));
 check('owner emailed about the reply', mails.some((m) => /^Booking reply: .*can't make it/.test(m.subject)));
 check('YES alert subject starts with Booking reply', mails.some((m) => /^Booking reply: .*confirmed/.test(m.subject)));

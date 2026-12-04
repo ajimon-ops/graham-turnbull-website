@@ -4,7 +4,10 @@ import { env } from './env';
 export const smsConfig = () => {
   const username = env('CLICKSEND_USERNAME');
   const apiKey = env('CLICKSEND_API_KEY');
-  return username && apiKey ? { username, apiKey } : null;
+  // Optional dedicated number (e.g. +614xxxxxxxx). Without it ClickSend picks a random shared
+  // number per text, so each text shows up as a new chat on the client's phone.
+  const from = (env('CLICKSEND_FROM') || '').replace(/\s/g, '');
+  return username && apiKey ? { username, apiKey, from } : null;
 };
 
 /** Minutes before the appointment that the reminder goes out. */
@@ -31,6 +34,7 @@ export async function scheduleSms(o: { to: string; body: string; at: Date; ref: 
   if (!c) return null;
   const when = Math.floor(o.at.getTime() / 1000);
   const msg: Record<string, unknown> = { source: 'website', to: o.to, body: o.body, custom_string: o.ref };
+  if (c.from) msg.from = c.from;
   if (when > Math.floor(Date.now() / 1000) + 60) msg.schedule = when;
   const res = await fetch('https://rest.clicksend.com/v3/sms/send', {
     method: 'POST',
