@@ -123,7 +123,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   let emailed = false;
   try {
   emailed = await sendMail({
-    to: email, replyTo: site.contact.email, ics: icsFile,
+    to: email, replyTo: r.notify, ics: icsFile,
     subject: status === 'confirmed' ? `Your consultation with Graham Turnbull: ${when}` : 'We’ve received your consultation request',
     text: status === 'confirmed' ? `Hi ${name},\n\nYour ${t!.label.toLowerCase()} is confirmed for ${when} (Sydney time).\n\nNeed to change it? Call ${site.contact.phone} or reply to this email.` : `Hi ${name},\n\nThanks for your request for ${when} (Sydney time). Graham's office will be in touch to confirm. This time is not yet confirmed.\n\nQuestions? Call ${site.contact.phone}.`,
     html: layout(
