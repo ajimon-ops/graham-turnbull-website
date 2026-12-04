@@ -81,3 +81,25 @@ export async function deleteEvent(c: Creds, id: string) {
   });
   if (!res.ok && res.status !== 410) throw new Error(`Google event delete failed (${res.status})`);
 }
+
+export type FullEvent = { id: string; summary?: string; description?: string; status?: string; start?: { dateTime?: string }; extendedProperties?: { private?: Record<string, string> } };
+
+/** One event by id, or null if it no longer exists. */
+export async function getEvent(c: Creds, id: string): Promise<FullEvent | null> {
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.calendarId)}/events/${encodeURIComponent(id)}`, {
+    headers: { authorization: `Bearer ${await token(c)}` },
+  });
+  if (res.status === 404 || res.status === 410) return null;
+  if (!res.ok) throw new Error(`Google event get failed (${res.status})`);
+  return (await res.json()) as FullEvent;
+}
+
+/** Update an event's title and/or description. */
+export async function patchEvent(c: Creds, id: string, patch: { summary?: string; description?: string }) {
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.calendarId)}/events/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { authorization: `Bearer ${await token(c)}`, 'content-type': 'application/json' },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) throw new Error(`Google event patch failed (${res.status})`);
+}

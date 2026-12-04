@@ -515,6 +515,7 @@ import { site, fullAddress } from '../config/site';
     const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt') };
     let status: 'confirmed' | 'requested' | 'demo' = 'demo';
     let emailed = false;
+    let texted = false;
     if (mode !== 'demo') {
       btn.disabled = true; const lbl = $('[data-submit-label]'); const prev = lbl.textContent; lbl.textContent = 'Sending…';
       try {
@@ -523,14 +524,14 @@ import { site, fullAddress } from '../config/site';
         if (res.status === 422 && j.errors) { Object.entries(j.errors).forEach(([k, v]) => setErr(k, String(v))); errEl.textContent = 'Please check the highlighted details.'; errEl.hidden = false; return; }
         if (res.status === 409) { errEl.textContent = j.error; errEl.hidden = false; loadedFor = ''; setTimeout(() => go(2), 1800); return; }
         if (!res.ok) throw new Error(j.error || 'Something went wrong.');
-        status = j.status; emailed = !!j.emailed;
+        status = j.status; emailed = !!j.emailed; texted = !!j.sms;
       } catch (err: any) {
         errEl.textContent = `${err.message || 'Something went wrong.'} You can also call us on 1300 686 877.`; errEl.hidden = false; return;
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
     clearDraft();
     showConfirm(status, emailed);
-    showDone(status, emailed);
+    showDone(status, emailed, texted);
   });
 
   function showConfirm(status: 'confirmed' | 'requested' | 'demo', emailed = false) {
@@ -552,7 +553,7 @@ import { site, fullAddress } from '../config/site';
     const lenis = (window as any).__lenis; if (lenis) lenis.scrollTo(top); else window.scrollTo({ top });
   }
 
-  function showDone(status: 'confirmed' | 'requested' | 'demo', emailed: boolean) {
+  function showDone(status: 'confirmed' | 'requested' | 'demo', emailed: boolean, texted = false) {
     const o = $('[data-done]'); const card = $('[data-done-card]');
     const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     const first = val('name').split(/\s+/)[0] || '';
@@ -573,6 +574,7 @@ import { site, fullAddress } from '../config/site';
         : emailed
           ? ['Check your inbox', `Your confirmation and calendar invite are on their way to ${val('email')}.`]
           : ['Save the date', 'Add it to your calendar now so it doesn’t slip.'],
+      ...(texted ? [['We’ll text you first', `Shortly before your appointment we’ll text ${val('phone')} to check you’re still coming. Just reply YES or NO.`] as [string, string]] : []),
       ['Need to change it?', `Call ${phone} any time before your appointment.`],
     ];
     const inPerson = val('mode') === 'office';

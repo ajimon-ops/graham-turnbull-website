@@ -61,6 +61,13 @@ The booking API picks its mode from the credentials it finds:
 
 Never commit `.env`. Secrets are only read on the server.
 
+### SMS check-in setup (ClickSend)
+Shortly before each booked appointment (30 minutes by default), the client gets a text asking them to reply YES or NO. Replies show on the calendar event (✅ Confirmed / ❌ Can't make it) and are emailed to `NOTIFY_EMAIL`.
+1. Create a ClickSend account and copy your username and API key (Dashboard > Developers > API Credentials).
+2. Set `CLICKSEND_USERNAME` and `CLICKSEND_API_KEY` in Vercel, then redeploy. Optional: `SMS_REMINDER_MINUTES`.
+3. In ClickSend, add an inbound SMS rule that forwards replies to the URL `https://<your-site>/api/sms-reply/`.
+4. Only Australian mobile numbers (04…) get a text. If an appointment is cancelled in the calendar, the queued text still goes out; cancel it in ClickSend (Messaging > Scheduled).
+
 ## Managing availability
 
 Edit **`src/config/booking.ts`**:

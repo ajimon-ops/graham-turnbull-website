@@ -5,6 +5,7 @@ import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '..
 import { config } from '../../lib/server/env';
 import { freeBusy, createEvent, listEvents, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout, ics, esc } from '../../lib/server/email';
+import { smsConfig, scheduleSms, toAuMobile, reminderMinutes } from '../../lib/server/sms';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
 import { site, fullAddress } from '../../config/site';
 
@@ -47,6 +48,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const g = config.google();
 
   let status: 'confirmed' | 'requested' | 'demo' = 'demo';
+  let eventId = '';
 
   if (g) {
     if (locks.has(start)) return json({ error: 'That time was just taken. Please choose another.' , code: 'slot_taken' }, 409);
@@ -71,6 +73,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         return json({ error: 'Sorry, that time was just taken. Please choose another.', code: 'slot_taken' }, 409);
       }
       status = 'confirmed';
+      eventId = created.id;
     } catch (e) {
       console.error('[book] google', e);
       return json({ error: 'We couldn’t confirm your booking just now. Please try again or call us.' }, 502);
@@ -82,17 +85,38 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   if (status === 'demo') return json({ status, bookingId: null });
 
+  // Text the client shortly before the appointment asking them to confirm they're still coming.
+  // Replies come back to /api/sms-reply/ and are marked on the calendar event.
+  let smsAt = '';
+  const mobile = toAuMobile(phone);
+  if (status === 'confirmed' && smsConfig() && mobile) {
+    try {
+      const at = new Date(Date.parse(start) - reminderMinutes() * 60000);
+      const time = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit' }).format(new Date(start));
+      const first = name.split(/\s+/)[0];
+      const place = mode === 'office' ? ' at our Norwest office' : mode === 'phone' ? ' by phone' : ' by video call';
+      const body = `Hi ${first}, it's GT Financial Services. Your ${t!.label.toLowerCase()} with Graham is at ${time} today${place}. Are you still coming? Reply YES to confirm or NO if you can't make it.`;
+      if (await scheduleSms({ to: mobile, body, at, ref: eventId })) smsAt = at.toISOString();
+    } catch (e) { console.error('[book] sms', e); }
+  }
+  if (smsAt) rows.push(['SMS check-in', `Sent ${reminderMinutes()} min before, asking them to reply YES or NO`]);
+
   const r = config.resend();
   // Calendar connected but email not set up yet: the booking is still confirmed in the calendar
-  if (!r) return json({ status, bookingId, emailed: false });
+  if (!r) return json({ status, bookingId, emailed: false, sms: !!smsAt });
   const icsFile = status === 'confirmed' ? ics({ uid: `${bookingId}@gtfinancialservices.com.au`, start, end, summary: `${t!.label} with Graham Turnbull`, description: `${m!.label}. Questions? Call ${site.contact.phone}.`, location }) : undefined;
+  // Email failures must never undo a booking that's already in the calendar
+  try {
   await sendMail({
     to: r.notify, replyTo: email,
     subject: `${status === 'confirmed' ? 'New booking' : 'Booking request'}: ${t!.label} — ${name}`,
     text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
     html: layout(status === 'confirmed' ? 'New booking from the website' : 'New booking request (please confirm)', rows, status === 'confirmed' ? 'This appointment has been added to your calendar.' : 'Calendar integration is not active. Please contact the client to confirm this time.'),
   });
-  await sendMail({
+  } catch (e) { console.error('[book] alert email', e); }
+  let emailed = false;
+  try {
+  emailed = await sendMail({
     to: email, replyTo: site.contact.email, ics: icsFile,
     subject: status === 'confirmed' ? `Your consultation with Graham Turnbull: ${when}` : 'We’ve received your consultation request',
     text: status === 'confirmed' ? `Hi ${name},\n\nYour ${t!.label.toLowerCase()} is confirmed for ${when} (Sydney time).\n\nNeed to change it? Call ${site.contact.phone} or reply to this email.` : `Hi ${name},\n\nThanks for your request for ${when} (Sydney time). Graham's office will be in touch to confirm. This time is not yet confirmed.\n\nQuestions? Call ${site.contact.phone}.`,
@@ -103,5 +127,6 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       `Need to change your appointment? Call ${site.contact.phone} or reply to this email. ${site.name} · ${fullAddress}`,
     ),
   });
-  return json({ status, bookingId, emailed: true });
+  } catch (e) { console.error('[book] client email', e); }
+  return json({ status, bookingId, emailed, sms: !!smsAt });
 };

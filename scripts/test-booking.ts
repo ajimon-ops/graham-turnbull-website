@@ -18,7 +18,9 @@ Object.assign(process.env, {
   RESEND_API_KEY: '', EMAIL_FROM: '', NOTIFY_EMAIL: '',
 });
 
-type Ev = { id: string; start: string; end: string; created: string };
+type Ev = { id: string; start: string; end: string; created: string; summary?: string; description?: string };
+const sms: any[] = [];
+const mails: any[] = [];
 let events: Ev[] = [];
 let n = 0;
 let insertGate: Promise<void> | null = null;
@@ -28,13 +30,22 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
   const url = String(input);
   const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   if (url.includes('oauth2.googleapis.com/token')) return ok({ access_token: 't', expires_in: 3600 });
+  if (url.includes('rest.clicksend.com/v3/sms/send')) { const m = JSON.parse(String(init!.body)).messages[0]; sms.push(m); return ok({ response_code: 'SUCCESS', data: { messages: [{ message_id: 'm' + sms.length, status: 'SUCCESS' }] } }); }
+  if (url.includes('api.resend.com')) { const m = JSON.parse(String(init!.body)); mails.push(m); return m.to[0] === 'owner@example.com' ? ok({ id: 'e' }) : new Response('{"message":"only your own address"}', { status: 403 }); }
   if (url.includes('/freeBusy')) return ok({ calendars: { 'test-calendar': { busy: events.map((e) => ({ start: e.start, end: e.end })) } } });
   if (url.includes('/events') && init?.method === 'POST') {
     const b = JSON.parse(String(init.body));
     if (insertGate) await insertGate; // let both servers pass the free/busy check first
-    const ev = { id: `ev${++n}`, start: b.start.dateTime, end: b.end.dateTime, created: '2026-12-04T00:00:00.000Z' }; // identical created time: worst case
+    const ev: Ev = { id: `ev${++n}`, start: b.start.dateTime, end: b.end.dateTime, created: '2026-12-04T00:00:00.000Z', summary: b.summary, description: b.description }; // identical created time: worst case
     events.push(ev);
     return ok({ id: ev.id, htmlLink: '' });
+  }
+  if (url.includes('/events/') && init?.method === 'PATCH') {
+    const id = decodeURIComponent(url.split('/events/')[1]); const e = events.find((x) => x.id === id)!; Object.assign(e, JSON.parse(String(init.body))); return ok(e);
+  }
+  if (url.includes('/events/') && (!init?.method || init.method === 'GET')) {
+    const id = decodeURIComponent(url.split('/events/')[1]); const e = events.find((x) => x.id === id);
+    return e ? ok({ id: e.id, summary: e.summary, description: e.description, status: 'confirmed', start: { dateTime: e.start }, extendedProperties: { private: { source: 'website' } } }) : new Response('{}', { status: 404 });
   }
   if (url.includes('/events/') && init?.method === 'DELETE') {
     const id = decodeURIComponent(url.split('/events/')[1]);
@@ -85,6 +96,25 @@ const atS2 = events.filter((e) => e.start === s2).length;
 check('simultaneous: exactly one confirmed', confirmed === 1, `${ra.status}/${rb.status}`);
 check('simultaneous: exactly one event in calendar', atS2 === 1, `events=${atS2}`);
 check('simultaneous: both servers really raced (both inserted, one undid)', n === 3, `inserts=${n}`);
+
+// 4: email alert + SMS check-in
+Object.assign(process.env, { RESEND_API_KEY: 're_test', EMAIL_FROM: 'Test <onboarding@resend.dev>', NOTIFY_EMAIL: 'owner@example.com', CLICKSEND_USERNAME: 'u', CLICKSEND_API_KEY: 'k' });
+const s3 = slots[8].start;
+const third = await call(serverA, s3, 'erin', '6.6.6.6');
+check('booking still confirmed when the client email is refused', third.status === 200 && third.json.status === 'confirmed' && third.json.emailed === false, JSON.stringify(third.json));
+check('alert email sent to the owner', mails.some((m) => m.to[0] === 'owner@example.com' && /New booking/.test(m.subject)));
+const txt = sms[sms.length - 1];
+check('SMS scheduled 30 min before, to +61 number', !!txt && txt.to === '+61400000000' && txt.schedule === Math.floor((Date.parse(s3) - 30 * 60000) / 1000) && third.json.sms === true, JSON.stringify(txt));
+const evId = txt?.custom_string;
+const reply = await import('../src/server/api/sms-reply.ts');
+const post = (from: string, body: string) => reply.POST({ request: new Request('http://x/api/sms-reply/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ from, body, custom_string: evId }).toString() }) } as any);
+await post('+61499999999', 'YES');
+check('reply from another number is ignored', !/^✅/.test(events.find((e) => e.id === evId)!.summary!));
+await post('+61400000000', 'yes see you then');
+check('YES reply marks the calendar event confirmed', /^✅ Confirmed · /.test(events.find((e) => e.id === evId)!.summary!), events.find((e) => e.id === evId)!.summary);
+await post('+61400000000', 'No sorry');
+check("NO reply marks it can't make it (no double prefix)", /^❌ Can't make it · General/.test(events.find((e) => e.id === evId)!.summary!), events.find((e) => e.id === evId)!.summary);
+check('owner emailed about the reply', mails.some((m) => /can't make it/.test(m.subject)));
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
