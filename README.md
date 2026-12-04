@@ -106,3 +106,9 @@ Keep it in sync with `checklist` in `src/data/content.ts`.
 - No approval, rate or savings claims. Calculator results are labelled as estimates.
 - Forms never ask for tax file numbers, bank details, ID numbers or other sensitive data.
 - Legal pages (`/privacy/`, `/credit-guide/`, `/complaints/`, `/terms/`) are **drafts** and need the licensee's approved versions.
+
+## AI chatbot
+
+A chat button sits bottom right on every page (`src/components/ChatWidget.astro`). It answers from the site's own content only (`src/lib/server/chat-knowledge.ts`), links visitors to the right page, and nudges them to book. It gives general information only, never personal advice.
+
+Setup: add `ANTHROPIC_API_KEY` in Vercel (Settings > Environment Variables), then redeploy. Server code: `src/server/api/chat.ts` (Claude Opus 5.5, low effort, streamed, with automatic fallback if a reply is declined).

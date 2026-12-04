@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MobileCta from '../components/MobileCta.astro';
+import ChatWidget from '../components/ChatWidget.astro';
 import { site, fullAddress } from '../config/site';
 import ogDefault from '../assets/photos/hero.jpg';
 import { getImage } from 'astro:assets';
@@ -95,6 +96,7 @@ void fullAddress;
     </main>
     <Footer />
     {showMobileCta && <MobileCta />}
+    <ChatWidget />
     <script>
       import '../scripts/app';
     </script>
