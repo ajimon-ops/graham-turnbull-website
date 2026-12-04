@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { config } from '../../lib/server/env';
-import { getEvent, patchEvent } from '../../lib/server/google';
+import { getEvent, patchEvent, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout } from '../../lib/server/email';
 import { phoneKey } from '../../lib/server/sms';
 
@@ -42,16 +42,18 @@ export const POST: APIRoute = async ({ request }) => {
     const tag = yes ? "✅ Confirmed · " : no ? "❌ Can't make it · " : '💬 Replied · ';
     const title = (ev.summary || '').replace(PREFIX, '');
     const stamp = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }).format(new Date());
-    await patchEvent(g, id, { summary: tag + title, description: `${ev.description || ''}\n\nSMS reply (${stamp}): ${text}` });
+    // NO = they can't come, so the booking is removed and the time is free to book again.
+    if (no) await deleteEvent(g, id);
+    else await patchEvent(g, id, { summary: tag + title, description: `${ev.description || ''}\n\nSMS reply (${stamp}): ${text}` });
 
     const r = config.resend();
     if (r) {
       const name = /Name: (.+)/.exec(ev.description || '')?.[1] || 'Your client';
       const when = ev.start?.dateTime ? new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(ev.start.dateTime)) : '';
       const headline = yes ? `${name} confirmed they're coming` : no ? `${name} can't make it` : `${name} replied to the reminder`;
-      const note = no ? 'Their time is still in your calendar. Give them a call to rebook, then remove or move the event.' : yes ? 'No action needed.' : 'Their reply didn’t say yes or no, so you may want to check in.';
+      const note = no ? 'Their booking has been removed from your calendar, so the time is free to book again. Give them a call if you’d like to rebook them.' : yes ? 'No action needed.' : 'Their reply didn’t say yes or no, so you may want to check in.';
       try {
-        await sendMail({ to: r.notify, subject: headline, text: `${headline}.\nAppointment: ${when}\nPhone: ${booked}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Appointment', when], ['Phone', booked], ['Their reply', text]], note) });
+        await sendMail({ to: r.notify, subject: `Booking reply: ${headline}`, text: `${headline}.\nAppointment: ${when}\nPhone: ${booked}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Appointment', when], ['Phone', booked], ['Their reply', text]], note) });
       } catch (e) { console.error('[sms-reply] email', e); }
     }
   } catch (e) { console.error('[sms-reply]', e); }

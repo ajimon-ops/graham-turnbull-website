@@ -34,6 +34,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const rows: [string, string][] = [['Name', name], ['Email', email], ['Phone', phone || '—'], ['Topic', topic], ['Preferred contact', preferred || '—'], ['Message', message]];
   const ok = await sendMail({ to: r.notify, replyTo: email, subject: `Website enquiry: ${topic} — ${name}`, text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'), html: layout('New website enquiry', rows, 'Sent from the contact form.') });
   if (!ok) return json({ error: 'Your message couldn’t be sent just now. Please email or call us.' }, 502);
-  await sendMail({ to: email, replyTo: site.contact.email, subject: 'Thanks for getting in touch', text: `Hi ${name},\n\nThanks for your message. Graham's office will be in touch soon.\n\n${site.name}\n${site.contact.phone}`, html: layout('Thanks for getting in touch', [], `Hi ${esc(name)}, thanks for your message. Graham’s office will be in touch soon.`, `${site.name} · ${site.contact.phone}`) });
+  // Instant reply to questions: short, no answers made up, and a nudge to book a free chat.
+  const first = name.split(/\s+/)[0];
+  const bookUrl = `${new URL(request.url).origin}/book/`;
+  await sendMail({
+    to: email, replyTo: site.contact.email,
+    subject: `Thanks for your question, ${first}`,
+    text: `Hi ${first},\n\nThanks for your question. Graham's office will come back to you on it soon.\n\nThe quickest way to a clear answer for your situation is a free chat with Graham. Pick a time that suits you:\n${bookUrl}\n\nRather talk now? Call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}`,
+    html: layout(`Thanks for your question, ${first}`, [], `Graham’s office will come back to you on it soon.<br><br>The quickest way to a clear answer for your situation is a <strong>free chat with Graham</strong>.<br><br><a href="${esc(bookUrl)}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Rather talk now? Call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone}`),
+  });
   return json({ status: 'sent' });
 };

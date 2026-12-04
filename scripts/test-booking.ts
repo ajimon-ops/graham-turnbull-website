@@ -113,8 +113,9 @@ check('reply from another number is ignored', !/^✅/.test(events.find((e) => e.
 await post('+61400000000', 'yes see you then');
 check('YES reply marks the calendar event confirmed', /^✅ Confirmed · /.test(events.find((e) => e.id === evId)!.summary!), events.find((e) => e.id === evId)!.summary);
 await post('+61400000000', 'No sorry');
-check("NO reply marks it can't make it (no double prefix)", /^❌ Can't make it · General/.test(events.find((e) => e.id === evId)!.summary!), events.find((e) => e.id === evId)!.summary);
-check('owner emailed about the reply', mails.some((m) => /can't make it/.test(m.subject)));
+check('NO reply deletes the booking so the slot is free', !events.some((e) => e.id === evId));
+check('owner emailed about the reply', mails.some((m) => /^Booking reply: .*can't make it/.test(m.subject)));
+check('YES alert subject starts with Booking reply', mails.some((m) => /^Booking reply: .*confirmed/.test(m.subject)));
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
