@@ -30,6 +30,9 @@ export const POST: APIRoute = async ({ request }) => {
   const text = String(b.body || b.message || '').trim().slice(0, 300);
   if (!id || !from || !text || !/^[a-z0-9_]+$/i.test(id)) return ok();
 
+  // Reply to the rebook text (sent after a NO). The booking is already gone, so just tell the owner.
+  if (id.endsWith('_rb')) { await rebookReply(g, id.slice(0, -3), from, text); return ok(); }
+
   try {
     const ev = await getEvent(g, id);
     if (!ev || ev.status === 'cancelled' || ev.extendedProperties?.private?.source !== 'website') return ok();
@@ -52,7 +55,7 @@ export const POST: APIRoute = async ({ request }) => {
       const to = toAuMobile(booked) || from;
       const link = `${new URL(request.url).origin}/book/`;
       try {
-        rebookSent = !!(await scheduleSms({ to, at: new Date(), ref: `${id}-rebook`, body: `No worries${first ? `, ${first}` : ''}. Pick a new time that suits you here: ${link} - GT Financial Services` }));
+        rebookSent = !!(await scheduleSms({ to, at: new Date(), ref: `${id}_rb`, body: `No worries${first ? `, ${first}` : ''}. Pick a time later that suits you here: ${link} Not interested anymore? Just reply NO THANKS. - GT Financial Services` }));
       } catch (e) { console.error('[sms-reply] rebook text', e); }
     }
     else await patchEvent(g, id, { summary: tag + title, description: `${ev.description || ''}\n\nSMS reply (${stamp}): ${text}` });
@@ -70,3 +73,18 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (e) { console.error('[sms-reply]', e); }
   return ok();
 };
+
+async function rebookReply(g: NonNullable<ReturnType<typeof config.google>>, eventId: string, from: string, text: string) {
+  try {
+    const ev = await getEvent(g, eventId).catch(() => null); // usually still readable after delete
+    const booked = /Phone: (.+)/.exec(ev?.description || '')?.[1] || '';
+    if (booked && phoneKey(booked) !== phoneKey(from)) return;
+    const name = /Name: (.+)/.exec(ev?.description || '')?.[1] || from;
+    const word = text.toUpperCase().replace(/[^A-Z' ]/g, '').trim();
+    const out = /^(NO|NAH|NOPE|NOT INTERESTED|STOP|UNSUBSCRIBE)\b/.test(word);
+    const headline = out ? `${name} isn't interested anymore` : `${name} replied to the rebook text`;
+    const note = out ? 'They asked not to be contacted. No more automatic texts will go to them.' : 'Have a look at their reply and give them a call if needed.';
+    const r = config.resend();
+    if (r) await sendMail({ to: r.notify, subject: `Booking reply: ${headline}`, text: `${headline}.\nPhone: ${booked || from}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Phone', booked || from], ['Their reply', text]], note) });
+  } catch (e) { console.error('[sms-reply] rebook', e); }
+}
