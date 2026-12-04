@@ -286,7 +286,7 @@ import { site, fullAddress } from '../config/site';
 
 <script>
   import { gsap } from 'gsap';
-  import { appointmentTypes, meetingModes, prepChecklists } from '../config/booking';
+  import { appointmentTypes, meetingModes, prepChecklists, SMS_DEMO_SEND_NOW as SMS_DEMO } from '../config/booking';
   import { buildDays, type Day } from '../lib/slots';
 
   const root = document.querySelector<HTMLElement>('[data-booking]')!;
@@ -574,7 +574,7 @@ import { site, fullAddress } from '../config/site';
         : emailed
           ? ['Check your inbox', `Your confirmation and calendar invite are on their way to ${val('email')}.`]
           : ['Save the date', 'Add it to your calendar now so it doesn’t slip.'],
-      ...(texted ? [['We’ll text you first', `Shortly before your appointment we’ll text ${val('phone')} to check you’re still coming. Just reply YES or NO.`] as [string, string]] : []),
+      ...(texted ? [[SMS_DEMO ? 'Check your phone' : 'We’ll text you first', (SMS_DEMO ? `We’ve just texted ${val('phone')} to check you’re still coming. Just reply YES or NO.` : `Shortly before your appointment we’ll text ${val('phone')} to check you’re still coming. Just reply YES or NO.`)] as [string, string]] : []),
       ['Need to change it?', `Call ${phone} any time before your appointment.`],
     ];
     const inPerson = val('mode') === 'office';

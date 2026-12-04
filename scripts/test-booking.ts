@@ -104,7 +104,7 @@ const third = await call(serverA, s3, 'erin', '6.6.6.6');
 check('booking still confirmed when the client email is refused', third.status === 200 && third.json.status === 'confirmed' && third.json.emailed === false, JSON.stringify(third.json));
 check('alert email sent to the owner', mails.some((m) => m.to[0] === 'owner@example.com' && /New booking/.test(m.subject)));
 const txt = sms[sms.length - 1];
-check('SMS scheduled 30 min before, to +61 number', !!txt && txt.to === '+61400000000' && txt.schedule === Math.floor((Date.parse(s3) - 30 * 60000) / 1000) && third.json.sms === true, JSON.stringify(txt));
+check('SMS sent (demo: now) to +61 number', !!txt && txt.to === '+61400000000' && txt.schedule === undefined && /on \w+day/.test(txt.body) && third.json.sms === true, JSON.stringify(txt));
 const evId = txt?.custom_string;
 const reply = await import('../src/server/api/sms-reply.ts');
 const post = (from: string, body: string) => reply.POST({ request: new Request('http://x/api/sms-reply/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ from, body, custom_string: evId }).toString() }) } as any);

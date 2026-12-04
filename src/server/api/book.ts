@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { randomUUID } from 'node:crypto';
-import { appointmentTypes, meetingModes, availability } from '../../config/booking';
+import { appointmentTypes, meetingModes, availability, SMS_DEMO_SEND_NOW } from '../../config/booking';
 import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '../../lib/slots';
 import { config } from '../../lib/server/env';
 import { freeBusy, createEvent, listEvents, deleteEvent } from '../../lib/server/google';
@@ -91,15 +91,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const mobile = toAuMobile(phone);
   if (status === 'confirmed' && smsConfig() && mobile) {
     try {
-      const at = new Date(Date.parse(start) - reminderMinutes() * 60000);
+      const at = SMS_DEMO_SEND_NOW ? new Date() : new Date(Date.parse(start) - reminderMinutes() * 60000);
+      const sameDay = sydneyDate(at) === sydneyDate(new Date(start));
       const time = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit' }).format(new Date(start));
+      const day = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(start));
       const first = name.split(/\s+/)[0];
       const place = mode === 'office' ? ' at our Norwest office' : mode === 'phone' ? ' by phone' : ' by video call';
-      const body = `Hi ${first}, it's GT Financial Services. Your ${t!.label.toLowerCase()} with Graham is at ${time} today${place}. Are you still coming? Reply YES to confirm or NO if you can't make it.`;
+      const body = `Hi ${first}, it's GT Financial Services. Your ${t!.label.toLowerCase()} with Graham is ${sameDay ? `at ${time} today` : `on ${day} at ${time}`}${place}. Are you still coming? Reply YES to confirm or NO if you can't make it.`;
       if (await scheduleSms({ to: mobile, body, at, ref: eventId })) smsAt = at.toISOString();
     } catch (e) { console.error('[book] sms', e); }
   }
-  if (smsAt) rows.push(['SMS check-in', `Sent ${reminderMinutes()} min before, asking them to reply YES or NO`]);
+  if (smsAt) rows.push(['SMS check-in', SMS_DEMO_SEND_NOW ? 'Sent now (demo mode), asking them to reply YES or NO' : `Sent ${reminderMinutes()} min before, asking them to reply YES or NO`]);
 
   const r = config.resend();
   // Calendar connected but email not set up yet: the booking is still confirmed in the calendar

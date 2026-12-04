@@ -9,6 +9,12 @@
 
 export const TIMEZONE = 'Australia/Sydney';
 
+/**
+ * DEMO SWITCH: when true, the "are you still coming?" text is sent the moment someone books,
+ * instead of 30 minutes before. Set back to false before real clients use the site.
+ */
+export const SMS_DEMO_SEND_NOW = true;
+
 export const appointmentTypes = [
   { id: 'first-home', label: 'First Home Buyer Consultation', minutes: 45, blurb: 'Deposit, borrowing power, schemes and the steps to your first home.' },
   { id: 'investment', label: 'Investment Property Consultation', minutes: 45, blurb: 'Structure, equity and strategy for your next investment.' },
