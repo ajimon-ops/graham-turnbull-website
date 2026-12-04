@@ -4,7 +4,7 @@ import { appointmentTypes, meetingModes, availability, SMS_DEMO_SEND_NOW } from 
 import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '../../lib/slots';
 import { config } from '../../lib/server/env';
 import { freeBusy, createEvent, listEvents, deleteEvent } from '../../lib/server/google';
-import { sendMail, layout, ics, esc } from '../../lib/server/email';
+import { sendMail, cancelMail, layout, ics, esc } from '../../lib/server/email';
 import { smsConfig, scheduleSms, toAuMobile, reminderMinutes } from '../../lib/server/sms';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
 import { site, fullAddress } from '../../config/site';
@@ -25,6 +25,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const email = clean(body.email, 254).toLowerCase();
   const phone = clean(body.phone, 30);
   const message = clean(body.message, 1000);
+  const enquiryRef = clean(body.ref, 80);
   const consent = body.consent === true;
 
   const errors: Errors = {};
@@ -84,6 +85,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   }
 
   if (status === 'demo') return json({ status, bookingId: null });
+
+  // They booked, so stop the 2-day "still keen?" email from their enquiry.
+  if (/^[a-z0-9-]{8,64}$/i.test(enquiryRef)) { try { await cancelMail(enquiryRef); } catch (e) { console.error('[book] cancel nudge', e); } }
 
   // Text the client shortly before the appointment asking them to confirm they're still coming.
   // Replies come back to /api/sms-reply/ and are marked on the calendar event.

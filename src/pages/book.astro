@@ -308,6 +308,12 @@ import { site, fullAddress } from '../config/site';
   let loadedFor = '';
   (form.elements.namedItem('startedAt') as HTMLInputElement).value = String(Date.now());
 
+  // ?e= comes from the enquiry reply email; booking with it cancels the 2-day follow-up email.
+  const REF_KEY = 'gt-enquiry-ref';
+  const refParam = new URLSearchParams(location.search).get('e');
+  try { if (refParam && /^[a-z0-9-]{8,64}$/i.test(refParam)) localStorage.setItem(REF_KEY, refParam); } catch {}
+  const enquiryRef = () => { try { return localStorage.getItem(REF_KEY) || ''; } catch { return ''; } };
+
   // Preselect type from ?type=
   const pre = new URLSearchParams(location.search).get('type');
   if (pre) { const r = form.querySelector<HTMLInputElement>(`input[name=type][value="${CSS.escape(pre)}"]`); if (r) r.checked = true; }
@@ -512,7 +518,7 @@ import { site, fullAddress } from '../config/site';
     e.preventDefault();
     const btn = $<HTMLButtonElement>('[data-submit]'); const errEl = $('[data-submit-error]');
     errEl.hidden = true;
-    const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt') };
+    const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt'), ref: enquiryRef() };
     let status: 'confirmed' | 'requested' | 'demo' = 'demo';
     let emailed = false;
     let texted = false;
@@ -530,6 +536,7 @@ import { site, fullAddress } from '../config/site';
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
     clearDraft();
+    if (mode !== 'demo') { try { localStorage.removeItem(REF_KEY); } catch {} }
     showConfirm(status, emailed);
     showDone(status, emailed, texted);
   });

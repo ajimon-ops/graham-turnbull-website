@@ -21,6 +21,7 @@ Object.assign(process.env, {
 type Ev = { id: string; start: string; end: string; created: string; summary?: string; description?: string };
 const sms: any[] = [];
 const mails: any[] = [];
+const cancels: string[] = [];
 let events: Ev[] = [];
 let n = 0;
 let insertGate: Promise<void> | null = null;
@@ -31,6 +32,7 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
   const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
   if (url.includes('oauth2.googleapis.com/token')) return ok({ access_token: 't', expires_in: 3600 });
   if (url.includes('rest.clicksend.com/v3/sms/send')) { const m = JSON.parse(String(init!.body)).messages[0]; sms.push(m); return ok({ response_code: 'SUCCESS', data: { messages: [{ message_id: 'm' + sms.length, status: 'SUCCESS' }] } }); }
+  if (url.includes('api.resend.com') && url.endsWith('/cancel')) { cancels.push(url.split('/emails/')[1].split('/')[0]); return ok({}); }
   if (url.includes('api.resend.com')) { const m = JSON.parse(String(init!.body)); mails.push(m); return m.to[0] === 'owner@example.com' ? ok({ id: 'e' }) : new Response('{"message":"only your own address"}', { status: 403 }); }
   if (url.includes('/freeBusy')) return ok({ calendars: { 'test-calendar': { busy: events.map((e) => ({ start: e.start, end: e.end })) } } });
   if (url.includes('/events') && init?.method === 'POST') {
@@ -114,8 +116,17 @@ await post('+61400000000', 'yes see you then');
 check('YES reply marks the calendar event confirmed', /^✅ Confirmed · /.test(events.find((e) => e.id === evId)!.summary!), events.find((e) => e.id === evId)!.summary);
 await post('+61400000000', 'No sorry');
 check('NO reply deletes the booking so the slot is free', !events.some((e) => e.id === evId));
+const back = sms[sms.length - 1];
+check('NO reply texts back a rebook link', back !== txt && back.to === '+61400000000' && /No worries, erin\. Pick a new time .*\/book\//.test(back.body), back?.body);
+check('owner told the rebook link was sent', mails.some((m) => /texted them a link/.test(m.text)));
 check('owner emailed about the reply', mails.some((m) => /^Booking reply: .*can't make it/.test(m.subject)));
 check('YES alert subject starts with Booking reply', mails.some((m) => /^Booking reply: .*confirmed/.test(m.subject)));
+
+// 5: booking from the enquiry email link cancels the 2-day follow-up
+const s4 = slots[10].start;
+const withRef = JSON.parse(body(s4, 'fay')); withRef.ref = 'abc12345-nudge';
+const r4 = await serverA.POST({ request: new Request('http://x/api/book', { method: 'POST', body: JSON.stringify(withRef) }), clientAddress: '7.7.7.7' });
+check('booking via enquiry link cancels the follow-up email', r4.status === 200 && cancels.includes('abc12345-nudge'), cancels.join(','));
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);

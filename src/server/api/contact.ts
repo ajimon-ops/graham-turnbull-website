@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
 import { config } from '../../lib/server/env';
-import { sendMail, layout, esc } from '../../lib/server/email';
+import { sendMail, sendMailId, layout, esc } from '../../lib/server/email';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
 import { site } from '../../config/site';
 import { contactTopics } from '../../config/forms';
 
 export const prerender = false;
 const topics = contactTopics;
+const NUDGE_HOURS = 48;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (rateLimited(`contact:${clientAddress}`, 5)) return json({ error: 'Too many requests. Please call us instead.' }, 429);
@@ -36,7 +37,19 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!ok) return json({ error: 'Your message couldn’t be sent just now. Please email or call us.' }, 502);
   // Instant reply to questions: short, no answers made up, and a nudge to book a free chat.
   const first = name.split(/\s+/)[0];
-  const bookUrl = `${new URL(request.url).origin}/book/`;
+  const origin = new URL(request.url).origin;
+  // Nudge 2 days later if they haven't booked. Booking through the link (?e=id) cancels it.
+  const nudgeUrl = (id: string) => `${origin}/book/${id ? `?e=${encodeURIComponent(id)}` : ''}`;
+  let nudgeId = '';
+  try {
+    nudgeId = (await sendMailId({
+      to: email, replyTo: site.contact.email, scheduledAt: new Date(Date.now() + NUDGE_HOURS * 3600e3),
+      subject: `Still keen for that free chat, ${first}?`,
+      text: `Hi ${first},\n\nJust following up on your question. A free chat with Graham is the quickest way to a clear answer for your situation. Pick a time that suits you:\n${nudgeUrl('')}\n\nOr call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}`,
+      html: layout(`Still keen for that free chat, ${first}?`, [], `Just following up on your question. A <strong>free chat with Graham</strong> is the quickest way to a clear answer for your situation.<br><br><a href="${esc(nudgeUrl(''))}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Or call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone}`),
+    })) || '';
+  } catch (e) { console.error('[contact] nudge', e); }
+  const bookUrl = nudgeUrl(nudgeId);
   await sendMail({
     to: email, replyTo: site.contact.email,
     subject: `Thanks for your question, ${first}`,

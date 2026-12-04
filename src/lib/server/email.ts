@@ -1,22 +1,37 @@
 /** Transactional email via Resend's HTTP API (no SDK). */
 import { config } from './env';
 
-export interface Mail { to: string; subject: string; text: string; html: string; replyTo?: string; ics?: string }
+export interface Mail { to: string; subject: string; text: string; html: string; replyTo?: string; ics?: string; scheduledAt?: Date }
 
 export async function sendMail(m: Mail): Promise<boolean> {
+  return (await sendMailId(m)) !== null;
+}
+
+/** Sends (or schedules, with scheduledAt) an email and returns Resend's id, or null if it failed. */
+export async function sendMailId(m: Mail): Promise<string | null> {
   const c = config.resend();
-  if (!c) return false;
+  if (!c) return null;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${c.apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       from: c.from, to: [m.to], subject: m.subject, text: m.text, html: m.html,
       reply_to: m.replyTo,
+      scheduled_at: m.scheduledAt?.toISOString(),
       attachments: m.ics ? [{ filename: 'consultation.ics', content: Buffer.from(m.ics).toString('base64') }] : undefined,
     }),
   });
-  if (!res.ok) console.error('[email] send failed', res.status, await res.text().catch(() => ''));
-  return res.ok;
+  if (!res.ok) { console.error('[email] send failed', res.status, await res.text().catch(() => '')); return null; }
+  const j = await res.json().catch(() => ({}));
+  return typeof j?.id === 'string' ? j.id : '';
+}
+
+/** Cancels a scheduled email. Quietly does nothing if it was already sent or cancelled. */
+export async function cancelMail(id: string): Promise<void> {
+  const c = config.resend();
+  if (!c || !id) return;
+  const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(id)}/cancel`, { method: 'POST', headers: { authorization: `Bearer ${c.apiKey}` } });
+  if (!res.ok) console.warn('[email] cancel skipped', res.status);
 }
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);

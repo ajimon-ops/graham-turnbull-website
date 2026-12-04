@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { config } from '../../lib/server/env';
 import { getEvent, patchEvent, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout } from '../../lib/server/email';
-import { phoneKey } from '../../lib/server/sms';
+import { phoneKey, scheduleSms, smsConfig, toAuMobile } from '../../lib/server/sms';
 
 export const prerender = false;
 
@@ -44,6 +44,17 @@ export const POST: APIRoute = async ({ request }) => {
     const stamp = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }).format(new Date());
     // NO = they can't come, so the booking is removed and the time is free to book again.
     if (no) await deleteEvent(g, id);
+
+    // NO: text them straight back with a link to pick a new time.
+    let rebookSent = false;
+    if (no && smsConfig()) {
+      const first = (/Name: (.+)/.exec(ev.description || '')?.[1] || '').trim().split(/\s+/)[0];
+      const to = toAuMobile(booked) || from;
+      const link = `${new URL(request.url).origin}/book/`;
+      try {
+        rebookSent = !!(await scheduleSms({ to, at: new Date(), ref: `${id}-rebook`, body: `No worries${first ? `, ${first}` : ''}. Pick a new time that suits you here: ${link} - GT Financial Services` }));
+      } catch (e) { console.error('[sms-reply] rebook text', e); }
+    }
     else await patchEvent(g, id, { summary: tag + title, description: `${ev.description || ''}\n\nSMS reply (${stamp}): ${text}` });
 
     const r = config.resend();
@@ -51,7 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
       const name = /Name: (.+)/.exec(ev.description || '')?.[1] || 'Your client';
       const when = ev.start?.dateTime ? new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(ev.start.dateTime)) : '';
       const headline = yes ? `${name} confirmed they're coming` : no ? `${name} can't make it` : `${name} replied to the reminder`;
-      const note = no ? 'Their booking has been removed from your calendar, so the time is free to book again. Give them a call if you’d like to rebook them.' : yes ? 'No action needed.' : 'Their reply didn’t say yes or no, so you may want to check in.';
+      const note = no ? `Their booking has been removed from your calendar, so the time is free to book again.${rebookSent ? ' We’ve texted them a link to pick a new time.' : ' Give them a call if you’d like to rebook them.'}` : yes ? 'No action needed.' : 'Their reply didn’t say yes or no, so you may want to check in.';
       try {
         await sendMail({ to: r.notify, subject: `Booking reply: ${headline}`, text: `${headline}.\nAppointment: ${when}\nPhone: ${booked}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Appointment', when], ['Phone', booked], ['Their reply', text]], note) });
       } catch (e) { console.error('[sms-reply] email', e); }
