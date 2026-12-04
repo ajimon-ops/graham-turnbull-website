@@ -18,6 +18,37 @@ export const appointmentTypes = [
 
 export type AppointmentTypeId = (typeof appointmentTypes)[number]['id'];
 
+/**
+ * Short "what to have ready" list shown after booking, per appointment type.
+ * phone: true means it's fine to show it on your phone or forward it by email.
+ * General preparation guidance only; Graham can edit these freely.
+ */
+export const prepChecklists: Record<AppointmentTypeId, { item: string; phone?: boolean }[]> = {
+  'first-home': [
+    { item: 'Photo ID (driver licence or passport)' },
+    { item: 'Your last 2 payslips', phone: true },
+    { item: '3 months of savings statements showing your deposit', phone: true },
+    { item: 'A rough list of debts: cards, car loan, HECS/HELP', phone: true },
+  ],
+  investment: [
+    { item: 'Your last 2 payslips, or latest tax return', phone: true },
+    { item: 'Loan statements for any property you already own', phone: true },
+    { item: 'Rental income: a lease or recent rental statement for each', phone: true },
+    { item: 'Your goal: how many properties, and over what time' },
+  ],
+  refinance: [
+    { item: 'Latest statement for your current home loan', phone: true },
+    { item: 'Your last 2 payslips', phone: true },
+    { item: 'A rough value for your property (an online estimate is fine)', phone: true },
+    { item: 'What you want: lower repayments, cash out, or a fixed rate' },
+  ],
+  general: [
+    { item: 'Your last 2 payslips, or 2 years of tax returns if self-employed', phone: true },
+    { item: 'Statements for any loans or cards you have', phone: true },
+    { item: 'A few notes on what you want to do' },
+  ],
+};
+
 export const meetingModes = [
   { id: 'office', label: 'In person, Norwest office' },
   { id: 'phone', label: 'Phone call' },

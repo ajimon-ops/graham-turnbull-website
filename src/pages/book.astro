@@ -153,10 +153,14 @@ import { site, fullAddress } from '../config/site';
           <p class="done-eyebrow" data-done-eyebrow></p>
           <h2 class="done-title" id="done-title" data-done-title></h2>
           <p class="done-when" data-done-when></p>
+          <div class="done-prep">
+            <p class="done-prep-h" data-done-prep-h></p>
+            <ul class="done-prep-list" data-done-prep></ul>
+            <p class="done-prep-note">Please don’t email your tax file number or passwords.</p>
+          </div>
           <ol class="done-steps" data-done-steps></ol>
           <div class="done-actions">
             <button type="button" class="btn" data-done-ics hidden>Add to my calendar</button>
-            <a class="btn btn-ghost" href="/tools/loan-checklist/">Get my loan checklist</a>
           </div>
           <button type="button" class="done-close" data-done-close>Done</button>
         </div>
@@ -248,7 +252,7 @@ import { site, fullAddress } from '../config/site';
   .sum-list dd { margin: .35rem 0 0; font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); line-height: 1.2; }
   .sum-foot { margin-top: 1.5rem; color: var(--stone-light); }
   .sum-foot .link { color: var(--ivory); }
-  .done { position: fixed; inset: 0; z-index: 200; display: flex; padding: 1rem; background: rgba(12, 22, 32, .45); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); overflow-y: auto; }
+  .done { position: fixed; inset: 0; z-index: 200; display: flex; padding: 1rem; background: rgba(12, 22, 32, .45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow-y: auto; }
   .done-card, .done-mark, .done-mark svg { will-change: transform, opacity; }
   .done[hidden] { display: none; }
   .done-card { margin: auto; width: min(34rem, 100%); background: var(--paper); color: var(--ink); border-radius: 1.5rem; padding: clamp(1.75rem, 5vw, 2.75rem); text-align: center; box-shadow: 0 30px 80px rgba(12, 22, 32, .35); outline: none; }
@@ -259,7 +263,14 @@ import { site, fullAddress } from '../config/site';
   .done-eyebrow { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--success); font-weight: 600; margin: 0; }
   .done-title { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; line-height: 1.1; margin: .6rem 0 0; letter-spacing: -.02em; }
   .done-when { margin: .9rem auto 0; color: var(--ink-3); max-width: 26rem; }
-  .done-steps { list-style: none; margin: 1.75rem 0 0; padding: 0; text-align: left; border-top: 1px solid var(--line); }
+  .done-prep { margin-top: 1.75rem; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.25rem; }
+  .done-prep-h { margin: 0 0 .7rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--gold-text); }
+  .done-prep-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  :global(.done-prep-list li) { display: grid; grid-template-columns: 1.1rem 1fr; column-gap: .65rem; row-gap: .25rem; align-items: start; font-size: .93rem; line-height: 1.4; }
+  :global(.done-prep-list .tickbox) { width: 1.1rem; height: 1.1rem; margin-top: .1rem; border: 1.5px solid var(--line-strong); border-radius: .3rem; }
+  :global(.done-prep-list .ptag) { grid-column: 2; justify-self: start; font-size: .7rem; font-weight: 600; color: var(--success); background: rgba(47, 90, 69, .09); border-radius: 999px; padding: .15rem .55rem; }
+  .done-prep-note { margin: .85rem 0 0; font-size: .78rem; color: var(--stone); }
+  .done-steps { list-style: none; margin: 1.25rem 0 0; padding: 0; text-align: left; border-top: 1px solid var(--line); }
   :global(.done-steps li) { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
   :global(.done-steps li span) { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--navy); color: var(--ivory); font-size: .8rem; font-weight: 600; }
   :global(.done-steps li strong) { display: block; font-weight: 600; }
@@ -275,7 +286,7 @@ import { site, fullAddress } from '../config/site';
 
 <script>
   import { gsap } from 'gsap';
-  import { appointmentTypes, meetingModes } from '../config/booking';
+  import { appointmentTypes, meetingModes, prepChecklists } from '../config/booking';
   import { buildDays, type Day } from '../lib/slots';
 
   const root = document.querySelector<HTMLElement>('[data-booking]')!;
@@ -562,9 +573,11 @@ import { site, fullAddress } from '../config/site';
         : emailed
           ? ['Check your inbox', `Your confirmation and calendar invite are on their way to ${val('email')}.`]
           : ['Save the date', 'Add it to your calendar now so it doesn’t slip.'],
-      ['Get a head start', 'Our loan checklist shows what to have ready, so your consultation goes further.'],
       ['Need to change it?', `Call ${phone} any time before your appointment.`],
     ];
+    const inPerson = val('mode') === 'office';
+    $('[data-done-prep-h]').textContent = inPerson ? 'What to bring' : 'What to have ready';
+    $('[data-done-prep]').innerHTML = (prepChecklists[t.id] || []).map((c) => `<li><span class="tickbox" aria-hidden="true"></span><span class="pi">${esc(c.item)}</span>${c.phone ? '<span class="ptag">Fine on your phone</span>' : ''}</li>`).join('');
     $('[data-done-steps]').innerHTML = steps.map(([a, b], i) => `<li><span>${i + 1}</span><div><strong>${esc(a)}</strong><p>${esc(b)}</p></div></li>`).join('');
     $('[data-done-ics]').hidden = status !== 'confirmed';
     const lenis = (window as any).__lenis; lenis?.stop?.();
@@ -577,8 +590,8 @@ import { site, fullAddress } from '../config/site';
     const ringL = prep(ring, motion); const tickL = prep(tick, motion);
     if (motion) gsap.set(tick, { opacity: 0 });
     if (motion) {
-      const bits = [o.querySelector('.done-eyebrow'), o.querySelector('.done-title'), o.querySelector('.done-when'), ...o.querySelectorAll('.done-steps li'), o.querySelector('.done-actions'), o.querySelector('.done-close')];
-      gsap.timeline({ defaults: { force3D: true } })
+      const bits = [o.querySelector('.done-eyebrow'), o.querySelector('.done-title'), o.querySelector('.done-when'), o.querySelector('.done-prep'), ...o.querySelectorAll('.done-steps li'), o.querySelector('.done-actions'), o.querySelector('.done-close')];
+      gsap.timeline()
         .fromTo(o, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'sine.out' })
         .fromTo(card, { opacity: 0, y: 24, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .8, ease: 'expo.out' }, .1)
         .fromTo(o.querySelector('.done-mark'), { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .7, ease: 'back.out(1.6)' }, .3)
