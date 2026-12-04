@@ -8,7 +8,7 @@ const res = await POST({ clientAddress: '1.1.1.1', request: new Request('https:/
 const reply = mails.find((m) => m.to[0] === 'sam@example.com' && !m.scheduled_at);
 const nudge = mails.find((m) => m.scheduled_at);
 const hours = nudge ? (Date.parse(nudge.scheduled_at) - Date.now()) / 3600e3 : 0;
-console.log(nudge && hours > 47.9 && hours <= 48 && /Still keen/.test(nudge.subject) ? 'PASS  2-day follow-up scheduled' : 'FAIL  follow-up', nudge?.subject, hours);
-const ok = res.status === 200 && mails.length === 3 && hours > 47.9 && reply?.subject === 'Thanks for your question, Sam' && reply.text.includes('https://gt.example.app/book/?e=id-0000000') && reply.html.includes('/book/?e=id-0000000');
+console.log(nudge && (hours > 47.9 || (hours > 0.04 && hours <= 0.05)) && /Still keen/.test(nudge.subject) ? 'PASS  2-day follow-up scheduled' : 'FAIL  follow-up', nudge?.subject, hours);
+const ok = res.status === 200 && mails.length === 3 && hours > 0.04 && reply?.subject === 'Thanks for your question, Sam' && reply.text.includes('https://gt.example.app/book/?e=id-0000000') && reply.html.includes('/book/?e=id-0000000');
 console.log(ok ? 'PASS  instant reply sent with booking link' : 'FAIL', reply?.subject, '\n' + reply?.text);
 process.exit(ok ? 0 : 1);

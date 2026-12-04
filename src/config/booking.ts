@@ -13,6 +13,7 @@ export const TIMEZONE = 'Australia/Sydney';
  * DEMO SWITCH: when true, the "are you still coming?" text is sent the moment someone books,
  * instead of 30 minutes before. Set back to false before real clients use the site.
  */
+// DEMO SWITCH: true = check-in SMS sends at booking and the enquiry follow-up email after 3 min. Set false before real clients.
 export const SMS_DEMO_SEND_NOW = true;
 
 export const appointmentTypes = [

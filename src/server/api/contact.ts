@@ -4,10 +4,12 @@ import { sendMail, sendMailId, layout, esc } from '../../lib/server/email';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
 import { site } from '../../config/site';
 import { contactTopics } from '../../config/forms';
+import { SMS_DEMO_SEND_NOW as DEMO } from '../../config/booking';
 
 export const prerender = false;
 const topics = contactTopics;
-const NUDGE_HOURS = 48;
+// Demo mode: the 2-day follow-up arrives after 3 minutes so it can be tested.
+const NUDGE_HOURS = DEMO ? 0.05 : 48;
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (rateLimited(`contact:${clientAddress}`, 5)) return json({ error: 'Too many requests. Please call us instead.' }, 429);
