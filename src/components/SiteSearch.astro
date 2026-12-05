@@ -1,0 +1,220 @@
+---
+/**
+ * Small site search in the header. The index is built at build time from the
+ * site's own pages, services and FAQs, plus everyday words people type
+ * ("unsure", "first home", "privacy"). Everything runs in the browser; nothing
+ * typed here is sent anywhere.
+ */
+import { services } from '../data/services';
+import { lenders } from '../data/lenders';
+
+type Entry = { t: string; u: string; d: string; k: string; g: string; w?: number };
+
+const svcWords: Record<string, string> = {
+  'home-loans': 'home loan mortgage buy a house buying a home owner occupier purchase upgrade next home move house variable fixed rate',
+  'first-home-buyers': 'first home first home buyer fhb first time buyer first house first property deposit pre approval preapproval scheme schemes grant help to buy where do i start',
+  'investment-loans': 'investment loan investor investing invest rental property buy to let first investment',
+  'refinancing': 'refinance refinancing refi switch lender better rate lower rate review my loan equity release cash out renovate renovation consolidate debt',
+  'property-portfolios': 'portfolio property portfolio multiple properties seasoned investor several properties wealth',
+  'construction-loans': 'construction build building new build knock down rebuild knockdown land builder progress payments house and land',
+  'smsf-loans': 'smsf super superannuation self managed super fund retirement',
+  'low-doc-loans': 'self employed low doc lowdoc alt doc sole trader abn business owner contractor freelancer',
+  'commercial-equipment': 'commercial business loan equipment machinery truck fleet office premises warehouse',
+  'car-loans': 'car loan vehicle auto ute four wheel drive buy a car',
+};
+
+const entries: Entry[] = [
+  { t: 'Book a free consultation', u: '/book/', g: 'Book', d: 'Pick a time to talk with Graham, in person, by phone or video.', k: 'book booking appointment meeting consultation free chat talk speak schedule time slot available reschedule rebook change appointment get started start', w: 3 },
+  { t: 'Find your path', u: '/tools/find-your-path/', g: 'Tools', d: 'Not sure where to start? Three quick questions point you to the right service.', k: 'unsure not sure dont know confused help me choose which loan where do i start where to start quiz questions guide me recommend options', w: 1 },
+  { t: 'Mortgage tools', u: '/tools/', g: 'Tools', d: 'Free tools: repayment estimator, loan checklist and a quick guide.', k: 'tools tool resources free tools', w: 2 },
+  { t: 'Home loan repayment estimator', u: '/tools/repayment-calculator/', g: 'Tools', d: 'Estimate repayments by amount, rate, term and frequency.', k: 'calculator calculate repayment repayments estimate estimator how much monthly weekly fortnightly interest rate cost borrow borrowing' },
+  { t: 'Loan preparation checklist', u: '/tools/loan-checklist/', g: 'Tools', d: 'Documents lenders commonly ask for, to tick off or print.', k: 'checklist documents paperwork payslips payslip bank statements id what to bring prepare preparation tax return' },
+  { t: 'About Graham', u: '/about/', g: 'About', d: 'Meet Graham Turnbull, mortgage broker in Norwest with more than 16 years in finance.', k: 'about graham turnbull who broker experience 16 years story team background' },
+  { t: 'Services', u: '/services/', g: 'Services', d: 'Every loan type Graham can help with, and the lenders he works with.', k: 'services loans loan types what do you do help with', w: 1 },
+  { t: 'Lenders we work with', u: '/#lenders', g: 'Services', d: `Including ${lenders.join(', ')}.`, k: `lenders lender banks bank panel ${lenders.join(' ')}` },
+  { t: 'Client reviews', u: '/reviews/', g: 'About', d: 'What clients say, from Google reviews.', k: 'reviews review testimonials testimonial google rating feedback clients say' },
+  { t: 'Contact', u: '/contact/', g: 'Contact', d: 'Phone, email, office address and opening hours.', k: 'contact where are you where are you located phone call number email address office location where norwest map directions hours opening hours open parking visit' },
+  { t: 'Ask a question', u: '/contact/ask/', g: 'Contact', d: 'Send Graham a quick question and get a reply by email.', k: 'ask question message enquiry enquire email us send form' },
+  { t: 'Privacy Policy', u: '/privacy/', g: 'Legal', d: 'How your personal information is collected, used and protected.', k: 'privacy privacy policy personal information data information security how you use my data' },
+  { t: 'Cookie Policy', u: '/cookies/', g: 'Legal', d: 'No tracking or advertising cookies on this site.', k: 'cookies cookie tracking trackers analytics' },
+  { t: 'Website Terms', u: '/terms/', g: 'Legal', d: 'Terms of use for this website.', k: 'terms terms of use terms and conditions conditions legal tos' },
+  { t: 'Data requests', u: '/data-request/', g: 'Legal', d: 'Ask for a copy of your information, or to correct or delete it.', k: 'data request delete my data remove my data copy of my data correct my details access my information erase' },
+  { t: 'Unsubscribe', u: '/unsubscribe/', g: 'Legal', d: 'Stop follow-up emails and texts.', k: 'unsubscribe stop emails stop texts opt out optout no more emails' },
+  { t: 'Complaints', u: '/complaints/', g: 'Legal', d: 'How to make a complaint, and how to contact AFCA.', k: 'complaint complaints complain unhappy afca dispute problem' },
+  { t: 'Credit Guide', u: '/credit-guide/', g: 'Legal', d: 'Fees, commissions and how Graham is licensed.', k: 'credit guide fees fee commission commissions licence license licensed cost' },
+  ...services.map((s) => ({ t: s.title, u: `/services/${s.slug}/`, g: 'Services', d: s.short, k: svcWords[s.slug] ?? '', w: 1 })),
+  ...services.flatMap((s) => s.faqs.map((f) => ({ t: f.q, u: `/services/${s.slug}/`, g: `FAQ · ${s.title}`, d: f.a.slice(0, 120) + (f.a.length > 120 ? '…' : ''), k: '', w: -1 }))),
+];
+
+const quick = ['/book/', '/services/first-home-buyers/', '/tools/find-your-path/', '/tools/', '/contact/'];
+---
+<div class="site-search" data-search>
+  <button class="search-toggle" type="button" aria-expanded="false" aria-controls="search-panel" data-search-toggle>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span class="search-label">Search</span>
+  </button>
+  <div class="search-panel" id="search-panel" role="dialog" aria-label="Search the site" hidden data-search-panel>
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input type="search" placeholder="Try “first home” or “privacy”" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"
+        role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label="Search" data-search-input />
+      <button type="button" class="search-close" aria-label="Close search" data-search-close>Esc</button>
+    </div>
+    <p class="search-hint" data-search-hint>Popular</p>
+    <ul class="search-results" id="search-results" role="listbox" data-search-results data-lenis-prevent></ul>
+  </div>
+</div>
+<script type="application/json" id="search-index" set:html={JSON.stringify({ entries, quick })}></script>
+
+<style is:global>
+  .site-search { position: static; }
+  .search-toggle {
+    display: inline-flex; align-items: center; gap: 0.45rem; height: 2.5rem; padding: 0 0.7rem;
+    border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 999px; color: inherit; background: transparent; font-size: 0.85rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .search-toggle:hover { border-color: currentColor; }
+  .search-label { display: none; }
+  @media (min-width: 1280px) { .search-label { display: inline; } .search-toggle { padding: 0 0.95rem 0 0.8rem; } }
+  .search-panel {
+    position: fixed; z-index: 120; top: 5.25rem; right: max(1rem, calc((100vw - var(--max)) / 2 + var(--gutter)));
+    width: min(30rem, calc(100vw - 2rem)); background: var(--paper); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px -20px rgba(12, 22, 32, 0.35);
+    padding: 0.75rem; text-align: left;
+  }
+  .search-field { display: flex; align-items: center; gap: 0.6rem; padding: 0 0.4rem 0 0.75rem; border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; }
+  .search-field svg { flex: none; color: var(--stone); }
+  .search-field input { flex: 1; min-width: 0; height: 2.9rem; border: 0; outline: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink); }
+  .search-field input::-webkit-search-cancel-button { display: none; }
+  .search-field:focus-within { border-color: var(--ink); }
+  .search-close { flex: none; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stone); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.45rem; background: transparent; cursor: pointer; }
+  .search-hint { margin: 0.8rem 0.5rem 0.35rem; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--stone); }
+  .search-results { list-style: none; margin: 0; padding: 0; max-height: min(60vh, 26rem); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .search-results a { display: block; padding: 0.65rem 0.6rem; border-radius: 10px; color: var(--ink); text-decoration: none; }
+  .search-results a[aria-selected='true'], .search-results a:hover { background: var(--ivory); }
+  .sr-title { display: block; font-weight: 560; font-size: 0.95rem; line-height: 1.3; }
+  .sr-meta { display: block; font-size: 0.8rem; color: var(--stone); margin-top: 0.15rem; line-height: 1.4; }
+  .sr-group { color: var(--gold-text); font-weight: 560; }
+  .search-empty { padding: 0.6rem; font-size: 0.9rem; color: var(--stone); }
+  .search-empty a { color: var(--ink); text-decoration: underline; }
+  @media (max-width: 640px) { .search-panel { top: 4.75rem; left: 1rem; right: 1rem; width: auto; } }
+</style>
+
+<script>
+  type Entry = { t: string; u: string; d: string; k: string; g: string; w?: number };
+  const root = document.querySelector<HTMLElement>('[data-search]');
+  const data = JSON.parse(document.getElementById('search-index')?.textContent || '{"entries":[],"quick":[]}');
+  const entries: Entry[] = data.entries;
+  const quick: string[] = data.quick;
+  if (root) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-search-toggle]')!;
+    const panel = root.querySelector<HTMLElement>('[data-search-panel]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-search-results]')!;
+    const hint = root.querySelector<HTMLElement>('[data-search-hint]')!;
+    const closeBtn = root.querySelector<HTMLButtonElement>('[data-search-close]')!;
+    let active = 0;
+    let shown: Entry[] = [];
+
+    const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const STOP = new Set(['a','an','the','to','of','i','im','my','me','is','are','do','does','how','what','for','and','or','can','you','your','on','in','with','about','get','want','need','page','please','it','be','we']);
+    const words = (s: string) => norm(s).split(' ').filter(Boolean);
+    const stem = (w: string) => w.length > 4 ? w.replace(/(ing|ers|er|es|s)$/, '') : w;
+    const lev1 = (a: string, b: string) => { // true when edit distance is at most 1
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, d = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++d > 1) return false;
+        if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+      }
+      return d + (a.length - i) + (b.length - j) <= 1;
+    };
+    const idx = entries.map((e) => {
+      const tw = words(e.t), kw = words(e.k), dw = words(e.d);
+      return { e, tn: ' ' + tw.join(' ') + ' ', kn: ' ' + kw.join(' ') + ' ', tw: tw.map(stem), kw: kw.map(stem), dw: dw.map(stem) };
+    });
+    const tokenScore = (q: string, arr: string[], exact: number) => {
+      let best = 0;
+      for (const w of arr) {
+        if (w === q) return exact;
+        if (q.length >= 3 && w.startsWith(q)) best = Math.max(best, exact * 0.75);
+        else if (q.length >= 5 && w.length >= 5 && lev1(q, w)) best = Math.max(best, exact * 0.6);
+      }
+      return best;
+    };
+    const search = (raw: string): Entry[] => {
+      const qn = norm(raw);
+      if (!qn) return [];
+      let toks = qn.split(' ').filter((w) => !STOP.has(w));
+      if (!toks.length) toks = qn.split(' ');
+      const st = toks.map(stem);
+      const phrase = ' ' + qn + ' ';
+      const res: { e: Entry; s: number }[] = [];
+      for (const it of idx) {
+        let s = 0, hit = 0;
+        if (it.tn.includes(phrase)) s += 14; else if (it.tn.includes(' ' + qn)) s += 10;
+        if (qn.includes(' ') && it.kn.includes(phrase)) s += 12;
+        for (const q of st) {
+          const v = Math.max(tokenScore(q, it.tw, 6), tokenScore(q, it.kw, 5), tokenScore(q, it.dw, 1.5));
+          if (v > 0) hit++;
+          s += v;
+        }
+        if (!hit && s === 0) continue;
+        s *= hit / st.length; // favour results that match every word
+        s += it.e.w ?? 0;
+        if (s >= 3) res.push({ e: it.e, s });
+      }
+      res.sort((a, b) => b.s - a.s);
+      const seen = new Set<string>();
+      return res.filter((r) => (r.e.w === -1 ? true : !seen.has(r.e.u) && !!seen.add(r.e.u))).slice(0, 7).map((r) => r.e);
+    };
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const render = () => {
+      const q = input.value.trim();
+      shown = q ? search(q) : quick.map((u) => entries.find((e) => e.u === u)!).filter(Boolean);
+      hint.textContent = q ? (shown.length ? 'Best matches' : '') : 'Popular';
+      hint.hidden = !hint.textContent;
+      active = 0;
+      if (!shown.length) {
+        list.innerHTML = `<li class="search-empty">No match for “${esc(q)}”. Try other words, <a href="/contact/ask/">ask a question</a> or <a href="/book/">book a free chat</a>.</li>`;
+        return;
+      }
+      list.innerHTML = shown.map((e, i) => `<li><a role="option" id="sr-${i}" href="${esc(e.u)}" aria-selected="${i === 0}"><span class="sr-title">${esc(e.t)}</span><span class="sr-meta"><span class="sr-group">${esc(e.g)}</span> · ${esc(e.d)}</span></a></li>`).join('');
+      input.setAttribute('aria-activedescendant', 'sr-0');
+    };
+    const setActive = (i: number) => {
+      const links = list.querySelectorAll<HTMLAnchorElement>('a[role=option]');
+      if (!links.length) return;
+      active = (i + links.length) % links.length;
+      links.forEach((a, n) => a.setAttribute('aria-selected', String(n === active)));
+      links[active].scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', links[active].id);
+    };
+    const open = () => {
+      panel.hidden = false; toggle.setAttribute('aria-expanded', 'true');
+      document.querySelector('[data-header]')?.classList.remove('is-hidden');
+      render(); input.focus();
+    };
+    const close = (refocus = true) => {
+      if (panel.hidden) return;
+      panel.hidden = true; toggle.setAttribute('aria-expanded', 'false');
+      if (refocus) toggle.focus();
+    };
+    toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
+    closeBtn.addEventListener('click', () => close());
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); const a = list.querySelectorAll<HTMLAnchorElement>('a[role=option]')[active]; if (a) location.href = a.href; }
+      else if (e.key === 'Escape') close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && panel.hidden && !(e.target as HTMLElement)?.closest('input, textarea, select, [contenteditable]')) { e.preventDefault(); open(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); panel.hidden ? open() : close(); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (!panel.hidden && !root.contains(e.target as Node)) close(false); });
+    list.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) close(false); });
+  }
+</script>

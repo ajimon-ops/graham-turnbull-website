@@ -1,5 +1,6 @@
 ---
 import BrandMark from './BrandMark.astro';
+import SiteSearch from './SiteSearch.astro';
 import { site, nav } from '../config/site';
 interface Props { theme?: 'light' | 'dark' }
 const { theme = 'light' } = Astro.props;
@@ -22,6 +23,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       </ul>
     </nav>
     <div class="header-actions">
+      <SiteSearch />
       <a class="header-phone" href={site.contact.phoneHref}>{site.contact.phone}</a>
       <a class="btn header-cta" href="/book/">Book a free consultation <span class="arrow" aria-hidden="true">→</span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
