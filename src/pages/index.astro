@@ -64,20 +64,6 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     </div>
   </div>
 
-  <!-- ============ LENDERS ============ -->
-  <section class="lenders-band" aria-labelledby="lenders-title">
-    <div class="container lb-inner">
-      <div class="lb-head">
-        <span class="eyebrow">Lenders we work with</span>
-        <h2 id="lenders-title" class="lb-title">One conversation. <span>A panel of lenders.</span></h2>
-        <p class="small muted">Graham compares options across a panel of lenders, not a single bank. Lenders include:</p>
-      </div>
-      <ul role="list" class="lb-grid">
-        {lenders.map((l) => <li><span>{l}</span></li>)}
-      </ul>
-    </div>
-  </section>
-
   <!-- ============ INTRO / MEET GRAHAM ============ -->
   <section class="section intro" id="intro" aria-labelledby="intro-title">
     <div class="container">
@@ -96,7 +82,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
           <div class="stack body-l" style="--stack:1.2rem;margin-top:1.5rem">
             <p data-reveal>I’m a mortgage broker and finance strategist based in Norwest, in Sydney’s Hills district. I help first home buyers, families and property investors understand their options and put the right finance in place for what comes next.</p>
             <p data-reveal class="muted">My particular focus is long-term strategy: how a loan is structured today can shape what’s possible in five or ten years. I take the time to explain it properly, and I stay in touch long after settlement.</p>
-            {site.pendingClaims.yearsExperience && <p data-reveal class="small muted">Experience: {site.pendingClaims.yearsExperience}</p>}
+            {site.pendingClaims.yearsExperience && <p data-reveal class="exp"><strong>16+ years</strong> <span>of experience in finance</span></p>}
           </div>
           <div class="intro-links" data-reveal>
             <a class="link" href="/about/">More about Graham <span class="arrow" aria-hidden="true">→</span></a>
@@ -107,6 +93,20 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
           <Photo name="heroDetail" ratio="tall" sizes="(min-width: 1080px) 22vw, 50vw" widths={[480, 768, 1080]} />
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ LENDERS ============ -->
+  <section class="lenders-band" aria-labelledby="lenders-title">
+    <div class="container lb-inner">
+      <div class="lb-head">
+        <span class="eyebrow">Lenders we work with</span>
+        <h2 id="lenders-title" class="lb-title">One conversation. <span>A panel of lenders.</span></h2>
+        <p class="small muted">Graham compares options across a panel of lenders, not a single bank. Lenders include:</p>
+      </div>
+      <ul role="list" class="lb-grid">
+        {lenders.map((l) => <li><span>{l}</span></li>)}
+      </ul>
     </div>
   </section>
 
@@ -239,7 +239,10 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   /* ---------- Intro ---------- */
   .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
   .intro-grid { display: grid; gap: 3rem; }
-  .lenders-band { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--line); }
+  .exp { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .75rem; margin: .4rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+  .exp strong { font-family: var(--font-display); font-weight: 600; font-size: var(--step-2); letter-spacing: -.03em; line-height: 1; color: var(--gold-text); }
+  .exp span { font-size: 1.05rem; color: var(--ink-2, var(--ink-3)); }
+  .lenders-band { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .lb-inner { display: grid; gap: 2rem var(--gutter); align-items: center; }
   @media (min-width: 1080px) { .lb-inner { grid-template-columns: 4fr 7fr; } }
   .lb-head { display: grid; gap: .9rem; justify-items: start; }

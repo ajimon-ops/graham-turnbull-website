@@ -1,3 +1,4 @@
+export {};
 /** Privacy and unsubscribe requests. Run: npx vite-node scripts/test-request.ts */
 Object.assign(process.env, { RESEND_API_KEY: 're_test', EMAIL_FROM: 'Test <a@b.co>', NOTIFY_EMAIL: 'owner@example.com' });
 const mails: any[] = []; const cancels: string[] = [];
