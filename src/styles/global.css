@@ -281,7 +281,7 @@ p { text-wrap: pretty; }
 .menu-open .mobile-menu li:nth-child(6) a { transition-delay: 0.5s; }
 .mm-foot { display: grid; gap: 1.5rem; opacity: 0; transform: translateY(1rem); transition: opacity 0.6s, transform 0.8s var(--ease-out); }
 .menu-open .mm-foot { opacity: 1; transform: none; transition-delay: 0.55s; }
-.mm-foot a { color: var(--ivory); }
+.mm-foot a:not(.btn) { color: var(--ivory); }
 
 @media (min-width: 1080px) {
   .primary-nav { display: block; }

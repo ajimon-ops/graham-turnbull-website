@@ -42,6 +42,7 @@ import { site } from '../config/site';
 
 <style>
   .gtc { --gtc-gap: 1.25rem; position: fixed; right: var(--gtc-gap); bottom: var(--gtc-gap); z-index: 300; font-family: var(--font-sans); }
+  :global(.menu-open) .gtc { display: none; }
   @media (max-width: 1079px) { .gtc { --gtc-gap: 0.75rem; bottom: calc(0.75rem + 3.2rem + 0.6rem); } }
 
   .gtc-launch {
