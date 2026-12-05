@@ -21,6 +21,7 @@ export const appointmentTypes = [
   { id: 'investment', label: 'Investment Property Consultation', minutes: 45, blurb: 'Structure, equity and strategy for your next investment.' },
   { id: 'refinance', label: 'Refinancing Discussion', minutes: 30, blurb: 'A review of your current loan and whether a change makes sense.' },
   { id: 'general', label: 'General Mortgage Enquiry', minutes: 30, blurb: 'Anything else: construction, self-employed, commercial and more.' },
+  { id: 'mentorship', label: 'GT Mentorship Interview', minutes: 30, blurb: 'Apply for GT Mentorship: a chat about your finances and property goals.' },
 ] as const;
 
 export type AppointmentTypeId = (typeof appointmentTypes)[number]['id'];
@@ -53,6 +54,11 @@ export const prepChecklists: Record<AppointmentTypeId, { item: string; phone?: b
     { item: 'Your last 2 payslips, or 2 years of tax returns if self-employed', phone: true },
     { item: 'Statements for any loans or cards you have', phone: true },
     { item: 'A few notes on what you want to do' },
+  ],
+  mentorship: [
+    { item: 'A rough idea of your income, savings and debts', phone: true },
+    { item: 'Your goal: first home or investment, and roughly when' },
+    { item: 'Any questions you want Graham to answer' },
   ],
 };
 

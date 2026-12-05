@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { buildDays, addDays, sydneyDate, sydneyToUtc } from '../../lib/slots';
 import { availability, appointmentTypes } from '../../config/booking';
 import { config } from '../../lib/server/env';
+import { raiseAlarm } from '../../lib/server/alarm';
 import { freeBusy } from '../../lib/server/google';
 import { json } from '../../lib/server/validate';
 
@@ -18,6 +19,7 @@ export const GET: APIRoute = async ({ url }) => {
     return json({ mode: 'live', days: buildDays({ type, busy }) });
   } catch (e) {
     console.error('[availability]', e);
+    await raiseAlarm('Booking page cannot show times', `Google Calendar could not be read, so visitors cannot book. Error: ${String(e).slice(0, 300)}`);
     return json({ error: 'Availability is temporarily unavailable. Please call us or try again shortly.' }, 503);
   }
 };

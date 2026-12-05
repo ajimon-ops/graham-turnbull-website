@@ -71,6 +71,7 @@ export const nav = [
   { href: '/about/', label: 'About Graham' },
   { href: '/services/', label: 'Services' },
   { href: '/tools/', label: 'Tools' },
+  { href: '/mentorship/', label: 'Mentorship' },
   { href: '/reviews/', label: 'Reviews' },
   { href: '/contact/', label: 'Contact' },
 ];

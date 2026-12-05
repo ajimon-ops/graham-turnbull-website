@@ -1,5 +1,6 @@
 /** Transactional email via Resend's HTTP API (no SDK). */
 import { config } from './env';
+import { raiseAlarm } from './alarm';
 
 export interface Mail { to: string; subject: string; text: string; html: string; replyTo?: string; ics?: string; scheduledAt?: Date }
 
@@ -11,7 +12,9 @@ export async function sendMail(m: Mail): Promise<boolean> {
 export async function sendMailId(m: Mail): Promise<string | null> {
   const c = config.resend();
   if (!c) return null;
-  const res = await fetch('https://api.resend.com/emails', {
+  let res: Response;
+  try {
+  res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${c.apiKey}`, 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -21,7 +24,16 @@ export async function sendMailId(m: Mail): Promise<string | null> {
       attachments: m.ics ? [{ filename: 'consultation.ics', content: Buffer.from(m.ics).toString('base64') }] : undefined,
     }),
   });
-  if (!res.ok) { console.error('[email] send failed', res.status, await res.text().catch(() => '')); return null; }
+  } catch (e) {
+    await raiseAlarm('An email did not send', `Subject "${m.subject}" to ${m.to}. Could not reach Resend: ${String(e)}`);
+    return null;
+  }
+  if (!res.ok) {
+    const why = await res.text().catch(() => '');
+    console.error('[email] send failed', res.status, why);
+    await raiseAlarm('An email did not send', `Subject "${m.subject}" to ${m.to}. Resend said ${res.status}: ${why.slice(0, 300)}`);
+    return null;
+  }
   const j = await res.json().catch(() => ({}));
   return typeof j?.id === 'string' ? j.id : '';
 }

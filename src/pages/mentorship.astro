@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import RevealHeading from '../components/RevealHeading.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { mentorship as m } from '../data/mentorship';
+import { site } from '../config/site';
+const apply = '/book/?type=mentorship';
+---
+<Base title="GT Mentorship" description={`GT Mentorship with Graham Turnbull: monthly 1-to-1 mentoring, financial education and a clear plan for your first home or investment. $${m.fee} commitment fee, fully refunded once your property settles.`}>
+  <PageHero eyebrow="GT Mentorship" lines={['Your path to', 'property *ownership*.']} lede="Buying your first home or investing can feel overwhelming. GT Mentorship gives you the knowledge, guidance and support to move forward with confidence." crumbs={[{ label: 'Mentorship' }]}>
+    <div class="hero-actions">
+      <a class="btn" href={apply}>Apply now <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="#join">How to join</a>
+    </div>
+  </PageHero>
+
+  <section class="section-tight">
+    <div class="container wonder">
+      <div>
+        <span class="eyebrow" data-reveal>Have you ever wondered?</span>
+        <RevealHeading lines={['If any of these sound', 'familiar, it’s *for you*.']} class="h2" />
+      </div>
+      <ul role="list" class="qs">
+        {m.questions.map((q) => <li data-reveal>{q}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section on-dark">
+    <div class="container">
+      <span class="eyebrow light" data-reveal>What’s included</span>
+      <RevealHeading lines={['Five things', 'GT Mentorship *gives you*.']} class="h2" />
+      <ol role="list" class="includes">
+        {m.includes.map((x, i) => (
+          <li data-reveal>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{x.t}</h3>
+            <p>{x.b}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container mentor">
+      <div class="mentor-photo">
+        <div class="media ratio-portrait"><img src="/graham-turnbull.jpg" alt="Graham Turnbull" width="640" height="800" loading="lazy" /></div>
+      </div>
+      <div>
+        <span class="eyebrow" data-reveal>Meet your mentor</span>
+        <RevealHeading lines={[site.owner]} class="h2" />
+        <p class="body-l" data-reveal style="margin-top:1.5rem;max-width:46ch">With more than 16 years of experience helping people buy their homes and investment properties, Graham is a financial strategist and mortgage broker who stays with you through every step.</p>
+        <div class="fee" data-reveal>
+          <span class="fee-amount">${m.fee}</span>
+          <div>
+            <strong>Commitment fee, fully refunded</strong>
+            <p class="small muted">Secure your place with a ${m.fee} commitment fee. It’s refunded in full once your property settles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight join" id="join">
+    <div class="container">
+      <span class="eyebrow" data-reveal>How to join</span>
+      <RevealHeading lines={['Three simple', '*steps*.']} class="h2" />
+      <ol role="list" class="steps">
+        {m.steps.map((s, i) => (
+          <li data-reveal>
+            <span class="num">Step {i + 1}</span>
+            <h3>{s.t}</h3>
+            <p class="muted">{s.b}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn" href={apply} data-reveal style="margin-top:2.5rem">Apply for GT Mentorship <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <CtaBand lines={['Don’t let overwhelm', 'hold you *back*.']} body="Take the first step towards owning your property. The phone interview is free, with no obligation to go ahead." primary={{ href: apply, label: 'Apply now' }} image="keys" />
+</Base>
+
+<style>
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.2rem; }
+  .wonder { display: grid; gap: 2.5rem var(--gutter); }
+  @media (min-width: 960px) { .wonder { grid-template-columns: 5fr 7fr; align-items: start; } }
+  .qs { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .qs li { padding: 1.1rem 0 1.1rem 2rem; border-bottom: 1px solid var(--line); position: relative; font-size: var(--step-0); }
+  .qs li::before { content: '?'; position: absolute; left: 0; top: 1.05rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold-text); font-size: .75rem; font-weight: 600; display: grid; place-items: center; }
+  .includes { display: grid; gap: 0; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--line-inverse); }
+  @media (min-width: 760px) { .includes { grid-template-columns: repeat(2, 1fr); column-gap: 3rem; } }
+  @media (min-width: 1180px) { .includes { grid-template-columns: repeat(3, 1fr); } }
+  .includes li { padding: 2rem 0; border-bottom: 1px solid var(--line-inverse); min-width: 0; }
+  .includes .num { color: var(--gold-soft); font-size: .8rem; letter-spacing: .1em; }
+  .includes h3 { font-size: var(--step-2); margin: .8rem 0 .7rem; }
+  .includes p { color: var(--stone-light); font-size: .95rem; }
+  .mentor { display: grid; gap: 3rem var(--gutter); align-items: center; }
+  .mentor > * { min-width: 0; }
+  @media (min-width: 960px) { .mentor { grid-template-columns: 4fr 7fr; } }
+  .mentor-photo { max-width: 26rem; }
+  .fee { display: flex; gap: 1.4rem; align-items: center; margin-top: 2.5rem; padding: 1.4rem 1.6rem; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); max-width: 34rem; }
+  .fee-amount { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); color: var(--gold-text); letter-spacing: -.03em; line-height: 1; flex: none; }
+  .fee strong { display: block; margin-bottom: .3rem; }
+  .steps { display: grid; gap: 1rem; margin-top: 2.5rem; }
+  @media (min-width: 860px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+  .steps li { padding: 1.8rem; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); min-width: 0; }
+  .steps .num { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); font-weight: 600; }
+  .steps h3 { font-size: var(--step-1); margin: .7rem 0 .5rem; }
+  @media (max-width: 480px) { .fee { flex-direction: column; align-items: flex-start; } }
+</style>

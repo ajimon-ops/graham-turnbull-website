@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { config } from '../../lib/server/env';
+import { raiseAlarm } from '../../lib/server/alarm';
 import { getEvent, patchEvent, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout } from '../../lib/server/email';
 import { phoneKey, scheduleSms, smsConfig, toAuMobile } from '../../lib/server/sms';
@@ -70,7 +71,7 @@ export const POST: APIRoute = async ({ request }) => {
         await sendMail({ to: r.notify, subject: `Booking reply: ${headline}`, text: `${headline}.\nAppointment: ${when}\nPhone: ${booked}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Appointment', when], ['Phone', booked], ['Their reply', text]], note) });
       } catch (e) { console.error('[sms-reply] email', e); }
     }
-  } catch (e) { console.error('[sms-reply]', e); }
+  } catch (e) { console.error('[sms-reply]', e); await raiseAlarm('A text reply could not be processed', `Reply "${text}" from ${from}. The calendar may not show it. Error: ${String(e).slice(0, 300)}`); }
   return ok();
 };
 

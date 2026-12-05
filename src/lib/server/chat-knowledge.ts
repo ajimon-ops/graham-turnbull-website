@@ -6,6 +6,7 @@ import { site, fullAddress } from '../../config/site';
 import { appointmentTypes, meetingModes } from '../../config/booking';
 import { services } from '../../data/services';
 import { processSteps, homeFaqs, checklist } from '../../data/content';
+import { mentorship } from '../../data/mentorship';
 
 const pages = [
   ['/', 'Home'],
@@ -16,6 +17,7 @@ const pages = [
   ['/tools/repayment-calculator/', 'Repayment calculator'],
   ['/tools/loan-checklist/', 'Loan preparation checklist (documents lenders ask for)'],
   ['/tools/find-your-path/', 'Find your path quiz (which service fits you)'],
+  ['/mentorship/', 'GT Mentorship program (monthly 1-to-1 mentoring for first home buyers and investors)'],
   ['/reviews/', 'Client reviews'],
   ['/contact/', 'Contact details and office location'],
   ['/contact/ask/', 'Send a question to the office'],
@@ -56,6 +58,11 @@ function knowledge(): string {
     ``,
     `## Documents lenders commonly ask for`,
     checklist.map((c) => `${c.group}: ${c.items.join(', ')}`).join('\n'),
+    ``,
+    `## GT Mentorship (page: /mentorship/)`,
+    mentorship.includes.map((i) => `${i.t}: ${i.b}`).join('\n'),
+    `Commitment fee: $${mentorship.fee}, fully refunded once your property settles.`,
+    `How to join: ${mentorship.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.b}`).join(' ')}`,
     ``,
     `## Services`,
     svc,

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { appointmentTypes, meetingModes, availability, SMS_DEMO_SEND_NOW } from '../../config/booking';
 import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '../../lib/slots';
 import { config } from '../../lib/server/env';
+import { raiseAlarm } from '../../lib/server/alarm';
 import { freeBusy, createEvent, listEvents, deleteEvent, getEvent } from '../../lib/server/google';
 import { phoneKey } from '../../lib/server/sms';
 import { sendMail, cancelMail, layout, ics, esc } from '../../lib/server/email';
@@ -90,6 +91,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       eventId = created.id;
     } catch (e) {
       console.error('[book] google', e);
+      await raiseAlarm('A booking failed (calendar error)', `${name} (${phone}, ${email}) tried to book ${start} and saw an error, so they are NOT booked. Call them. Error: ${String(e).slice(0, 300)}`);
       return json({ error: 'We couldn’t confirm your booking just now. Please try again or call us.' }, 502);
     } finally { locks.delete(start); }
   } else {

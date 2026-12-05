@@ -32,6 +32,7 @@ const entries: Entry[] = [
   { t: 'About Graham', u: '/about/', g: 'About', d: 'Meet Graham Turnbull, mortgage broker in Norwest with more than 16 years in finance.', k: 'about graham turnbull who broker experience 16 years story team background' },
   { t: 'Services', u: '/services/', g: 'Services', d: 'Every loan type Graham can help with, and the lenders he works with.', k: 'services loans loan types what do you do help with', w: 1 },
   { t: 'Lenders we work with', u: '/#lenders', g: 'Services', d: `Including ${lenders.join(', ')}.`, k: `lenders lender banks bank panel ${lenders.join(' ')}` },
+  { t: 'GT Mentorship', u: '/mentorship/', g: 'Mentorship', d: 'Monthly 1-to-1 mentoring, education and a clear property plan.', k: 'mentorship mentor mentoring coaching coach program programme education course portal learn guidance', w: 1 },
   { t: 'Client reviews', u: '/reviews/', g: 'About', d: 'What clients say, from Google reviews.', k: 'reviews review testimonials testimonial google rating feedback clients say' },
   { t: 'Contact', u: '/contact/', g: 'Contact', d: 'Phone, email, office address and opening hours.', k: 'contact where are you where are you located phone call number email address office location where norwest map directions hours opening hours open parking visit' },
   { t: 'Ask a question', u: '/contact/ask/', g: 'Contact', d: 'Send Graham a quick question and get a reply by email.', k: 'ask question message enquiry enquire email us send form' },
@@ -69,13 +70,13 @@ const quick = ['/book/', '/services/first-home-buyers/', '/tools/find-your-path/
 <style is:global>
   .site-search { position: static; }
   .search-toggle {
-    display: inline-flex; align-items: center; gap: 0.45rem; height: 2.5rem; padding: 0 0.7rem;
+    flex: none; display: inline-flex; align-items: center; gap: 0.45rem; height: 2.5rem; padding: 0 0.7rem;
     border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 28%, transparent);
     border-radius: 999px; color: inherit; background: transparent; font-size: 0.85rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .search-toggle:hover { border-color: currentColor; }
   .search-label { display: none; }
-  @media (min-width: 1280px) { .search-label { display: inline; } .search-toggle { padding: 0 0.95rem 0 0.8rem; } }
+  @media (min-width: 1440px) { .search-label { display: inline; } .search-toggle { padding: 0 0.95rem 0 0.8rem; } }
   .search-panel {
     position: fixed; z-index: 120; top: 5.25rem; right: max(1rem, calc((100vw - var(--max)) / 2 + var(--gutter)));
     width: min(30rem, calc(100vw - 2rem)); background: var(--paper); color: var(--ink);
