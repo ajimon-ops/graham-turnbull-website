@@ -23,6 +23,10 @@ const pages = [
   ...appointmentTypes.map((t) => [`/book/?type=${t.id}`, `Book: ${t.label}`]),
   ['/credit-guide/', 'Credit Guide'],
   ['/privacy/', 'Privacy policy'],
+  ['/cookies/', 'Cookie policy'],
+  ['/data-request/', 'Ask for a copy of, or to correct or delete, your information'],
+  ['/unsubscribe/', 'Unsubscribe from follow-up emails and texts'],
+  ['/terms/', 'Website terms'],
   ['/complaints/', 'Complaints'],
 ] as const;
 

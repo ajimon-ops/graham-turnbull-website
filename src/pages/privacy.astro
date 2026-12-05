@@ -1,16 +1,66 @@
 ---
 import LegalPage from '../components/LegalPage.astro';
 import { site, fullAddress } from '../config/site';
+const c = site.compliance;
 ---
-<LegalPage title="Privacy Policy" description="How Graham Turnbull Financial Services collects, uses and protects your personal information." lines={['Privacy', '*policy*.']} draftNote="This is a placeholder structure only. As a Credit Representative of Vow Financial, Graham must publish the licensee-approved privacy policy and credit reporting policy. Replace this text with the approved version before launch.">
-  <p>{site.name} respects your privacy. We handle personal information in accordance with the <em>Privacy Act 1988</em> (Cth), the Australian Privacy Principles and, where relevant, the credit reporting provisions of the Act and the Privacy (Credit Reporting) Code.</p>
-  <h2>What this website collects</h2>
-  <p>When you book a consultation or send an enquiry through this website, we collect the details you provide: your name, email address, phone number, the type of appointment or topic, your preferred time and any message you choose to include. We ask you not to include sensitive information such as tax file numbers, bank account details or passwords in website forms.</p>
-  <p>The repayment estimator, checklist and “find your path” tools run in your browser. We do not store or receive what you enter in them. The checklist may save your ticks in your own browser’s local storage.</p>
-  <h2>How we use it</h2>
-  <p>We use your information to respond to your enquiry, arrange and manage your appointment, and provide the services you request. Booking details may be stored in our calendar and email systems.</p>
-  <h2>Our full privacy policy</h2>
-  <p>Our full privacy policy, including how we collect, use, disclose and store personal and credit information, how you can access or correct it, and how to make a privacy complaint, is provided by our credit licensee and will be published here.</p>
-  <h2>Contact</h2>
-  <p>Privacy questions can be directed to {site.contact.email}, {site.contact.phone}, or {fullAddress}.</p>
+<LegalPage title="Privacy Policy" description="How Graham Turnbull Financial Services collects, uses and protects your personal information." lines={['Privacy', '*policy*.']} updated="5 December 2026">
+  <p>{site.name} (“we”, “us”) respects your privacy. We handle personal information in line with the <em>Privacy Act 1988</em> (Cth) and the Australian Privacy Principles. This policy explains what this website collects, why, who helps us handle it, and how you can see, correct or delete it.</p>
+  <p><strong>The short version:</strong> we only collect what you choose to give us to answer your question or book your appointment. This website has no analytics, advertising or tracking, and we never sell your information.</p>
+
+  <h2>What we collect, and why</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>What we collect</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>You book a consultation</td><td>Name, email, phone, appointment type, meeting preference, time chosen, and any note you add</td><td>To confirm and manage your appointment, send your confirmation, and text you a reminder asking if you’re still coming</td></tr>
+      <tr><td>You send a question</td><td>Name, email, optional phone, topic and your message</td><td>To answer your question, and to send one follow-up email if you haven’t booked yet</td></tr>
+      <tr><td>You reply to one of our texts</td><td>Your mobile number and your reply</td><td>To confirm or cancel your appointment and let Graham’s office know</td></tr>
+      <tr><td>You use the website chat</td><td>The messages you type</td><td>To answer your question. Chats are not linked to your name and are not stored by us after your browser session</td></tr>
+      <tr><td>You make a privacy or unsubscribe request</td><td>Name, email or mobile, and what you ask for</td><td>To action your request</td></tr>
+      <tr><td>Any visit</td><td>Standard server logs kept by our hosting provider (such as IP address and pages requested)</td><td>To keep the website secure and working</td></tr>
+    </tbody>
+  </table></div>
+  <p>The repayment calculator, “find your path” quiz and loan checklist run entirely in your browser. We don’t receive what you enter in them.</p>
+  <p>Please don’t put sensitive details such as tax file numbers, bank account numbers or passwords in any website form or chat. If you become a client, Graham will collect the information your loan application needs directly with you, and will explain how it is handled at that time, including under our Credit Guide.</p>
+
+  <h2>Who helps us handle it</h2>
+  <p>We use a small number of trusted service providers to run this website. They handle your information only to provide their service to us:</p>
+  <ul>
+    <li><strong>Vercel</strong>: hosts this website.</li>
+    <li><strong>Google</strong>: our calendar, where appointments are stored. The map on our contact page only loads from Google if you choose to show it.</li>
+    <li><strong>Resend</strong>: sends our emails.</li>
+    <li><strong>ClickSend</strong>: sends and receives our text messages.</li>
+    <li><strong>Anthropic</strong>: powers the website chat assistant.</li>
+  </ul>
+  <p>Some of these providers store data outside Australia, mainly in the United States. We choose providers with strong security practices. We do not sell, rent or trade your personal information, and we don’t share it with anyone else unless the law requires it or you ask us to (for example, when you apply for a loan through Graham).</p>
+
+  <h2>Emails and texts we send</h2>
+  <p>We only contact you about the enquiry or booking you made: your confirmation, a reminder text before your appointment, a rebooking link if you can’t make it, and at most one follow-up email after a question. We don’t send newsletters or buy contact lists. You can opt out at any time on our <a href="/unsubscribe/">unsubscribe page</a>, by using the link in our emails, or by replying STOP or NO THANKS to a text.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We keep enquiry and booking details only as long as we need them to deal with you, and generally no longer than 2 years after our last contact, unless you become a client. Client records are kept for the periods the law requires.</p>
+
+  <h2>Keeping it safe</h2>
+  <p>This website uses HTTPS encryption. Access to our calendar, email and messaging accounts is limited to Graham’s office. Booking links in our texts only work for a cancelled booking and only fill in details you already gave us.</p>
+
+  <h2>Seeing, correcting or deleting your information</h2>
+  <p>You can ask for a copy of the information we hold about you, ask us to correct it, or ask us to delete it. Use our <a href="/data-request/">data request page</a>, call {site.contact.phone}, or email {site.contact.email}. It’s free, and we’ll respond within 30 days. We may need to confirm your identity first.</p>
+
+  <h2>Cookies</h2>
+  <p>This website doesn’t use tracking or advertising cookies. See our <a href="/cookies/">cookie policy</a> for the small amount of information your browser keeps to make forms work.</p>
+
+  <h2>Complaints</h2>
+  <p>If you have a concern about how we’ve handled your information, please contact us first using the details below and we’ll respond within 30 days. If you’re not satisfied, you can contact the Office of the Australian Information Commissioner at oaic.gov.au. You can also use our <a href="/complaints/">complaints process</a>.</p>
+
+  <h2>Contact us</h2>
+  <p>{site.name}<br />{fullAddress}<br />{site.contact.phone} · {site.contact.email}</p>
+  <p class="small muted">{site.owner} is a Credit Representative of {c.licensee}, Australian Credit Licence {c.licenseeAcl}.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We may update this policy from time to time. The latest version is always on this page, with the date it was last updated.</p>
 </LegalPage>
+<style>
+  .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 560px; }
+  th, td { text-align: left; vertical-align: top; padding: .8rem .9rem .8rem 0; border-bottom: 1px solid var(--line); }
+  th { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); font-weight: 600; }
+</style>

@@ -53,7 +53,10 @@ const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
   </section>
 
   <section class="map-section" aria-label="Map showing our Norwest office">
-    <iframe title={`Map of ${fullAddress}`} src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map-gate" data-map-gate data-src={mapSrc} data-title={`Map of ${fullAddress}`}>
+      <p class="small">The map is provided by Google, which may set its own cookies.</p>
+      <div class="map-actions"><button type="button" class="btn" data-map-show>Show map</button><a class="link" href={mapLink} target="_blank" rel="noopener">Open in Google Maps <span class="arrow" aria-hidden="true">↗</span></a></div>
+    </div>
   </section>
 </Base>
 <style>
@@ -72,9 +75,17 @@ const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
   @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
   .contact-form .btn { justify-self: start; }
   .map-section { height: clamp(320px, 45vw, 520px); filter: grayscale(1) sepia(.15) contrast(.95); }
-  .map-section iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .map-section :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .map-gate { height: 100%; display: grid; place-content: center; justify-items: center; gap: 1rem; text-align: center; background: var(--sand); padding: 1.5rem; }
+  .map-actions { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; justify-content: center; }
 </style>
 <script>
+  // Google Maps only loads (and only sets its cookies) once the visitor asks for it.
+  document.querySelector('[data-map-show]')?.addEventListener('click', () => {
+    const g = document.querySelector<HTMLElement>('[data-map-gate]')!;
+    const f = document.createElement('iframe'); f.src = g.dataset.src!; f.title = g.dataset.title!; f.referrerPolicy = 'no-referrer-when-downgrade';
+    g.replaceWith(f);
+  });
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]')!;
   (form.elements.namedItem('startedAt') as HTMLInputElement).value = String(Date.now());
   const status = form.querySelector<HTMLElement>('[data-status]')!;

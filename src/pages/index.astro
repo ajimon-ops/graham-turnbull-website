@@ -10,6 +10,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Tbc from '../components/Tbc.astro';
 import { site } from '../config/site';
 import { audiences } from '../data/content';
+import { lenders } from '../data/lenders';
 const c = site.compliance;
 const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refinancing', 'Equity release', 'Property portfolios', 'Construction loans', 'SMSF loans', 'Low doc loans', 'Commercial & equipment', 'Car loans', 'In person in Norwest', 'Phone or video'];
 ---
@@ -63,6 +64,20 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
     </div>
   </div>
 
+  <!-- ============ LENDERS ============ -->
+  <section class="lenders-band" aria-labelledby="lenders-title">
+    <div class="container lb-inner">
+      <div class="lb-head">
+        <span class="eyebrow">Lenders we work with</span>
+        <h2 id="lenders-title" class="lb-title">One conversation. <span>A panel of lenders.</span></h2>
+        <p class="small muted">Graham compares options across a panel of lenders, not a single bank. Lenders include:</p>
+      </div>
+      <ul role="list" class="lb-grid">
+        {lenders.map((l) => <li><span>{l}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
   <!-- ============ INTRO / MEET GRAHAM ============ -->
   <section class="section intro" id="intro" aria-labelledby="intro-title">
     <div class="container">
@@ -73,7 +88,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 
       <div class="intro-grid">
         <div class="intro-portrait" data-reveal="left">
-          <div class="media ratio-portrait"><img src="/graham-turnbull.jpg" alt="Graham Turnbull" width="540" height="674" loading="lazy" style="width:100%;height:100%;object-fit:cover" /></div>
+          <div class="media ratio-portrait"><img src="/graham-turnbull.jpg" alt="Graham Turnbull" width="640" height="800" loading="lazy" style="width:100%;height:100%;object-fit:cover" /></div>
           <p class="caption"><span>Graham Turnbull</span><span>{site.role}</span></p>
         </div>
         <div class="intro-copy">
@@ -224,6 +239,18 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
   /* ---------- Intro ---------- */
   .intro-statement { font-family: var(--font-display); font-weight: 650; font-size: var(--step-4); line-height: 1.02; letter-spacing: -.05em; max-width: 19ch; margin: 1.5rem 0 clamp(4rem, 8vw, 7rem); text-wrap: balance; }
   .intro-grid { display: grid; gap: 3rem; }
+  .lenders-band { padding-block: clamp(2.5rem, 6vw, 4.5rem); border-bottom: 1px solid var(--line); }
+  .lb-inner { display: grid; gap: 2rem var(--gutter); align-items: center; }
+  @media (min-width: 1080px) { .lb-inner { grid-template-columns: 4fr 7fr; } }
+  .lb-head { display: grid; gap: .9rem; justify-items: start; }
+  .lb-title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-2); line-height: 1.05; letter-spacing: -.03em; margin: 0; max-width: 18ch; }
+  .lb-title span { color: var(--gold-text); }
+  .lb-head p { margin: 0; max-width: 40ch; }
+  .lb-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+  @media (min-width: 640px) { .lb-grid { grid-template-columns: repeat(3, 1fr); } }
+  .lb-grid li { display: grid; place-items: center; min-height: 5.5rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); transition: border-color .3s, transform .3s var(--ease-out), box-shadow .3s; }
+  .lb-grid li:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(12,22,32,.08); }
+  .lb-grid span { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.15rem, 1.8vw, 1.5rem); letter-spacing: -.03em; color: var(--ink); }
   .intro-links { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2.5rem; }
   .intro-aside { display: none; }
   @media (min-width: 900px) {

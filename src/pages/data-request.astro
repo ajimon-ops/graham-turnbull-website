@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import RequestForm from '../components/RequestForm.astro';
+import { site } from '../config/site';
+---
+<LegalPage title="Data requests" description="Ask for a copy of your information, or ask us to correct or delete it." lines={['Data', '*requests*.']}>
+  <p>Ask for a copy of the information we hold about you, or ask us to correct or delete it. It’s free, and we’ll respond within 30 days.</p>
+  <RequestForm kind="privacy" />
+  <h2>What happens next</h2>
+  <ul>
+    <li>You’ll get an email confirming we’ve received your request.</li>
+    <li>We may contact you to confirm it’s you before sending or changing anything.</li>
+    <li>If you ask us to delete your information, we’ll remove your enquiry and booking details. If you’re a client, some records must be kept for the periods the law requires, and we’ll tell you what we kept and why.</li>
+  </ul>
+  <p>Prefer to talk? Call {site.contact.phone} or email {site.contact.email}. See our <a href="/privacy/">privacy policy</a> for more.</p>
+</LegalPage>

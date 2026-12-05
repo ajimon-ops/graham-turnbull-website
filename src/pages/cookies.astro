@@ -1,0 +1,38 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { site } from '../config/site';
+---
+<LegalPage title="Cookie Policy" description="This website uses no tracking or advertising cookies. Here is the small amount of information your browser keeps to make forms work." lines={['Cookie', '*policy*.']} updated="5 December 2026">
+  <p><strong>The short version:</strong> this website sets no cookies, and has no analytics, advertising or tracking. That’s why you don’t see a cookie banner.</p>
+
+  <h2>What this website keeps in your browser</h2>
+  <p>To make a few features work, your own browser keeps some information on your device. It is never sent to us for tracking, and you can clear it at any time.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th>What it does</th><th>How long</th></tr></thead>
+    <tbody>
+      <tr><td>Booking draft</td><td>Remembers what you’ve typed in the booking form, so a refresh doesn’t wipe it</td><td>24 hours, or until you book</td></tr>
+      <tr><td>Enquiry link</td><td>If you came from our follow-up email, stops us sending that follow-up once you book</td><td>Until you book</td></tr>
+      <tr><td>Rebooking link</td><td>Fills in your details when you rebook from our text</td><td>This browser tab only</td></tr>
+      <tr><td>Loan checklist ticks</td><td>Remembers which documents you’ve ticked off</td><td>Until you clear them</td></tr>
+      <tr><td>Chat conversation</td><td>Keeps your chat open as you move between pages</td><td>This browser tab only</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Third-party content</h2>
+  <p>The map on our contact page comes from Google Maps, and only loads if you choose to show it. Google may then set its own cookies under <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>. Links to our social media pages take you to those sites, which have their own policies.</p>
+
+  <h2>Why there’s no cookie banner</h2>
+  <p>Banners are for sites that use non-essential cookies such as analytics or advertising. We don’t. If that ever changes, we’ll ask for your consent first and update this page.</p>
+
+  <h2>Controlling it yourself</h2>
+  <p>You can clear or block site storage in your browser settings. The site still works; forms just won’t remember a draft.</p>
+
+  <h2>Questions</h2>
+  <p>Call {site.contact.phone} or email {site.contact.email}. See also our <a href="/privacy/">privacy policy</a>.</p>
+</LegalPage>
+<style>
+  .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 520px; }
+  th, td { text-align: left; vertical-align: top; padding: .8rem .9rem .8rem 0; border-bottom: 1px solid var(--line); }
+  th { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); font-weight: 600; }
+</style>

@@ -47,16 +47,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     nudgeId = (await sendMailId({
       to: email, replyTo: r.notify, scheduledAt: new Date(Date.now() + NUDGE_HOURS * 3600e3),
       subject: `Still keen for that free chat, ${first}?`,
-      text: `Hi ${first},\n\nJust following up on your question. A free chat with Graham is the quickest way to a clear answer for your situation. Pick a time that suits you:\n${nudgeUrl('')}\n\nOr call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}`,
-      html: layout(`Still keen for that free chat, ${first}?`, [], `Just following up on your question. A <strong>free chat with Graham</strong> is the quickest way to a clear answer for your situation.<br><br><a href="${esc(nudgeUrl(''))}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Or call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone}`),
+      text: `Hi ${first},\n\nJust following up on your question. A free chat with Graham is the quickest way to a clear answer for your situation. Pick a time that suits you:\n${nudgeUrl('')}\n\nOr call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}\n\nUnsubscribe: ${origin}/unsubscribe/`,
+      html: layout(`Still keen for that free chat, ${first}?`, [], `Just following up on your question. A <strong>free chat with Graham</strong> is the quickest way to a clear answer for your situation.<br><br><a href="${esc(nudgeUrl(''))}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Or call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone} · <a href="${origin}/unsubscribe/" style="color:#77706a">Unsubscribe</a>`),
     })) || '';
   } catch (e) { console.error('[contact] nudge', e); }
   const bookUrl = nudgeUrl(nudgeId);
+  const unsubUrl = `${origin}/unsubscribe/${nudgeId ? `?e=${encodeURIComponent(nudgeId)}` : ''}`;
   await sendMail({
     to: email, replyTo: r.notify,
     subject: `Thanks for your question, ${first}`,
-    text: `Hi ${first},\n\nThanks for your question. Graham's office will come back to you on it soon.\n\nThe quickest way to a clear answer for your situation is a free chat with Graham. Pick a time that suits you:\n${bookUrl}\n\nRather talk now? Call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}`,
-    html: layout(`Thanks for your question, ${first}`, [], `Graham’s office will come back to you on it soon.<br><br>The quickest way to a clear answer for your situation is a <strong>free chat with Graham</strong>.<br><br><a href="${esc(bookUrl)}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Rather talk now? Call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone}`),
+    text: `Hi ${first},\n\nThanks for your question. Graham's office will come back to you on it soon.\n\nThe quickest way to a clear answer for your situation is a free chat with Graham. Pick a time that suits you:\n${bookUrl}\n\nRather talk now? Call ${site.contact.phone} (Mon to Fri, 9am to 5pm).\n\n${site.name}\n\nDon't want a follow-up email? ${unsubUrl}`,
+    html: layout(`Thanks for your question, ${first}`, [], `Graham’s office will come back to you on it soon.<br><br>The quickest way to a clear answer for your situation is a <strong>free chat with Graham</strong>.<br><br><a href="${esc(bookUrl)}" style="display:inline-block;background:#16191c;color:#fff;text-decoration:none;padding:12px 22px;font-size:15px">Pick a time that suits you</a><br><br>Rather talk now? Call <a href="${site.contact.phoneHref}" style="color:#16191c">${site.contact.phone}</a> (Mon to Fri, 9am to 5pm).`, `${site.name} · ${site.contact.phone} · <a href="${esc(unsubUrl)}" style="color:#77706a">Don’t want a follow-up? Unsubscribe</a>`),
   });
   return json({ status: 'sent' });
 };

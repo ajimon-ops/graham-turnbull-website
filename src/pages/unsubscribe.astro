@@ -1,0 +1,15 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import RequestForm from '../components/RequestForm.astro';
+import { site } from '../config/site';
+---
+<LegalPage title="Unsubscribe" description="Stop follow-up emails and texts from Graham Turnbull Financial Services." lines={['Unsubscribe', '*anytime*.']}>
+  <p>Enter the email or mobile number we have for you and we’ll stop sending you follow-up emails and texts. If you came here from a link in one of our emails, the follow-up has already been cancelled.</p>
+  <RequestForm kind="unsubscribe" />
+  <h2>Other ways to opt out</h2>
+  <ul>
+    <li>Reply <strong>STOP</strong> or <strong>NO THANKS</strong> to any of our texts.</li>
+    <li>Call {site.contact.phone} or email {site.contact.email}.</li>
+  </ul>
+  <p>If you have an upcoming appointment, we may still send the confirmation and reminder for it, unless you tell us not to. Want your information deleted as well? Use our <a href="/data-request/">data request page</a>.</p>
+</LegalPage>

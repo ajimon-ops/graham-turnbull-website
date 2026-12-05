@@ -1,0 +1,81 @@
+---
+/** Form for privacy requests and unsubscribes. Posts to /api/request/. */
+interface Props { kind: 'privacy' | 'unsubscribe' }
+const { kind } = Astro.props;
+---
+<form class="req-form" data-req-form data-kind={kind} novalidate>
+  <input type="hidden" name="startedAt" value="" />
+  <input type="hidden" name="ref" value="" />
+  <div class="hp" aria-hidden="true"><label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label></div>
+  {kind === 'privacy' ? (
+    <div class="field" data-field="kind"><label for="r-kind">What would you like us to do?</label>
+      <select class="select" id="r-kind" name="kind" required>
+        <option value="">Please choose</option>
+        <option value="copy">Send me a copy of my information</option>
+        <option value="correct">Correct my information</option>
+        <option value="delete">Delete my information</option>
+        <option value="other">Something else about my privacy</option>
+      </select><p class="field-error" data-err="kind"></p></div>
+  ) : <input type="hidden" name="kind" value="unsubscribe" />}
+  {kind === 'privacy' && <div class="field" data-field="name"><label for="r-name">Your name</label><input class="input" id="r-name" name="name" autocomplete="name" maxlength="100" /><p class="field-error" data-err="name"></p></div>}
+  <div class="two">
+    <div class="field" data-field="email"><label for="r-email">Email we have for you</label><input class="input" id="r-email" name="email" type="email" autocomplete="email" maxlength="254" /><p class="field-error" data-err="email"></p></div>
+    <div class="field" data-field="phone"><label for="r-phone">Mobile we have for you <span class="muted">(optional)</span></label><input class="input" id="r-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" /><p class="field-error" data-err="phone"></p></div>
+  </div>
+  {kind === 'privacy' && <div class="field"><label for="r-details">Anything else we should know? <span class="muted">(optional)</span></label><textarea class="textarea" id="r-details" name="details" maxlength="1500"></textarea><p class="hint">Please don’t include tax file numbers, account numbers or passwords.</p></div>}
+  <div class="form-status" data-status hidden role="status"></div>
+  <button type="submit" class="btn" data-submit><span data-label>{kind === 'privacy' ? 'Send request' : 'Unsubscribe me'}</span> <span class="arrow" aria-hidden="true">→</span></button>
+</form>
+<style>
+  .req-form { display: grid; gap: 1.75rem; max-width: 640px; margin-top: 2rem; }
+  .two { display: grid; gap: 1.75rem var(--gutter); }
+  @media (min-width: 640px) { .two { grid-template-columns: 1fr 1fr; } }
+  .req-form .btn { justify-self: start; }
+</style>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-req-form]').forEach((form) => {
+    const kind = form.dataset.kind;
+    const f = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    f('startedAt').value = String(Date.now());
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const val = (n: string) => (f(n)?.value ?? '').trim();
+    const setErr = (k: string, m: string) => { const e = form.querySelector(`[data-err="${k}"]`); if (e) e.textContent = m; form.querySelector(`[data-field="${k}"]`)?.classList.toggle('has-error', !!m); form.querySelector(`[name="${k}"]`)?.setAttribute('aria-invalid', m ? 'true' : 'false'); };
+    const show = (ok: boolean, text: string) => { status.dataset.kind = ok ? 'ok' : 'error'; status.textContent = text; status.hidden = false; };
+    async function send(payload: Record<string, unknown>) {
+      if (document.querySelector('meta[name="gt-preview"]')) return { state: 'demo' } as const;
+      const res = await fetch('/api/request/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+      const j = await res.json().catch(() => ({}));
+      if (res.status === 422 && j.errors) return { state: 'invalid', errors: j.errors } as const;
+      if (!res.ok) return { state: 'error', msg: j.error } as const;
+      return { state: j.status } as const;
+    }
+    const done = (state: string) => {
+      if (state === 'demo') return show(false, 'This form isn’t connected yet. Please call 1300 686 877 or email admin@gtfinancialservices.com.au.');
+      show(true, kind === 'unsubscribe' ? 'Done. You’ve been unsubscribed, and we won’t send you any more follow-up emails or texts.' : 'Thanks. We’ve received your request and will respond within 30 days. Check your inbox for a confirmation.');
+      form.reset(); f('startedAt').value = String(Date.now());
+    };
+    // One-click unsubscribe from an email link (?e=<id>)
+    const ref = new URLSearchParams(location.search).get('e') || '';
+    if (kind === 'unsubscribe' && /^[a-z0-9-]{8,64}$/i.test(ref)) {
+      f('ref').value = ref;
+      send({ kind: 'unsubscribe', ref, startedAt: '0' }).then((r) => { if (r.state === 'sent') show(true, 'Done. Our follow-up email to you has been cancelled. To stop texts too, enter your mobile below.'); }).catch(() => {});
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); status.hidden = true;
+      form.querySelectorAll('[data-err]').forEach((x) => (x.textContent = ''));
+      let ok = true;
+      if (kind === 'privacy' && !val('kind')) { setErr('kind', 'Please choose what you’d like us to do.'); ok = false; }
+      if (kind === 'privacy' && val('name').length < 2) { setErr('name', 'Please enter your name.'); ok = false; }
+      if (!val('email') && !val('phone')) { setErr('email', 'Please enter the email or mobile we have for you.'); ok = false; }
+      if (!ok) return;
+      const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!; btn.disabled = true;
+      try {
+        const r = await send({ kind: val('kind'), name: val('name'), email: val('email'), phone: val('phone'), details: val('details'), ref: val('ref'), company: val('company'), startedAt: val('startedAt') });
+        if (r.state === 'invalid') Object.entries(r.errors).forEach(([k, v]) => setErr(k, String(v)));
+        else if (r.state === 'error') show(false, r.msg || 'Something went wrong. Please call 1300 686 877.');
+        else done(r.state);
+      } catch { show(false, 'Something went wrong. Please call 1300 686 877.'); }
+      btn.disabled = false;
+    });
+  });
+</script>
