@@ -234,17 +234,11 @@ import { site, fullAddress } from '../config/site';
   .review dd { margin: 0; overflow-wrap: anywhere; }
   .rv { display: grid; gap: 1rem; }
   :global(.rv-card) { border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); padding: 1.5rem; }
-  :global(.rv-appt) { background: var(--navy); border-color: var(--navy); color: var(--ivory); }
   :global(.rv-h) { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--stone); margin: 0 0 .75rem; }
-  :global(.rv-appt .rv-h) { color: var(--gold-soft); }
-  :global(.rv-title) { font-size: var(--step-1); font-weight: 600; line-height: 1.25; margin: 0 0 1rem; }
   :global(.rv-list) { margin: 0; display: grid; gap: .9rem; }
   :global(.rv-list > div) { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: baseline; }
   :global(.rv-list dt) { font-size: .8rem; color: var(--stone); }
-  :global(.rv-appt .rv-list dt) { color: var(--stone-light); }
   :global(.rv-list dd) { margin: 0; overflow-wrap: anywhere; }
-  :global(.rv-appt .rv-list > div + div) { border-top: 1px solid var(--line-inverse); padding-top: .9rem; }
-  @media (min-width: 700px) { .rv { grid-template-columns: 1fr 1fr; } }
   .summary { padding: 2rem; }
   .sum-list { margin-top: 1.5rem; }
   .sum-list > div { padding: 1rem 0; border-bottom: 1px solid var(--line-inverse); }
@@ -313,6 +307,13 @@ import { site, fullAddress } from '../config/site';
   const refParam = new URLSearchParams(location.search).get('e');
   try { if (refParam && /^[a-z0-9-]{8,64}$/i.test(refParam)) localStorage.setItem(REF_KEY, refParam); } catch {}
   const enquiryRef = () => { try { return localStorage.getItem(REF_KEY) || ''; } catch { return ''; } };
+
+  // ?r= comes from the rebook text sent after a NO reply: fill in their details so they only pick a time.
+  const REBOOK_KEY = 'gt-rebook';
+  const rebookParam = new URLSearchParams(location.search).get('r');
+  try { if (rebookParam && /^[a-z0-9_]{1,1024}$/i.test(rebookParam)) sessionStorage.setItem(REBOOK_KEY, rebookParam); } catch {}
+  const rebookRef = () => { try { return sessionStorage.getItem(REBOOK_KEY) || ''; } catch { return ''; } };
+  let rebooking = false;
 
   // Preselect type from ?type=
   const pre = new URLSearchParams(location.search).get('type');
@@ -492,18 +493,13 @@ import { site, fullAddress } from '../config/site';
   }
   function renderReview() {
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-    const t = appointmentTypes.find((x) => x.id === val('type'))!;
-    const m = meetingModes.find((x) => x.id === val('mode'))!;
     const item = (k: string, v: string) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
     $('[data-review]').innerHTML =
-      `<section class="rv-card rv-appt"><p class="rv-h">Appointment</p>` +
-        `<p class="rv-title">${esc(t.label)}</p>` +
-        `<dl class="rv-list">${item('When', `${fmtWhen(selectedStart)} (Sydney time)`)}${item('Length', `${t.minutes} minutes`)}${item('Meeting', m.label)}</dl></section>` +
       `<section class="rv-card"><p class="rv-h">Your details</p>` +
         `<dl class="rv-list">${item('Name', val('name'))}${item('Email', val('email'))}${item('Phone', val('phone'))}${val('message') ? item('Notes', val('message')) : ''}</dl></section>`;
   }
 
-  root.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (validate(step)) go(step + 1); }));
+  root.querySelectorAll('[data-next]').forEach((b) => b.addEventListener('click', () => { if (!validate(step)) return; if (rebooking && step === 2 && validate(3)) { clearErrs(); go(4); } else go(step + 1); }));
   root.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => go(step - 1)));
   form.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
@@ -536,7 +532,7 @@ import { site, fullAddress } from '../config/site';
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
     clearDraft();
-    if (mode !== 'demo') { try { localStorage.removeItem(REF_KEY); } catch {} }
+    if (mode !== 'demo') { try { localStorage.removeItem(REF_KEY); sessionStorage.removeItem(REBOOK_KEY); } catch {} }
     showConfirm(status, emailed);
     showDone(status, emailed, texted);
   });
@@ -567,7 +563,7 @@ import { site, fullAddress } from '../config/site';
     const t = appointmentTypes.find((x) => x.id === val('type'))!;
     const m = meetingModes.find((x) => x.id === val('mode'))!;
     const head = {
-      confirmed: ['Booking confirmed', `Thanks${first ? ', ' + first : ''}. You’re booked in.`],
+      confirmed: rebooking ? ['Rebooked', `Thanks for rescheduling${first ? ', ' + first : ''}. You’re booked in again.`] : ['Booking confirmed', `Thanks${first ? ', ' + first : ''}. You’re booked in.`],
       requested: ['Request received', `Thanks${first ? ', ' + first : ''}. We’ve got your request.`],
       demo: ['Preview only: nothing was sent', 'This is how a confirmed booking will look.'],
     }[status];
@@ -629,5 +625,25 @@ import { site, fullAddress } from '../config/site';
   });
 
   updateSummary();
-  restoreDraft();
+  async function prefillRebook(): Promise<boolean> {
+    const ref = rebookRef(); if (!ref || PREVIEW) return false;
+    try {
+      const res = await fetch(`/api/rebook/?r=${encodeURIComponent(ref)}`, { headers: { accept: 'application/json' } });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.found) return false;
+      restoring = true;
+      (['name', 'email', 'phone'] as const).forEach((f) => { if (typeof d[f] === 'string' && d[f]) (form.elements.namedItem(f) as HTMLInputElement).value = d[f]; });
+      (['type', 'mode'] as const).forEach((f) => {
+        if (f === 'type' && pre) return; // a ?type= link wins
+        const r = d[f] && form.querySelector<HTMLInputElement>(`input[name="${f}"][value="${CSS.escape(d[f])}"]`); if (r) r.checked = true;
+      });
+      (form.elements.namedItem('consent') as HTMLInputElement).checked = true; // they agreed when they first booked
+      rebooking = true;
+      updateSummary();
+      restoring = false;
+      if (val('type')) go(2); // straight to picking a new time
+      return true;
+    } catch { restoring = false; return false; }
+  }
+  prefillRebook().then((done) => { if (!done) restoreDraft(); });
 </script>

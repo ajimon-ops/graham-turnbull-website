@@ -18,7 +18,8 @@ Object.assign(process.env, {
   RESEND_API_KEY: '', EMAIL_FROM: '', NOTIFY_EMAIL: '',
 });
 
-type Ev = { id: string; start: string; end: string; created: string; summary?: string; description?: string };
+type Ev = { id: string; start: string; end: string; created: string; summary?: string; description?: string; props?: Record<string, string> };
+const gone: Ev[] = []; // Google still returns deleted events by id, with status 'cancelled'
 const sms: any[] = [];
 const mails: any[] = [];
 const cancels: string[] = [];
@@ -38,7 +39,7 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
   if (url.includes('/events') && init?.method === 'POST') {
     const b = JSON.parse(String(init.body));
     if (insertGate) await insertGate; // let both servers pass the free/busy check first
-    const ev: Ev = { id: `ev${++n}`, start: b.start.dateTime, end: b.end.dateTime, created: '2026-12-04T00:00:00.000Z', summary: b.summary, description: b.description }; // identical created time: worst case
+    const ev: Ev = { id: `ev${++n}`, start: b.start.dateTime, end: b.end.dateTime, created: '2026-12-04T00:00:00.000Z', summary: b.summary, description: b.description, props: b.extendedProperties?.private }; // identical created time: worst case
     events.push(ev);
     return ok({ id: ev.id, htmlLink: '' });
   }
@@ -46,11 +47,13 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
     const id = decodeURIComponent(url.split('/events/')[1]); const e = events.find((x) => x.id === id)!; Object.assign(e, JSON.parse(String(init.body))); return ok(e);
   }
   if (url.includes('/events/') && (!init?.method || init.method === 'GET')) {
-    const id = decodeURIComponent(url.split('/events/')[1]); const e = events.find((x) => x.id === id);
-    return e ? ok({ id: e.id, summary: e.summary, description: e.description, status: 'confirmed', start: { dateTime: e.start }, extendedProperties: { private: { source: 'website' } } }) : new Response('{}', { status: 404 });
+    const id = decodeURIComponent(url.split('/events/')[1]); const e = events.find((x) => x.id === id); const d = gone.find((x) => x.id === id);
+    const out = e || d;
+    return out ? ok({ id: out.id, summary: out.summary, description: out.description, status: e ? 'confirmed' : 'cancelled', start: { dateTime: out.start }, extendedProperties: { private: out.props ?? { source: 'website' } } }) : new Response('{}', { status: 404 });
   }
   if (url.includes('/events/') && init?.method === 'DELETE') {
     const id = decodeURIComponent(url.split('/events/')[1]);
+    gone.push(...events.filter((e) => e.id === id));
     events = events.filter((e) => e.id !== id);
     return new Response(null, { status: 204 });
   }
@@ -117,13 +120,22 @@ check('YES reply marks the calendar event confirmed', /^✅ Confirmed · /.test(
 await post('+61400000000', 'No sorry');
 check('NO reply deletes the booking so the slot is free', !events.some((e) => e.id === evId));
 const back = sms[sms.length - 1];
-check('NO reply texts back a rebook link', back !== txt && back.to === '+61400000000' && /No worries, erin\. Pick a time later that suits you here: .*\/book\/ Not interested anymore\? Just reply NO THANKS/.test(back.body), back?.body);
+check('NO reply texts back a rebook link', back !== txt && back.to === '+61400000000' && /No worries, erin\. Pick a time later that suits you here: .*\/book\/\?r=\w+ Not interested anymore\? Just reply NO THANKS/.test(back.body), back?.body);
 await reply.POST({ request: new Request('http://x/api/sms-reply/', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ from: '+61400000000', body: 'No thanks', custom_string: back.custom_string }).toString() }) } as any);
 check('NO THANKS to the rebook text tells the owner', back.custom_string === evId + '_rb' && mails.some((m) => /^Booking reply: .*isn't interested anymore/.test(m.subject)));
 check('every text comes from the one dedicated number', sms.length >= 2 && sms.every((m) => m.from === '+61400111222'), sms.map((m) => m.from).join(','));
 check('owner told the rebook link was sent', mails.some((m) => /texted them a link/.test(m.text)));
 check('owner emailed about the reply', mails.some((m) => /^Booking reply: .*can't make it/.test(m.subject)));
 check('YES alert subject starts with Booking reply', mails.some((m) => /^Booking reply: .*confirmed/.test(m.subject)));
+
+// 4b: the rebook link opens the form with their details filled in, but only for a cancelled booking
+const rebookApi = await import('../src/server/api/rebook.ts');
+const rebookGet = (r: string) => rebookApi.GET({ url: new URL(`http://x/api/rebook/?r=${r}`), clientAddress: '9.9.9.9' } as any);
+const rbRes = await rebookGet(evId); const rbJson = await rbRes.json();
+check('rebook link returns their details', rbRes.status === 200 && rbJson.name === 'erin' && rbJson.email && rbJson.phone && rbJson.type === 'general' && rbJson.mode === 'phone', JSON.stringify(rbJson));
+const live = events[0];
+check('rebook link refuses a booking that is still live', (await rebookGet(live.id)).status === 404);
+check('rebook link refuses a made-up id', (await rebookGet("nope12345")).status === 404);
 
 // 5: booking from the enquiry email link cancels the 2-day follow-up
 const s4 = slots[10].start;

@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (no && smsConfig()) {
       const first = (/Name: (.+)/.exec(ev.description || '')?.[1] || '').trim().split(/\s+/)[0];
       const to = toAuMobile(booked) || from;
-      const link = `${new URL(request.url).origin}/book/`;
+      const link = `${new URL(request.url).origin}/book/?r=${id}`; // opens the form with their details filled in
       try {
         rebookSent = !!(await scheduleSms({ to, at: new Date(), ref: `${id}_rb`, body: `No worries${first ? `, ${first}` : ''}. Pick a time later that suits you here: ${link} Not interested anymore? Just reply NO THANKS. - GT Financial Services` }));
       } catch (e) { console.error('[sms-reply] rebook text', e); }

@@ -43,7 +43,7 @@ export async function freeBusy(c: Creds, timeMin: Date, timeMax: Date): Promise<
   return cal.busy ?? [];
 }
 
-export async function createEvent(c: Creds, ev: { start: string; end: string; summary: string; description: string; location?: string; bookingId: string }) {
+export async function createEvent(c: Creds, ev: { start: string; end: string; summary: string; description: string; location?: string; bookingId: string; type?: string; mode?: string }) {
   const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.calendarId)}/events`, {
     method: 'POST',
     headers: { authorization: `Bearer ${await token(c)}`, 'content-type': 'application/json' },
@@ -53,7 +53,7 @@ export async function createEvent(c: Creds, ev: { start: string; end: string; su
       location: ev.location,
       start: { dateTime: ev.start, timeZone: 'Australia/Sydney' },
       end: { dateTime: ev.end, timeZone: 'Australia/Sydney' },
-      extendedProperties: { private: { bookingId: ev.bookingId, source: 'website' } },
+      extendedProperties: { private: { bookingId: ev.bookingId, source: 'website', ...(ev.type ? { type: ev.type } : {}), ...(ev.mode ? { mode: ev.mode } : {}) } },
       reminders: { useDefault: true },
     }),
   });

@@ -11,7 +11,7 @@ const apiRoutes = {
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
       if (STATIC) return;
-      for (const r of ['availability', 'book', 'contact', 'sms-reply', 'chat']) injectRoute({ pattern: `/api/${r}`, entrypoint: `./src/server/api/${r}.ts` });
+      for (const r of ['availability', 'book', 'contact', 'sms-reply', 'chat', 'rebook']) injectRoute({ pattern: `/api/${r}`, entrypoint: `./src/server/api/${r}.ts` });
     },
   },
 };

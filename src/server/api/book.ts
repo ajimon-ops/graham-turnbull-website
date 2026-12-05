@@ -59,7 +59,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       const busy = await freeBusy(g, sydneyToUtc(today, '00:00'), sydneyToUtc(addDays(today, availability.horizonDays + 1), '00:00'));
       if (!isSlotOffered(type, start, busy)) return json({ error: 'Sorry, that time is no longer available. Please choose another.', code: 'slot_taken' }, 409);
       const created = await createEvent(g, {
-        start, end, bookingId, location,
+        start, end, bookingId, location, type, mode,
         summary: `${t!.label}: ${name}`,
         description: `Booked via website\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMeeting: ${m!.label}\n\nNotes:\n${message || '—'}\n\nBooking ID: ${bookingId}`,
       });
