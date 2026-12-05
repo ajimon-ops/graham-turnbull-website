@@ -32,12 +32,7 @@ const personSchema = {
   <section class="section-tight">
     <div class="container about-grid">
       <div class="about-portrait">
-        <div class="media ratio-portrait portrait-placeholder">
-          <div>
-            <div class="pp-mark" aria-hidden="true">GT</div>
-            <p class="small" style="margin-top:1rem"><Tbc label="Professional portrait of Graham to be supplied" /></p>
-          </div>
-        </div>
+        <div class="media ratio-portrait"><img src="/graham-turnbull.jpg" alt="Graham Turnbull" width="540" height="674" loading="lazy" style="width:100%;height:100%;object-fit:cover" /></div>
         <p class="caption"><span>{site.owner}</span><span>Norwest, NSW</span></p>
       </div>
       <div class="about-story">
@@ -51,9 +46,8 @@ const personSchema = {
           <div><dt>Role</dt><dd>{site.role}</dd></div>
           <div><dt>Office</dt><dd>Nexus Building, Norwest NSW</dd></div>
           <div><dt>Licensing</dt><dd>Credit Representative of {c.licensee}, Australian Credit Licence {c.licenseeAcl}</dd></div>
-          <div><dt>Credit Rep. No.</dt><dd>{c.creditRepNumber ?? <Tbc label="to confirm" />}</dd></div>
-          <div><dt>Experience</dt><dd>{site.pendingClaims.yearsExperience ?? <Tbc label="years in finance to confirm" />}</dd></div>
-          <div><dt>Qualifications &amp; memberships</dt><dd><Tbc label="e.g. Cert IV / Diploma, MFAA or FBAA — to confirm" /></dd></div>
+          {c.creditRepNumber && <div><dt>Credit Rep. No.</dt><dd>{c.creditRepNumber}</dd></div>}
+          {site.pendingClaims.yearsExperience && <div><dt>Experience</dt><dd>{site.pendingClaims.yearsExperience}</dd></div>}
         </dl>
       </div>
     </div>

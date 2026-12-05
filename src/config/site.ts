@@ -16,7 +16,7 @@ export const site = {
   url: (import.meta.env.PUBLIC_SITE_URL as string | undefined) ?? 'https://gtfinancialservices.com.au',
 
   /** Show visible "To confirm" markers for unverified details. Turn off only once all are resolved. */
-  showPlaceholders: (import.meta.env.PUBLIC_SHOW_PLACEHOLDERS ?? 'true') !== 'false',
+  showPlaceholders: import.meta.env.PUBLIC_SHOW_PLACEHOLDERS === 'true',
 
   name: 'Graham Turnbull Financial Services',
   shortName: 'GT Financial Services', // VERIFIED trading name on live site
@@ -61,7 +61,7 @@ export const site = {
 
   /** Claims that appear on the current site but are unverified or inconsistent. Do not publish without confirmation. */
   pendingClaims: {
-    yearsExperience: null as string | null, // live site says "over 16 years" — confirm
+    yearsExperience: "More than 16 years" as string | null, // confirmed by AJ, 5 Dec 2026
   },
 } as const;
 

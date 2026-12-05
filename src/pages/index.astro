@@ -73,12 +73,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
 
       <div class="intro-grid">
         <div class="intro-portrait" data-reveal="left">
-          <div class="media ratio-portrait portrait-placeholder">
-            <div>
-              <div class="pp-mark" aria-hidden="true">GT</div>
-              <p class="small" style="margin-top:1rem"><Tbc label="Portrait of Graham to be supplied" /></p>
-            </div>
-          </div>
+          <div class="media ratio-portrait"><img src="/graham-turnbull.jpg" alt="Graham Turnbull" width="540" height="674" loading="lazy" style="width:100%;height:100%;object-fit:cover" /></div>
           <p class="caption"><span>Graham Turnbull</span><span>{site.role}</span></p>
         </div>
         <div class="intro-copy">
@@ -86,7 +81,7 @@ const stripItems = ['Home loans', 'First home buyers', 'Investment loans', 'Refi
           <div class="stack body-l" style="--stack:1.2rem;margin-top:1.5rem">
             <p data-reveal>I’m a mortgage broker and finance strategist based in Norwest, in Sydney’s Hills district. I help first home buyers, families and property investors understand their options and put the right finance in place for what comes next.</p>
             <p data-reveal class="muted">My particular focus is long-term strategy: how a loan is structured today can shape what’s possible in five or ten years. I take the time to explain it properly, and I stay in touch long after settlement.</p>
-            <p data-reveal class="small muted">Experience: <Tbc label="years in finance to confirm" /></p>
+            {site.pendingClaims.yearsExperience && <p data-reveal class="small muted">Experience: {site.pendingClaims.yearsExperience}</p>}
           </div>
           <div class="intro-links" data-reveal>
             <a class="link" href="/about/">More about Graham <span class="arrow" aria-hidden="true">→</span></a>
