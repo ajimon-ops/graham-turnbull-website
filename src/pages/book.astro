@@ -70,9 +70,14 @@ import { site, fullAddress } from '../config/site';
             <p class="small muted" style="margin-top:-1rem;margin-bottom:1.5rem">All times are Sydney time (AEDT/AEST).</p>
             <div class="loading" data-loading hidden><span class="spinner" aria-hidden="true"></span> Finding available times…</div>
             <p class="form-status" data-kind="error" data-avail-error hidden></p>
-            <div class="dates-wrap">
-              <div class="dates" role="radiogroup" aria-label="Available dates" data-dates></div>
+            <div class="dates-shell">
+              <button type="button" class="dates-arrow prev" data-dates-prev aria-label="Earlier dates" hidden>‹</button>
+              <div class="dates-wrap" data-dates-wrap data-lenis-prevent>
+                <div class="dates" role="radiogroup" aria-label="Available dates" data-dates></div>
+              </div>
+              <button type="button" class="dates-arrow next" data-dates-next aria-label="Later dates" hidden>›</button>
             </div>
+            <p class="dates-hint" data-dates-hint hidden>Swipe for more dates →</p>
             <div class="times-head" data-times-head hidden><span data-times-label></span></div>
             <div class="times" role="radiogroup" aria-label="Available times" data-times></div>
             <p class="field-error" data-err="start"></p>
@@ -209,8 +214,18 @@ import { site, fullAddress } from '../config/site';
   .seg input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
   .seg input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
   .step-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.5rem; }
-  .dates-wrap { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: thin; }
-  .dates { display: flex; gap: .5rem; padding-bottom: .75rem; width: max-content; }
+  /* Fieldsets default to min-width: min-content, which let the date row stretch the whole step off-screen on phones */
+  .step, .sub-fieldset { min-width: 0; max-width: 100%; }
+  .book-grid > * { min-width: 0; }
+  .dates-shell { position: relative; min-width: 0; }
+  .dates-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scroll-snap-type: x proximity; scrollbar-width: none; scroll-padding-inline: .25rem; }
+  .dates-wrap::-webkit-scrollbar { display: none; }
+  .dates { display: flex; gap: .5rem; padding: .1rem .1rem .75rem; width: max-content; }
+  :global(.date-btn) { scroll-snap-align: start; }
+  .dates-arrow { position: absolute; top: calc(50% - .375rem); transform: translateY(-50%); z-index: 2; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font-size: 1.5rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(12,22,32,.12); cursor: pointer; }
+  .dates-arrow.prev { left: -.5rem; } .dates-arrow.next { right: -.5rem; }
+  .dates-hint { font-size: .8rem; color: var(--stone); margin: .25rem 0 0; }
+  @media (min-width: 700px) { .dates-hint { display: none; } }
   :global(.date-btn) { display: grid; place-items: center; gap: .15rem; width: 4.6rem; padding: .9rem 0; border: 1px solid var(--line-strong); transition: background .3s, color .3s, border-color .3s; flex: none; }
   :global(.date-btn .d-dow) { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); }
   :global(.date-btn .d-num) { font-family: var(--font-display); font-weight: 620; font-size: 1.8rem; line-height: 1; }
@@ -220,6 +235,7 @@ import { site, fullAddress } from '../config/site';
   :global(.date-btn[aria-checked='true'] .d-dow), :global(.date-btn[aria-checked='true'] .d-mon) { color: var(--stone-light); }
   .times-head { margin: 2rem 0 1rem; font-size: .85rem; font-weight: 520; }
   .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .5rem; }
+  @media (max-width: 480px) { .times { grid-template-columns: repeat(3, 1fr); } :global(.time-btn) { min-height: 3rem; } }
   :global(.time-btn) { min-height: 3rem; border: 1px solid var(--line-strong); font-size: .95rem; font-variant-numeric: tabular-nums; transition: background .3s, color .3s, border-color .3s; }
   :global(.time-btn:hover) { border-color: var(--ink); }
   :global(.time-btn[aria-checked='true']) { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
@@ -228,10 +244,15 @@ import { site, fullAddress } from '../config/site';
   @keyframes spin { to { transform: rotate(360deg); } }
   .fields { display: grid; gap: 1.75rem var(--gutter); }
   @media (min-width: 700px) { .fields { grid-template-columns: 1fr 1fr; } .fields .full, .fields [data-field='name'] { grid-column: 1 / -1; } }
-  .review { border-top: 1px solid var(--line); }
-  .review > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-  .review dt { font-size: .8rem; color: var(--stone); letter-spacing: .04em; }
-  .review dd { margin: 0; overflow-wrap: anywhere; }
+  /* Rows are injected with innerHTML, so these need :global to apply */
+  .review { margin: 0; border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); padding: .25rem 1.5rem; box-shadow: 0 10px 30px rgba(12,22,32,.05); }
+  .review :global(> div) { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; align-items: baseline; padding: 1.05rem 0; }
+  .review :global(> div + div) { border-top: 1px solid var(--line); }
+  .review :global(dt) { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--stone); }
+  .review :global(dd) { margin: 0; overflow-wrap: anywhere; font-weight: 560; font-size: 1.05rem; color: var(--ink); }
+  @media (max-width: 480px) { .review :global(> div) { grid-template-columns: 1fr; gap: .3rem; } }
+  /* Author display rules beat the hidden attribute, so the booking form stayed on screen after booking */
+  .book-grid[hidden], .steps-nav[hidden], .confirm[hidden] { display: none !important; }
   .rv { display: grid; gap: 1rem; }
   :global(.rv-card) { border: 1px solid var(--line); border-radius: 1rem; background: var(--paper); padding: 1.5rem; }
   :global(.rv-h) { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--stone); margin: 0 0 .75rem; }
@@ -450,7 +471,24 @@ import { site, fullAddress } from '../config/site';
       wrap.appendChild(b);
     });
     wrap.onkeydown = (e) => roving(e, wrap, '.date-btn');
+    setupDateArrows();
     pickDate(days[0].date, false);
+  }
+
+  // Arrows and a swipe hint so it's obvious there are more dates off to the side
+  function setupDateArrows() {
+    const sc = $('[data-dates-wrap]'); const prev = $<HTMLButtonElement>('[data-dates-prev]'); const next = $<HTMLButtonElement>('[data-dates-next]'); const hint = $('[data-dates-hint]');
+    const update = () => { const max = sc.scrollWidth - sc.clientWidth - 2; prev.hidden = sc.scrollLeft <= 2; next.hidden = sc.scrollLeft >= max; hint.hidden = max <= 0 || sc.scrollLeft > 8; };
+    // Animated by hand: native smooth scrolling gets cut short by scroll snapping in some browsers
+    const page = (dir: number) => {
+      const from = sc.scrollLeft, to = Math.max(0, Math.min(sc.scrollWidth - sc.clientWidth, from + dir * sc.clientWidth * .8));
+      if (!motion) { sc.scrollLeft = to; return; }
+      sc.style.scrollSnapType = 'none'; const t0 = performance.now();
+      const step = (t: number) => { const k = Math.min(1, (t - t0) / 380); sc.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(step); else sc.style.scrollSnapType = ''; };
+      requestAnimationFrame(step);
+    };
+    prev.onclick = () => page(-1); next.onclick = () => page(1);
+    sc.onscroll = update; requestAnimationFrame(update); window.addEventListener('resize', update);
   }
 
   function pickDate(date: string, focus = true) {
@@ -510,11 +548,15 @@ import { site, fullAddress } from '../config/site';
   form.addEventListener('input', saveDraft);
   form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && step < 4) { e.preventDefault(); if (validate(step)) go(step + 1); } });
 
+  let booked = false; // once booked, the form can never send again
+  // Back button after booking: don't show a stale form that could book again
+  window.addEventListener('pageshow', (e) => { if (e.persisted && booked) location.reload(); });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (booked) return;
     const btn = $<HTMLButtonElement>('[data-submit]'); const errEl = $('[data-submit-error]');
     errEl.hidden = true;
-    const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt'), ref: enquiryRef() };
+    const payload = { type: val('type'), mode: val('mode'), start: selectedStart, name: val('name'), email: val('email'), phone: val('phone'), message: val('message'), consent: (form.elements.namedItem('consent') as HTMLInputElement).checked, company: val('company'), startedAt: val('startedAt'), ref: enquiryRef(), rebookOf: rebooking ? rebookRef() : '' };
     let status: 'confirmed' | 'requested' | 'demo' = 'demo';
     let emailed = false;
     let texted = false;
@@ -531,6 +573,8 @@ import { site, fullAddress } from '../config/site';
         errEl.textContent = `${err.message || 'Something went wrong.'} You can also call us on 1300 686 877.`; errEl.hidden = false; return;
       } finally { btn.disabled = false; $('[data-submit-label]').textContent = prev; }
     }
+    booked = true;
+    form.querySelectorAll<HTMLButtonElement>('button').forEach((b) => { b.disabled = true; });
     clearDraft();
     if (mode !== 'demo') { try { localStorage.removeItem(REF_KEY); sessionStorage.removeItem(REBOOK_KEY); } catch {} }
     showConfirm(status, emailed);

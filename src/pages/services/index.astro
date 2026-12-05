@@ -71,6 +71,8 @@ import { lenders } from '../../data/lenders';
   .svc-card h3 { font-size: var(--step-2); }
   .svc-card p { color: var(--ink-3); margin: .6rem 0 1rem; }
   .lenders { display: grid; gap: 2.5rem var(--gutter); align-items: center; }
+  .lenders > * { min-width: 0; }
+  @media (max-width: 480px) { .lender-list { grid-template-columns: repeat(2, 1fr) !important; } }
   @media (min-width: 960px) { .lenders { grid-template-columns: 1fr 1fr; } }
   .lender-list { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
   .lender-list li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.6rem 1rem; text-align: center; font-family: var(--font-display); font-weight: 620; font-size: var(--step-1); }

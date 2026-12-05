@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { appointmentTypes, meetingModes, availability, SMS_DEMO_SEND_NOW } from '../../config/booking';
 import { isSlotOffered, durationFor, sydneyDate, sydneyToUtc, addDays } from '../../lib/slots';
 import { config } from '../../lib/server/env';
-import { freeBusy, createEvent, listEvents, deleteEvent } from '../../lib/server/google';
+import { freeBusy, createEvent, listEvents, deleteEvent, getEvent } from '../../lib/server/google';
+import { phoneKey } from '../../lib/server/sms';
 import { sendMail, cancelMail, layout, ics, esc } from '../../lib/server/email';
 import { smsConfig, scheduleSms, toAuMobile, reminderMinutes } from '../../lib/server/sms';
 import { clean, isEmail, isPhone, json, rateLimited, looksAutomated, type Errors } from '../../lib/server/validate';
@@ -26,6 +27,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const phone = clean(body.phone, 30);
   const message = clean(body.message, 1000);
   const enquiryRef = clean(body.ref, 80);
+  const rebookOf = clean(body.rebookOf, 1024);
   const consent = body.consent === true;
 
   const errors: Errors = {};
@@ -48,6 +50,17 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const rows: [string, string][] = [['Appointment', t!.label], ['When', `${when} (Sydney time)`], ['Duration', `${minutes} minutes`], ['Meeting', m!.label], ['Name', name], ['Email', email], ['Phone', phone], ['Notes', message || '—']];
   const g = config.google();
 
+  // Rebooking from the link we texted after a NO: only counts if that old booking really was theirs and was cancelled
+  let rebooked = false;
+  if (g && /^[a-z0-9_]{1,1024}$/i.test(rebookOf)) {
+    try {
+      const old = await getEvent(g, rebookOf);
+      const line = (k: string) => (new RegExp(`^${k}: (.+)$`, 'm').exec(old?.description || '')?.[1] || '').trim();
+      rebooked = !!old && old.status === 'cancelled' && old.extendedProperties?.private?.source === 'website' && (line('Email').toLowerCase() === email || phoneKey(line('Phone')) === phoneKey(phone));
+    } catch (e) { console.error('[book] rebook check', e); }
+  }
+  if (rebooked) rows.unshift(['Rebooked', 'Yes, they cancelled an earlier booking and picked this new time']);
+
   let status: 'confirmed' | 'requested' | 'demo' = 'demo';
   let eventId = '';
 
@@ -60,8 +73,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       if (!isSlotOffered(type, start, busy)) return json({ error: 'Sorry, that time is no longer available. Please choose another.', code: 'slot_taken' }, 409);
       const created = await createEvent(g, {
         start, end, bookingId, location, type, mode,
-        summary: `${t!.label}: ${name}`,
-        description: `Booked via website\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMeeting: ${m!.label}\n\nNotes:\n${message || '—'}\n\nBooking ID: ${bookingId}`,
+        summary: `${rebooked ? '🔁 Rebooked · ' : ''}${t!.label}: ${name}`,
+        description: `${rebooked ? 'REBOOKED (they cancelled an earlier booking)\n' : ''}Booked via website\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nMeeting: ${m!.label}\n\nNotes:\n${message || '—'}\n\nBooking ID: ${bookingId}`,
       });
       // One consultant: if two people grabbed the same time at the same instant (on different
       // servers), keep only the first booking and undo ours so a slot is never double booked.
@@ -95,7 +108,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const mobile = toAuMobile(phone);
   if (status === 'confirmed' && smsConfig() && mobile) {
     try {
-      const at = SMS_DEMO_SEND_NOW ? new Date() : new Date(Date.parse(start) - reminderMinutes() * 60000);
+      // Normally 30 min before. Booked at short notice (e.g. 9:00 for 9:15): text 10 min before instead,
+      // and skip it if the meeting is under 15 min away, since they've only just booked.
+      const lead = (Date.parse(start) - Date.now()) / 60000;
+      const before = lead >= reminderMinutes() + 15 ? reminderMinutes() : lead >= 15 ? 10 : -1;
+      const at = SMS_DEMO_SEND_NOW ? new Date() : before > 0 ? new Date(Date.parse(start) - before * 60000) : null;
+      if (!at) throw new Error('skip: meeting too soon for a check-in text');
       const sameDay = sydneyDate(at) === sydneyDate(new Date(start));
       const time = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', hour: 'numeric', minute: '2-digit' }).format(new Date(start));
       const day = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(start));
@@ -103,9 +121,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       const place = mode === 'office' ? ' at our Norwest office' : mode === 'phone' ? ' by phone' : ' by video call';
       const body = `Hi ${first}, it's GT Financial Services. Your ${t!.label.toLowerCase()} with Graham is ${sameDay ? `at ${time} today` : `on ${day} at ${time}`}${place}. Are you still coming? Reply YES to confirm or NO if you can't make it.`;
       if (await scheduleSms({ to: mobile, body, at, ref: eventId })) smsAt = at.toISOString();
-    } catch (e) { console.error('[book] sms', e); }
+    } catch (e) { if (!String(e).includes('skip:')) console.error('[book] sms', e); }
   }
-  if (smsAt) rows.push(['SMS check-in', SMS_DEMO_SEND_NOW ? 'Sent now (demo mode), asking them to reply YES or NO' : `Sent ${reminderMinutes()} min before, asking them to reply YES or NO`]);
+  if (smsAt) rows.push(['SMS check-in', SMS_DEMO_SEND_NOW ? 'Sent now (demo mode), asking them to reply YES or NO' : `Sent ${Math.round((Date.parse(start) - Date.parse(smsAt)) / 60000)} min before, asking them to reply YES or NO`]);
 
   const r = config.resend();
   // Calendar connected but email not set up yet: the booking is still confirmed in the calendar
@@ -115,9 +133,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   try {
   await sendMail({
     to: r.notify, replyTo: email,
-    subject: `${status === 'confirmed' ? 'New booking' : 'Booking request'}: ${t!.label} — ${name}`,
+    subject: `${rebooked ? 'New booking (rebooked)' : status === 'confirmed' ? 'New booking' : 'Booking request'}: ${t!.label} — ${name}`,
     text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
-    html: layout(status === 'confirmed' ? 'New booking from the website' : 'New booking request (please confirm)', rows, status === 'confirmed' ? 'This appointment has been added to your calendar.' : 'Calendar integration is not active. Please contact the client to confirm this time.'),
+    html: layout(rebooked ? `${name} has rebooked` : status === 'confirmed' ? 'New booking from the website' : 'New booking request (please confirm)', rows, status === 'confirmed' ? (rebooked ? 'They cancelled their earlier booking and picked this new time. It has been added to your calendar.' : 'This appointment has been added to your calendar.') : 'Calendar integration is not active. Please contact the client to confirm this time.'),
   });
   } catch (e) { console.error('[book] alert email', e); }
   let emailed = false;
@@ -134,5 +152,5 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     ),
   });
   } catch (e) { console.error('[book] client email', e); }
-  return json({ status, bookingId, emailed, sms: !!smsAt });
+  return json({ status, bookingId, emailed, sms: !!smsAt, rebooked });
 };

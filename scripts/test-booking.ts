@@ -137,6 +137,19 @@ const live = events[0];
 check('rebook link refuses a booking that is still live', (await rebookGet(live.id)).status === 404);
 check('rebook link refuses a made-up id', (await rebookGet("nope12345")).status === 404);
 
+// 4c: booking again from the rebook link is marked as a rebooking for the owner
+const rbBody = JSON.parse(body(slots[12].start, 'erin')); rbBody.phone = '0400 000 000'; rbBody.rebookOf = evId;
+mails.length = 0;
+const rbBook = await serverA.POST({ request: new Request('http://x/api/book', { method: 'POST', body: JSON.stringify(rbBody) }), clientAddress: '8.8.8.8' });
+const rbJ = await rbBook.json();
+check('rebooking is flagged', rbBook.status === 200 && rbJ.rebooked === true, JSON.stringify(rbJ));
+check('owner alert says rebooked (and still matches the Gmail filter)', mails.some((m) => /^New booking \(rebooked\):/.test(m.subject) && /has rebooked/.test(m.html)));
+check('calendar title says rebooked', events.some((e) => /^🔁 Rebooked · /.test(e.summary || '')));
+check('rebooking still gets its own check-in text', rbJ.sms === true);
+const fake = JSON.parse(body(slots[14].start, 'zed')); fake.rebookOf = evId; fake.phone = '0411 222 333';
+const fk = await (await serverA.POST({ request: new Request('http://x/api/book', { method: 'POST', body: JSON.stringify(fake) }), clientAddress: '8.8.8.9' })).json();
+check('someone else using the link is not marked as a rebook', fk.rebooked === false, JSON.stringify(fk));
+
 // 5: booking from the enquiry email link cancels the 2-day follow-up
 const s4 = slots[10].start;
 const withRef = JSON.parse(body(s4, 'fay')); withRef.ref = 'abc12345-nudge';
