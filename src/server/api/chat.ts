@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   let body: { messages?: unknown };
   try { body = await request.json(); } catch { return new Response('Bad request', { status: 400 }); }
   const raw = Array.isArray(body.messages) ? body.messages : [];
-  const messages: Anthropic.Beta.BetaMessageParam[] = raw
+  const messages: Anthropic.MessageParam[] = raw
     .filter((m: any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .slice(-MAX_TURNS)
     .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, MAX_CHARS) }));
@@ -38,11 +38,10 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     async start(controller) {
       let sent = false;
       try {
-        const s = client!.beta.messages.stream({
-          model: 'claude-opus-5-5',
+        // Haiku: the cheapest current model, plenty for short website answers.
+        const s = client!.messages.stream({
+          model: 'claude-haiku-5-5',
           max_tokens: 2000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
           output_config: { effort: 'low' },
           system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
           messages,
