@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { config } from '../../lib/server/env';
+import { config, env } from '../../lib/server/env';
+import { timingSafeEqual } from 'node:crypto';
 import { raiseAlarm } from '../../lib/server/alarm';
 import { getEvent, patchEvent, deleteEvent } from '../../lib/server/google';
 import { sendMail, layout } from '../../lib/server/email';
@@ -22,6 +23,9 @@ async function readBody(request: Request): Promise<Record<string, string>> {
 
 export const POST: APIRoute = async ({ request }) => {
   const ok = () => new Response('ok', { status: 200 });
+  // Only ClickSend knows the secret (it's in the inbound rule URL as ?key=...), so nobody else can fake a reply.
+  const secret = env('SMS_WEBHOOK_SECRET');
+  if (secret && !sameSecret(new URL(request.url).searchParams.get('key') || '', secret)) return new Response('Forbidden', { status: 403 });
   const g = config.google();
   if (!g) return ok();
   let b: Record<string, string>;
@@ -88,4 +92,9 @@ async function rebookReply(g: NonNullable<ReturnType<typeof config.google>>, eve
     const r = config.resend();
     if (r) await sendMail({ to: r.notify, subject: `Booking reply: ${headline}`, text: `${headline}.\nPhone: ${booked || from}\nReply: ${text}\n\n${note}`, html: layout(headline, [['Phone', booked || from], ['Their reply', text]], note) });
   } catch (e) { console.error('[sms-reply] rebook', e); }
+}
+
+function sameSecret(given: string, secret: string) {
+  const a = Buffer.from(given), b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
 }

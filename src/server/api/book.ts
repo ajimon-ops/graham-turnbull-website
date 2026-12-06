@@ -23,7 +23,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const type = clean(body.type, 40);
   const mode = clean(body.mode, 20);
   const start = clean(body.start, 40);
-  const name = clean(body.name, 100);
+  // One line only, so a name can't add fake "Phone:" or "Email:" lines to the calendar event
+  const name = clean(body.name, 100).replace(/\s+/g, ' ');
   const email = clean(body.email, 254).toLowerCase();
   const phone = clean(body.phone, 30);
   const message = clean(body.message, 1000);
