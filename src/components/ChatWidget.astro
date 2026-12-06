@@ -1,5 +1,8 @@
 ---
 import { site } from '../config/site';
+import { chatAnswers, chatFallback } from '../data/chat-answers';
+// Pre-written answers only (no AI, no running cost). `<` is escaped so the JSON can't close the script tag.
+const answersJson = JSON.stringify({ answers: chatAnswers, fallback: chatFallback }).replace(/</g, '\\u003c');
 ---
 <div class="gtc" data-gtc>
   <button class="gtc-launch" type="button" data-gtc-open aria-label="Ask us a question" aria-expanded="false" aria-controls="gtc-panel">
@@ -13,7 +16,7 @@ import { site } from '../config/site';
       <div class="gtc-avatar" aria-hidden="true">GT</div>
       <div class="gtc-who">
         <p class="gtc-name">GT Financial assistant</p>
-        <p class="gtc-sub"><span class="gtc-live" aria-hidden="true"></span>Instant answers · AI</p>
+        <p class="gtc-sub"><span class="gtc-live" aria-hidden="true"></span>Instant answers</p>
       </div>
       <button class="gtc-x" type="button" data-gtc-close aria-label="Close chat">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -38,6 +41,7 @@ import { site } from '../config/site';
     </form>
     <p class="gtc-foot">General information only, not financial advice. Prefer a person? <a href={site.contact.phoneHref}>{site.contact.phone}</a></p>
   </section>
+  <script type="application/json" data-gtc-answers set:html={answersJson}></script>
 </div>
 
 <style>
@@ -119,6 +123,8 @@ import { site } from '../config/site';
 </style>
 
 <script>
+  import { bestAnswer } from '../lib/chat-match';
+  import type { ChatAnswer } from '../data/chat-answers';
   type Msg = { role: 'user' | 'assistant'; content: string };
   const KEY = 'gt-chat';
   const HELLO = 'Hi! I can answer questions about home loans, refinancing and working with Graham, or point you to the right page. What can I help with?';
@@ -134,6 +140,8 @@ import { site } from '../config/site';
     const starters = root.querySelector<HTMLElement>('[data-gtc-starters]')!;
     let msgs: Msg[] = [];
     let busy = false;
+    let bank: { answers: ChatAnswer[]; fallback: string } = { answers: [], fallback: '' };
+    try { bank = JSON.parse(root.querySelector('[data-gtc-answers]')?.textContent || ''); } catch {}
     try { msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch {}
     try { if (sessionStorage.getItem(KEY + '-seen')) root.classList.add('seen'); } catch {}
     const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-30))); } catch {} };
@@ -157,7 +165,9 @@ import { site } from '../config/site';
       const blocks = text.trim().split(/\n{2,}/).map((b) => {
         const lines = b.split('\n');
         if (lines.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`;
-        return `<p>${lines.map(inline).join('<br>')}</p>`;
+        // A line that is only a link shows as a button underneath, not as text too.
+        const shown = lines.map((l) => { const h = inline(l); return /^\s*\[[^\]]+\]\([^)\s]+\)\s*$/.test(l) ? '' : h; }).filter(Boolean);
+        return shown.length ? `<p>${shown.join('<br>')}</p>` : '';
       }).join('');
       return blocks + (links.length ? `<div class="gtc-links">${links.join('')}</div>` : '');
     }
@@ -198,23 +208,10 @@ import { site } from '../config/site';
       bubble('user', q);
       const out = bubble('assistant', '');
       out.innerHTML = '<span class="gtc-typing" aria-label="Typing"><i></i><i></i><i></i></span>';
-      let answer = '';
-      try {
-        const res = await fetch('/api/chat/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
-        if (!res.ok || !res.body) throw new Error(String(res.status));
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          answer += dec.decode(value, { stream: true });
-          out.innerHTML = render(answer);
-          log.scrollTop = log.scrollHeight;
-        }
-      } catch {
-        answer = 'Sorry, I can’t answer right now. You can [book a free chat](/book/) or call [1300 686 877](tel:+611300686877).';
-        out.innerHTML = render(answer);
-      }
+      // Short pause so the typing dots show, then the best pre-written answer.
+      await new Promise((r) => setTimeout(r, 450));
+      const answer = bestAnswer(q, bank.answers, bank.fallback);
+      out.innerHTML = render(answer);
       msgs.push({ role: 'assistant', content: answer.trim() }); save();
       busy = false; send.disabled = !input.value.trim();
       log.scrollTop = log.scrollHeight;
