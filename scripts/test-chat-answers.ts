@@ -27,6 +27,11 @@ const cases: [string, RegExp][] = [
   ['are you a real person', /automatic assistant/],
   ['how much can I borrow for a build', /expected value on completion/],
   ['can I book a time', /Book|book/],
+  ['what is this I need support pls I hv concerns and question', /Happy to help/],
+  ['i have a question', /Happy to help/],
+  ['can i talk to someone', /Happy to help/],
+  ['I have a question about refinancing', /Refinancing/],
+  ['help me with my first home', /First Home Buyers/],
   ['what is the meaning of life', /don't have a set answer/],
   ['who won the footy', /don't have a set answer/],
 ];

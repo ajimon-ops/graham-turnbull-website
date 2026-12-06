@@ -25,6 +25,8 @@ const core: ChatAnswer[] = [
     w: 0.5, a: `Hi! Ask me about home loans, refinancing, first homes, fees, documents or booking a time with Graham.` },
   { k: ['thanks', 'thank you', 'cheers', 'bye', 'goodbye', 'great', 'perfect'],
     w: 0.5, a: `You're welcome! If anything else comes up, ${BOOK} or call ${CALL}.` },
+  { k: ['support', 'help', 'concern', 'concerns', 'concerned', 'worried', 'question', 'questions', 'issue', 'problem', 'speak to someone', 'talk to someone', 'speak to a person', 'talk to a person', 'human', 'urgent'],
+    w: 0.6, a: `Happy to help. For questions or concerns, Graham's office can talk it through with you directly. Call ${CALL} (${site.contact.hours}), send your question below, or book a free chat.\n\n[Ask a question](/contact/ask/)\n${BOOK}` },
   { k: ['get started', 'start', 'begin', 'first step', 'next step', 'how does it work', 'process', 'what happens'],
     a: `It starts with a free, no-obligation chat with Graham:\n\n${processSteps.slice(0, 4).map((p) => `- **${p.title}:** ${p.body}`).join('\n')}\n\n${BOOK}` },
   { k: ['cancel', 'reschedule', 'change my booking', 'change booking', 'move my appointment', 'cant make it', 'cancel my appointment', 'cancel my booking'],
@@ -121,4 +123,4 @@ const faqAnswers: ChatAnswer[] = [...homeFaqs, ...services.flatMap((s) => s.faqs
 
 export const chatAnswers: ChatAnswer[] = [...core, ...serviceAnswers, ...faqAnswers];
 
-export const chatFallback = `I don't have a set answer for that one. Graham can answer it on a free chat, or you can send the question to the office.\n\n${BOOK}\n[Ask a question](/contact/ask/)`;
+export const chatFallback = `I don't have a set answer for that one, but Graham's office can help. Call ${CALL}, send your question to the office, or book a free chat.\n\n${BOOK}\n[Ask a question](/contact/ask/)`;
