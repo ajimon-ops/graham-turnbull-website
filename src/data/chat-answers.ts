@@ -39,7 +39,7 @@ const core: ChatAnswer[] = [
     a: `Call ${CALL} or email ${site.contact.email}. Hours: ${site.contact.hours}.\n\n[Contact details](/contact/)` },
   { k: ['where', 'address', 'office', 'location', 'located', 'norwest', 'parking', 'directions'],
     a: `Our office is at ${fullAddress}. You can also meet by phone or video call.\n\n[Map and contact details](/contact/)` },
-  { k: ['hours', 'open', 'opening', 'weekend', 'saturday', 'sunday', 'after hours'],
+  { k: ['hours', 'open', 'opening', 'close', 'closing', 'closing time', 'what time', 'weekend', 'saturday', 'sunday', 'after hours'],
     a: `We're open ${site.contact.hours}. You can book a time online any time.\n\n${BOOK}` },
   { k: ['video', 'video call', 'zoom', 'online meeting', 'remote', 'phone meeting', 'meet outside', 'interstate', 'in person'],
     a: `${faq('Can we meet outside Norwest?')}\n\nOptions: ${meetingModes.map((m) => m.label).join(', ')}.\n\n${BOOK}` },

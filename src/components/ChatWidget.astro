@@ -140,6 +140,7 @@ const answersJson = JSON.stringify({ answers: chatAnswers, fallback: chatFallbac
     const starters = root.querySelector<HTMLElement>('[data-gtc-starters]')!;
     let msgs: Msg[] = [];
     let busy = false;
+    let aiOff = false;
     let bank: { answers: ChatAnswer[]; fallback: string } = { answers: [], fallback: '' };
     try { bank = JSON.parse(root.querySelector('[data-gtc-answers]')?.textContent || ''); } catch {}
     try { msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch {}
@@ -208,10 +209,29 @@ const answersJson = JSON.stringify({ answers: chatAnswers, fallback: chatFallbac
       bubble('user', q);
       const out = bubble('assistant', '');
       out.innerHTML = '<span class="gtc-typing" aria-label="Typing"><i></i><i></i><i></i></span>';
-      // Short pause so the typing dots show, then the best pre-written answer.
-      await new Promise((r) => setTimeout(r, 450));
-      const answer = bestAnswer(q, bank.answers, bank.fallback);
-      out.innerHTML = render(answer);
+      let answer = '';
+      // AI answers when ANTHROPIC_API_KEY is set in Vercel; otherwise (or if it fails) the pre-written answers.
+      if (!aiOff) {
+        try {
+          const res = await fetch('/api/chat/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs }) });
+          if (res.status === 503) aiOff = true;
+          if (!res.ok || !res.body) throw new Error(String(res.status));
+          const reader = res.body.getReader();
+          const dec = new TextDecoder();
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            answer += dec.decode(value, { stream: true });
+            out.innerHTML = render(answer);
+            log.scrollTop = log.scrollHeight;
+          }
+        } catch { answer = ''; }
+      }
+      if (!answer.trim()) {
+        await new Promise((r) => setTimeout(r, 350));
+        answer = bestAnswer(q, bank.answers, bank.fallback);
+        out.innerHTML = render(answer);
+      }
       msgs.push({ role: 'assistant', content: answer.trim() }); save();
       busy = false; send.disabled = !input.value.trim();
       log.scrollTop = log.scrollHeight;
